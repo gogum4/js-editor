@@ -26,9 +26,22 @@ async function samplePng(): Promise<Uint8Array> {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
+/** `?svg=1`의 예시 SVG: 흰 바탕에 검은 글자·선, 옅은 바탕의 상자, 유채색 선, 고정폭 글자 — 다크 모드에서 테마에 맞춰 바뀌는지 본다. */
+const SVG_HASH = "c".repeat(64);
+const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" width="320" height="140">
+<rect width="320" height="140" fill="#ffffff"/>
+<rect x="12" y="14" width="130" height="52" rx="6" fill="#dbeafe" stroke="#1e3a8a"/>
+<text x="77" y="45" text-anchor="middle" font-size="14" font-family="Arial, sans-serif">상자 A</text>
+<rect x="178" y="14" width="130" height="52" rx="6" fill="#fef3c7" stroke="#b45309"/>
+<text x="243" y="45" text-anchor="middle" font-size="14">상자 B</text>
+<path d="M142 40 H178" stroke="black" stroke-width="2"/>
+<path d="M20 90 H300" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="20" y="122" font-size="13" font-family="Consolas, monospace" fill="#374151">const x = 1;</text>
+</svg>`;
+
 const assets: AssetStore = {
   put: async () => ({ hash: "b".repeat(64), mime: "image/png" }),
-  get: () => samplePng(),
+  get: async (hash) => (hash === SVG_HASH ? new TextEncoder().encode(SAMPLE_SVG) : samplePng()),
 };
 
 const opened: string[] = [];
@@ -102,7 +115,13 @@ const withRefs = (base: typeof DEMO_DOC) =>
         ],
       }
     : base;
-const doc = withRefs(raw
+// `?svg=1`: 끝에 예시 SVG 이미지를 붙인다(SVG 테마 맞춤 확인용; `data-md-theme="dark"`를 달면 바뀐다).
+const svg = params.has("svg");
+const withSvg = (base: typeof DEMO_DOC) =>
+  svg
+    ? { ...base, content: [...(base.content ?? []), { type: "image", attrs: { id: "demosvg001", hash: SVG_HASH, mime: "image/svg+xml", alt: "SVG 예시", width: 320 } }] }
+    : base;
+const doc = withSvg(withRefs(raw
   ? {
       ...DEMO_DOC,
       content: [
@@ -111,7 +130,7 @@ const doc = withRefs(raw
         { type: "paragraph", content: [{ type: "text", text: "앞 " }, { type: "rawInline", attrs: { text: ":postlink[글]{slug=a}" } }, { type: "text", text: " 뒤" }] },
       ],
     }
-  : DEMO_DOC);
+  : DEMO_DOC));
 const ydoc = collab ? new Y.Doc() : null;
 const extensions = createReactExtensions(ydoc, { ports, raw, reference: ref, embed, indent, ...(extras ? { extras } : {}) });
 if (ydoc) prosemirrorJSONToYXmlFragment(getSchema(extensions), doc, ydoc.getXmlFragment("default"));

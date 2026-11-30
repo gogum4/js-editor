@@ -248,7 +248,7 @@
   ".md-editor ul[data-type=\"taskList\"] li | align-items: flex-start; display: flex; gap: 0.5em",
   ".md-editor ul[data-type=\"taskList\"] li[data-checked=\"true\"] > div | color: var(--md-c-9ca3af, #9ca3af); text-decoration: line-through",
   ".md-editor ul[data-type=\"taskList\"] | list-style: none; padding-left: 0.2em",
-  ".md-editor | color: var(--md-c-262626, #262626); line-height: 1.7; outline: none; word-break: break-word",
+  ".md-editor | --md-svg-bg: var(--md-c-fff, #fff); --md-svg-fg: var(--md-c-262626, #262626); color: var(--md-c-262626, #262626); line-height: 1.7; outline: none; word-break: break-word",
   ".md-editor | counter-reset: footnote",
   ".md-editor.resize-cursor | cursor: col-resize",
   ".md-latex | --md-leading-sm: calc(1.25 / 0.875); --md-leading-xs: calc(1 / 0.75)",
