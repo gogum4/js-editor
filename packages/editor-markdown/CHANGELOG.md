@@ -1,5 +1,11 @@
 # @gogum4/editor-markdown
 
+## 0.9.0
+
+### Patch Changes
+
+- @gogum4/editor-schema@0.9.0
+
 ## 0.8.1
 
 ### Patch Changes
