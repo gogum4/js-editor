@@ -116,6 +116,82 @@ describe("themeSvgText — 색", () => {
   });
 });
 
+describe("themeSvgText — 밝은 바탕에서 어두운 바탕용 SVG", () => {
+  const LIGHT: SvgDisplayTheme = { recolor: { fg: "#2b2118", bg: "#f5ecda", to: "light" } };
+  const NS = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200"';
+  /** 투명 바탕에 흰 글자, 옅은 칸 안에 어두운 숫자 — 어두운 바탕에 맞춰 그린 그림. */
+  const DARK_DRAWN =
+    `<svg ${NS}><rect x="10" y="40" width="60" height="60" fill="#dbeafe" stroke="#60a5fa"/>` +
+    '<text x="40" y="80" fill="#1e1b4b">0</text><text x="40" y="20" fill="#ffffff">bit 7 설명 글자</text><text x="200" y="150" fill="white">1 Byte = 8 Bits</text></svg>';
+
+  it("글자가 흰색이고 바탕이 투명한 SVG는 밝은 바탕에서 읽히게 밝기를 뒤집는다", () => {
+    const doc = parse(themeSvgText(DARK_DRAWN, LIGHT));
+    const texts = doc.querySelectorAll("text");
+    // 흰 글자 → 테마의 글자색
+    expect(texts[1]!.getAttribute("fill")).toBe("#2b2118");
+    expect(contrast(texts[2]!.getAttribute("fill")!, "#f5ecda")).toBeGreaterThan(7);
+    // 옅은 칸은 어두워지고, 그 안의 어두운 숫자는 밝아진다(칸과 대비는 그대로 남는다)
+    const box = attr(doc, "rect", "fill")!;
+    const digit = texts[0]!.getAttribute("fill")!;
+    expect(luminance(box)).toBeLessThan(0.15);
+    expect(contrast(digit, box)).toBeGreaterThan(4);
+    // 색조는 지킨다(파랑은 여전히 파랑)
+    const rgb = parseCssColor(box)!;
+    expect(rgb.b).toBeGreaterThan(rgb.r);
+  });
+
+  it("글자가 어두운(흰 바탕용) SVG는 건드리지 않는다", () => {
+    const svg = `<svg ${NS}><rect fill="#ffffff"/><text fill="#111827">제목</text><path stroke="black"/></svg>`;
+    expect(themeSvgText(svg, LIGHT)).toBe(svg);
+  });
+
+  it("스스로 칠한 바탕(화면을 덮는 불투명 사각형)이 있으면 어두운 카드 그대로 둔다", () => {
+    const svg = `<svg ${NS}><rect width="100%" height="100%" fill="#0f172a"/><text fill="#ffffff">흰 글자</text></svg>`;
+    expect(themeSvgText(svg, LIGHT)).toBe(svg);
+    const sized = `<svg ${NS}><rect x="0" y="0" width="400" height="200" fill="#111"/><text fill="#fff">흰 글자</text></svg>`;
+    expect(themeSvgText(sized, LIGHT)).toBe(sized);
+    const rootBg = `<svg ${NS} style="background: #101020"><text fill="#fff">흰 글자</text></svg>`;
+    expect(themeSvgText(rootBg, LIGHT)).toBe(rootBg);
+  });
+
+  it("반투명하거나 작은 사각형은 바탕으로 보지 않는다", () => {
+    const faint = `<svg ${NS}><rect width="100%" height="100%" fill="#000" fill-opacity="0.1"/><text fill="#fff">흰 글자</text></svg>`;
+    expect(themeSvgText(faint, LIGHT)).not.toBe(faint);
+    const small = `<svg ${NS}><rect x="10" y="10" width="50" height="50" fill="#000"/><text fill="#fff">흰 글자</text></svg>`;
+    expect(themeSvgText(small, LIGHT)).not.toBe(small);
+  });
+
+  it("<style>의 클래스로 칠한 흰 글자도 알아본다", () => {
+    const svg = `<svg ${NS}><style>.t{fill:#fff} text.dim{fill:#cbd5e1}</style><text class="t">가나다라</text><text class="dim">마바사</text></svg>`;
+    const doc = parse(themeSvgText(svg, LIGHT));
+    expect(doc.querySelector("style")!.textContent).toContain("fill:#2b2118");
+  });
+
+  it("글자가 없으면 도형의 선·칠이 대부분 흰색일 때 알아본다", () => {
+    const icon = `<svg ${NS}><path fill="none" stroke="#ffffff"/><circle fill="none" stroke="#e5e7eb"/></svg>`;
+    expect(attr(parse(themeSvgText(icon, LIGHT)), "path", "stroke")).toBe("#2b2118");
+    const dark = `<svg ${NS}><path fill="none" stroke="#111111"/></svg>`;
+    expect(themeSvgText(dark, LIGHT)).toBe(dark);
+  });
+
+  it("글자도 도형도 없거나 일부만 밝으면 건드리지 않는다", () => {
+    const empty = `<svg ${NS}><g/></svg>`;
+    expect(themeSvgText(empty, LIGHT)).toBe(empty);
+    const mixed = `<svg ${NS}><text fill="#fff">가</text><text fill="#111">나나나나나</text></svg>`;
+    expect(themeSvgText(mixed, LIGHT)).toBe(mixed);
+  });
+
+  it("스스로 다크 모드를 다루는 SVG는 그대로 둔다", () => {
+    const svg = `<svg ${NS}><style>@media (prefers-color-scheme: dark){text{fill:#fff}}</style><text fill="#fff">글</text></svg>`;
+    expect(themeSvgText(svg, LIGHT)).toBe(svg);
+  });
+
+  it("흰 바탕용 SVG를 어두운 바탕에서 뒤집는 기존 동작은 그대로다", () => {
+    const out = parse(themeSvgText(`<svg ${NS}><text fill="#000000">가</text></svg>`, DARK));
+    expect(attr(out, "text", "fill")).toBe("#f5f5f5");
+  });
+});
+
 describe("themeSvgText — 글꼴", () => {
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg"><text font-family="Courier New, monospace">a</text>' +
@@ -151,11 +227,17 @@ describe("themeSvgText — 글꼴", () => {
 describe("svgThemeFromStyle", () => {
   const vars = (values: Record<string, string>) => (name: string) => values[name] ?? "";
 
-  it("바탕이 어두울 때만 색을 바꾼다", () => {
+  it("바탕이 어두우면 흰 바탕용 SVG를 뒤집는 테마, 밝으면 어두운 바탕용 SVG만 알아내 뒤집는 테마를 만든다", () => {
     expect(svgThemeFromStyle(vars({ "--md-svg-fg": " #f5f5f5", "--md-svg-bg": "rgb(23, 23, 23)" }))).toEqual({
       recolor: { fg: "#f5f5f5", bg: "#171717" },
     });
-    expect(svgThemeFromStyle(vars({ "--md-svg-fg": "#262626", "--md-svg-bg": "#fff" }))).toBeNull();
+    expect(svgThemeFromStyle(vars({ "--md-svg-fg": "#262626", "--md-svg-bg": "#fff" }))).toEqual({
+      recolor: { fg: "#262626", bg: "#ffffff", to: "light" },
+    });
+  });
+
+  it("글자가 바탕보다 어둡지 않으면(같은 밝기) 색은 바꾸지 않는다", () => {
+    expect(svgThemeFromStyle(vars({ "--md-svg-fg": "#fff", "--md-svg-bg": "#fff" }))).toBeNull();
   });
 
   it("--md-svg-recolor: off면 색은 그대로, 글꼴만", () => {
@@ -168,8 +250,9 @@ describe("svgThemeFromStyle", () => {
     expect(svgThemeFromStyle(vars({ "--md-svg-fg": "oklch(0.9 0 0)", "--md-svg-bg": "#171717", "--md-svg-font": "x}" }))).toBeNull();
   });
 
-  it("같은 테마는 같은 열쇠", () => {
+  it("같은 테마는 같은 열쇠, 밝은 바탕용과 어두운 바탕용은 다른 열쇠", () => {
     expect(svgThemeKey({ font: "A", recolor: { fg: "#fff", bg: "#000" } })).toBe(svgThemeKey({ recolor: { fg: "#fff", bg: "#000" }, font: "A" }));
+    expect(svgThemeKey({ recolor: { fg: "#fff", bg: "#000" } })).not.toBe(svgThemeKey({ recolor: { fg: "#fff", bg: "#000", to: "light" } }));
     expect(svgThemeKey({ font: "A" })).not.toBe(svgThemeKey({ monoFont: "A" }));
   });
 });
