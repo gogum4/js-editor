@@ -71,6 +71,11 @@
   line-height: 1.7;
   color: var(--md-c-262626, #262626);
   word-break: break-word;
+  /* SVG 이미지를 테마에 맞출 때 읽는 값(`AssetImage`·`svgTheme.ts`). 바탕이 글자보다 어두우면 SVG의 색을 이 둘에 맞춰 뒤집는다.
+     소비자는 바탕을 실제 에디터 바탕으로 덮어쓰고, `--md-svg-recolor: off`로 색 바꾸기를 끄고,
+     `--md-svg-font`(고정폭이 아닌 글자)·`--md-svg-font-mono`(고정폭 글자)로 글꼴을 정한다(비우면 원본, 설치된 글꼴만). */
+  --md-svg-fg: var(--md-c-262626, #262626);
+  --md-svg-bg: var(--md-c-fff, #fff);
 }
 .md-editor > * + * {
   margin-top: 0.4em;
