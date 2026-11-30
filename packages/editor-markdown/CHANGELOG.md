@@ -1,5 +1,12 @@
 # @gogum4/editor-markdown
 
+## 0.8.0
+
+### Patch Changes
+
+- Updated dependencies [ae627ec]
+  - @gogum4/editor-schema@0.8.0
+
 ## 0.7.2
 
 ### Patch Changes
