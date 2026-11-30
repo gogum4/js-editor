@@ -1,5 +1,13 @@
 # @gogum4/editor-react
 
+## 0.8.1
+
+### Patch Changes
+
+- Updated dependencies [7876d0c]
+  - @gogum4/editor-core@0.8.1
+  - @gogum4/editor-schema@0.8.1
+
 ## 0.8.0
 
 ### Patch Changes
