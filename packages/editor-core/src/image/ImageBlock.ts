@@ -2,6 +2,7 @@ import { mergeAttributes, Node } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 
 import { normalizeImageCaption, normalizeImageWidth } from "@gogum4/editor-schema/imageLayout";
+import { imageFilesFromHtml } from "./htmlImages";
 import { insertImageFiles } from "./insertImages";
 import type { NodeViewOptions } from "../ports/ui";
 
@@ -80,10 +81,13 @@ export const ImageBlock = Node.create<NodeViewOptions>({
         key: new PluginKey("imageFiles"),
         props: {
           // 이미지를 붙여넣으면(스크린샷 등) 저장소에 넣고 끼운다. 글자도 함께 들어 있으면(웹 페이지·문서에서 복사) 그쪽을 따른다.
+          // 파일이 없어도 HTML에 그림만 들어 있으면(채팅 화면·웹 페이지에서 "이미지 복사" — `data:` 주소의 <img>나 글 속 <svg>) 그 그림을 넣는다.
+          // 예전에는 스키마가 해시 없는 <img>를 버려서 붙여넣어도 아무 일이 없었다.
           handlePaste: (_view, event) => {
-            const files = imageFiles(event.clipboardData?.files);
-            if (files.length === 0) return false;
             if (event.clipboardData?.getData("text/plain")) return false;
+            let files = imageFiles(event.clipboardData?.files);
+            if (files.length === 0) files = imageFilesFromHtml(event.clipboardData?.getData("text/html") ?? "");
+            if (files.length === 0) return false;
             event.preventDefault();
             void insertImageFiles(editor, files);
             return true;
