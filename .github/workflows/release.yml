@@ -1,10 +1,18 @@
-# 에디터 패키지(@gogum4/editor-*) 배포. **자동으로 돌지 않는다** — Actions 탭에서 수동으로 실행한다(docs/RELEASING.md).
-# changesets/action이 하는 일: ① 쌓인 changeset이 있으면 "Version Packages" PR을 만든다(버전·CHANGELOG 갱신).
-# ② 그 PR을 합쳐서 changeset이 없고 버전이 레지스트리에 없는 상태에서 다시 실행하면 GitHub Packages에 게시한다(Actions의 `GITHUB_TOKEN`을 쓰므로 따로 비밀이 필요 없다).
-# 게시는 되돌리기 어렵다(같은 버전 번호를 다시 쓸 수 없다) — 실행하기 전에 RELEASING.md의 점검표를 본다.
+# 에디터 패키지(@gogum4/editor-*) 배포. `main`에 합쳐질 때마다 자동으로 돌고, Actions 탭에서 수동으로도 돌릴 수 있다(docs/RELEASING.md).
+# changesets/action이 하는 일: ① 쌓인 changeset이 있으면 "Version Packages" PR을 만들거나 갱신한다(버전·CHANGELOG). 게시하지는 않는다.
+# ② 그 PR을 합쳐서 changeset이 없고 버전이 레지스트리에 없는 상태가 되면 GitHub Packages에 게시한다(Actions의 `GITHUB_TOKEN`을 쓰므로 따로 비밀이 필요 없다).
+# 그래서 **게시를 정하는 사람의 일은 "버전 올리기" PR을 합치는 것 하나**다 — 그 PR이 버전 번호와 CHANGELOG를 보여 주는 검토 단계이고, 합치는 순간 게시된다.
+# 게시는 되돌리기 어렵다(같은 버전 번호를 다시 쓸 수 없다) — "버전 올리기" PR을 합치기 전에 RELEASING.md의 점검표를 본다.
 name: release
 
 on:
+  push:
+    branches: [main]
+    # 문서만 바뀐 합치기는 건너뛴다(버전·changeset과 상관없다). 버전 올리기 PR은 package.json·CHANGELOG가 바뀌므로 걸리지 않는다.
+    paths-ignore:
+      - "docs/**"
+      - "README.md"
+      - "packages/*/README.md"
   workflow_dispatch:
 
 concurrency: release
