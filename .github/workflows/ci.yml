@@ -1,8 +1,7 @@
 name: ci
 
+# PR에서만 돈다. 합치기 전에 확인하므로 `main`으로 합친 직후(push)에 같은 검사를 또 돌리지 않는다.
 on:
-  push:
-    branches: [main]
   pull_request:
 
 concurrency:
