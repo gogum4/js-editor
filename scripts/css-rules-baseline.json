@@ -281,6 +281,7 @@
   ".md-editor .toggle-block[data-open=\"false\"] > .toggle-arrow | transform: rotate(0deg)",
   ".md-editor .toggle-block[data-open=\"false\"] > .toggle-body > [data-node-view-content-react] > :not(:first-child) | display: none",
   ".md-editor .toggle-block[data-readonly=\"true\"] > .toggle-arrow | pointer-events: none",
+  ".md-editor :is(ul | margin-top: 0.2em",
   ".md-editor > * + * | margin-top: 0.4em",
   ".md-editor a | color: var(--md-c-2563eb, #2563eb); cursor: text; text-decoration: underline; text-underline-offset: 2px",
   ".md-editor a:hover | color: var(--md-c-1d4ed8, #1d4ed8)",
@@ -301,7 +302,6 @@
   ".md-editor img[data-md-image-backdrop] | border-radius: 8px; box-sizing: border-box; padding: 8px",
   ".md-editor ins.md-ins | text-decoration-style: dotted; text-decoration: underline; text-underline-offset: 2px",
   ".md-editor kbd.md-kbd | background: var(--md-subtle, rgba(0, 0, 0, 0.04)); border-bottom-width: 2px; border-radius: 5px; border: 1px solid var(--md-border, rgba(0, 0, 0, 0.18)); color: inherit; font: 0.85em ui-monospace, SFMono-Regular, Consolas, \"Liberation Mono\", monospace; padding: 0.1em 0.4em; white-space: nowrap",
-  ".md-editor li + li | margin-top: 0.2em",
   ".md-editor li > p | margin: 0",
   ".md-editor mark | background: var(--md-c-fef08a, #fef08a); border-radius: 3px; color: inherit; padding: 0 0.1em",
   ".md-editor mark.md-highlight | background: var(--md-c-fef08a, #fef08a); border-radius: 3px; color: inherit; padding: 0 0.1em",
@@ -443,6 +443,7 @@
   "@layer base :: video | display: block; vertical-align: middle",
   "@layer base :: video) | height: auto; max-width: 100%",
   "@media (hover: hover) :: .md-card-delete:hover | background-color: var(--md-c-oklch-97-0-none, oklch(97% 0 none)); color: var(--md-c-oklch-57-7-0-245-27-325, oklch(57.7% 0.245 27.325))",
-  "@media (hover: hover) :: .md-mermaid-tool:hover | background-color: color-mix(in oklab, #fff 15%, transparent)"
+  "@media (hover: hover) :: .md-mermaid-tool:hover | background-color: color-mix(in oklab, #fff 15%, transparent)",
+  "ol):not([role=\"listbox\"]) > li + li | margin-top: 0.2em"
  ]
 }
