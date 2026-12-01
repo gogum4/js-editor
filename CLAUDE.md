@@ -11,7 +11,7 @@ TipTap 기반 위키형 에디터 패키지(`packages/`)와 예제(`examples/`).
 | `pnpm check:dist` | 배포본 컴파일·`pnpm pack` 모양·소비자 타입·Node 로드 |
 | `pnpm --filter editor-demo visual` (`visual:update`, `visual:plain`) | 실제 Chromium 시각·동작 시험(규칙 순서·우선순위 포함). 브라우저 준비는 `examples/editor-demo/README.md` |
 | `pnpm gen:languages` | 코드 언어 데이터 생성 |
-| `pnpm changeset` / `pnpm release` | 버전 설명 / 게시(수동 워크플로 — **내가 게시하지 않는다**, `docs/RELEASING.md`) |
+| `pnpm changeset` / `pnpm release` | 버전 설명 / 게시(`main`에 합치면 워크플로가 "버전 올리기" PR을 만들고, 그 PR을 합치면 게시된다 — **내가 "버전 올리기" PR을 합쳐 게시하지 않는다**, `docs/RELEASING.md`) |
 
 ## 구조
 
