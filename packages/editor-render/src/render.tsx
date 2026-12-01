@@ -313,9 +313,11 @@ function renderTable(node: PmNode, ctx: Context, key: number): ReactNode {
   );
   const head = isHeaderRow(rows[0]) ? rows[0] : undefined;
   const body = head ? rows.slice(1) : rows;
+  const caption = typeof node.attrs?.caption === "string" && node.attrs.caption.trim() !== "" ? node.attrs.caption : null;
   return (
     <div key={key} id={anchorId(node, ctx)} className="table-wrap">
       <table>
+        {caption === null ? null : <caption>{caption}</caption>}
         {head ? <thead>{renderRow(head, 0)}</thead> : null}
         <tbody>{body.map((row, index) => renderRow(row, index + 1))}</tbody>
       </table>
