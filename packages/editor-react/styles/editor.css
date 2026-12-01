@@ -74,6 +74,9 @@
   /* SVG 이미지를 테마에 맞출 때 읽는 값(`AssetImage`·`svgTheme.ts`). 바탕이 글자보다 어두우면 SVG의 색을 이 둘에 맞춰 뒤집는다.
      소비자는 바탕을 실제 에디터 바탕으로 덮어쓰고, `--md-svg-recolor: off`로 색 바꾸기를 끄고,
      `--md-svg-font`(고정폭이 아닌 글자)·`--md-svg-font-mono`(고정폭 글자)로 글꼴을 정한다(비우면 원본, 설치된 글꼴만). */
+  /* 투명한 래스터 이미지(PNG·WebP·GIF·AVIF) 뒤에 바탕을 까는 설정(`AssetImage`·`imageBackdrop.ts`). 이미지의 색은 바꾸지 않는다.
+     `--md-image-backdrop: off`(기본, 변수를 두지 않으면 끔) · `auto`(이미지의 잉크가 스킨 바탕과 비슷한 밝기라 안 읽힐 때만) · `always`(투명한 이미지 전부).
+     스킨의 밝기는 위 `--md-svg-bg`로 가린다. 바탕 색은 `--md-image-backdrop-light`·`--md-image-backdrop-dark`(기본 #f4f4f5·#27272a)로 바꾼다. */
   --md-svg-fg: var(--md-c-262626, #262626);
   --md-svg-bg: var(--md-c-fff, #fff);
 }
@@ -615,6 +618,13 @@
   max-width: 100%;
   height: auto;
   border-radius: 6px;
+}
+/* 투명한 이미지 뒤에 바탕을 깔 때(`AssetImage`가 `--md-image-backdrop`: auto·always에 따라 정한다): 칠은 인라인(`--md-image-backdrop-light`·`-dark`, 기본 #f4f4f5·#27272a),
+   여백만 여기서 준다. border-box라 너비를 정한 이미지도 틀 안에 그대로 들어가고, 이미지의 색은 건드리지 않는다. */
+.md-editor img[data-md-image-backdrop] {
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 8px;
 }
 /* 이미지 틀: 너비를 정하면(data-sized) 이미지가 틀을 채운다. 높이는 비율대로라 늘 비율이 지켜진다. 정렬은 틀의 가로 여백으로 맞춘다. */
 .md-editor .image-frame {

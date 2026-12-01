@@ -39,9 +39,55 @@ const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140
 <text x="20" y="122" font-size="13" font-family="Consolas, monospace" fill="#374151">const x = 1;</text>
 </svg>`;
 
+/**
+ * `?png=1`의 투명한 PNG 예시(바탕 깔기 확인용): 검은 선 흐름도·흰 선 흐름도·컬러 로고·자체 배경이 있는 카드.
+ * `?backdrop=auto|always`는 `--md-image-backdrop`을, `data-md-theme="dark"`는 어두운 스킨을 흉내 낸다.
+ */
+const PNG_SAMPLES = { black: "1".repeat(64), white: "2".repeat(64), color: "3".repeat(64), opaque: "4".repeat(64) } as const;
+async function transparentPng(kind: keyof typeof PNG_SAMPLES): Promise<Uint8Array> {
+  const canvas = document.createElement("canvas");
+  canvas.width = 240;
+  canvas.height = 110;
+  const ctx = canvas.getContext("2d")!;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = 2;
+  if (kind === "color") {
+    [["#ef4444", 70, 55], ["#facc15", 105, 55], ["#22c55e", 88, 82], ["#3b82f6", 123, 82]].forEach(([color, x, y]) => {
+      ctx.fillStyle = color as string;
+      ctx.beginPath();
+      ctx.arc(x as number, y as number, 28, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else {
+    if (kind === "opaque") {
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, 240, 110);
+    }
+    const ink = kind === "black" ? "#111111" : "#f5f5f5";
+    ctx.strokeStyle = ink;
+    ctx.fillStyle = ink;
+    ctx.font = "600 14px sans-serif";
+    ctx.strokeRect(20, 30, 70, 44);
+    ctx.fillText("시작", 55, 52);
+    ctx.beginPath();
+    ctx.moveTo(90, 52);
+    ctx.lineTo(140, 52);
+    ctx.stroke();
+    ctx.strokeRect(140, 30, 80, 44);
+    ctx.fillText("처리", 180, 52);
+  }
+  const blob = await new Promise<Blob>((resolve) => canvas.toBlob((b) => resolve(b!), "image/png"));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+const pngKindOf = (hash: string) => (Object.keys(PNG_SAMPLES) as (keyof typeof PNG_SAMPLES)[]).find((kind) => PNG_SAMPLES[kind] === hash);
+
 const assets: AssetStore = {
   put: async () => ({ hash: "b".repeat(64), mime: "image/png" }),
-  get: async (hash) => (hash === SVG_HASH ? new TextEncoder().encode(SAMPLE_SVG) : samplePng()),
+  get: async (hash) => {
+    const kind = pngKindOf(hash);
+    return hash === SVG_HASH ? new TextEncoder().encode(SAMPLE_SVG) : kind ? transparentPng(kind) : samplePng();
+  },
 };
 
 const opened: string[] = [];
@@ -121,7 +167,21 @@ const withSvg = (base: typeof DEMO_DOC) =>
   svg
     ? { ...base, content: [...(base.content ?? []), { type: "image", attrs: { id: "demosvg001", hash: SVG_HASH, mime: "image/svg+xml", alt: "SVG 예시", width: 320 } }] }
     : base;
-const doc = withSvg(withRefs(raw
+// `?png=1`: 끝에 투명한 PNG 예시를 붙이고, `?backdrop=auto|always`면 `--md-image-backdrop`을 그 값으로 둔다(바탕 깔기 확인용).
+const pngSamples = params.has("png");
+const backdropMode = params.get("backdrop");
+if (backdropMode) document.documentElement.style.setProperty("--md-image-backdrop", backdropMode);
+const withPng = (base: typeof DEMO_DOC) =>
+  pngSamples
+    ? {
+        ...base,
+        content: [
+          ...(base.content ?? []),
+          ...(Object.keys(PNG_SAMPLES) as (keyof typeof PNG_SAMPLES)[]).map((kind) => ({ type: "image", attrs: { id: `demopng-${kind}`, hash: PNG_SAMPLES[kind], mime: "image/png", alt: `PNG ${kind}`, width: 240 } })),
+        ],
+      }
+    : base;
+const doc = withPng(withSvg(withRefs(raw
   ? {
       ...DEMO_DOC,
       content: [
@@ -130,7 +190,7 @@ const doc = withSvg(withRefs(raw
         { type: "paragraph", content: [{ type: "text", text: "앞 " }, { type: "rawInline", attrs: { text: ":postlink[글]{slug=a}" } }, { type: "text", text: " 뒤" }] },
       ],
     }
-  : DEMO_DOC));
+  : DEMO_DOC)));
 const ydoc = collab ? new Y.Doc() : null;
 const extensions = createReactExtensions(ydoc, { ports, raw, reference: ref, embed, indent, ...(extras ? { extras } : {}) });
 if (ydoc) prosemirrorJSONToYXmlFragment(getSchema(extensions), doc, ydoc.getXmlFragment("default"));

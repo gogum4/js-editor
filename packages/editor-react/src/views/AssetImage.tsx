@@ -2,7 +2,7 @@ import { type CSSProperties, type RefObject, useCallback, useEffect, useLayoutEf
 
 import { isAssetHash, SVG_IMAGE_TYPE } from "@gogum4/editor-schema/assets";
 import { useEditorPorts, useEditorStrings } from "../context";
-import { assetCacheFor, type SvgDisplayTheme, svgThemeFromStyle, svgThemeKey } from "@gogum4/editor-core";
+import { assetCacheFor, type Backdrop, backdropFor, type ImageBackdropSetting, imageBackdropFromStyle, imageBackdropKey, type SvgDisplayTheme, svgThemeFromStyle, svgThemeKey } from "@gogum4/editor-core";
 import { onThemeChange } from "./themeWatch";
 
 interface AssetImageProps {
@@ -14,6 +14,38 @@ interface AssetImageProps {
 }
 
 const themeKeyOf = (theme: SvgDisplayTheme | null) => (theme ? svgThemeKey(theme) : "");
+
+/** 투명한 이미지 뒤에 까는 바탕의 기본 색. 소비자는 `--md-image-backdrop-light`·`--md-image-backdrop-dark`로 바꾼다. */
+const BACKDROP_COLORS: Record<Exclude<Backdrop, null>, string> = { light: "#f4f4f5", dark: "#27272a" };
+/** 알파 채널이 있는 형식(또는 형식을 아직 모름)만 바탕을 따진다. SVG·JPEG 등은 읽지 않는다. */
+const mayHaveAlpha = (mime: string) => !mime || ["image/png", "image/webp", "image/gif", "image/avif", "image/apng"].includes(mime);
+
+/**
+ * 투명한 이미지에 바탕을 깔지(`--md-image-backdrop`: off·auto·always)와 스킨의 밝기를 이 이미지 자리의 CSS 변수에서 읽고, 테마가 바뀌면 다시 읽는다.
+ * `undefined`는 아직 읽지 않음(그동안 이미지를 읽지 않는다 — 바탕이 나중에 생겨 깜빡이는 것을 막는다), `null`은 바탕을 깔지 않음(끔·대상이 아닌 형식).
+ */
+function useBackdropSetting(holder: RefObject<HTMLElement | null>, mime: string): ImageBackdropSetting | null | undefined {
+  const wants = mayHaveAlpha(mime);
+  const [setting, setSetting] = useState<ImageBackdropSetting | null | undefined>(wants ? undefined : null);
+  useLayoutEffect(() => {
+    if (!wants) {
+      setSetting(null);
+      return;
+    }
+    const read = () => {
+      const el = holder.current;
+      let next: ImageBackdropSetting | null = null;
+      if (el && typeof getComputedStyle === "function") {
+        const computed = getComputedStyle(el);
+        next = imageBackdropFromStyle((name) => computed.getPropertyValue(name));
+      }
+      setSetting((prev) => (prev !== undefined && imageBackdropKey(prev) === imageBackdropKey(next) ? prev : next));
+    };
+    read();
+    return onThemeChange(read);
+  }, [holder, wants]);
+  return setting;
+}
 
 /**
  * SVG에 써 넣을 테마를 이 이미지 자리의 CSS 변수(`--md-svg-*`)에서 읽고, 테마가 바뀌면 다시 읽는다.
@@ -51,7 +83,7 @@ function useSvgTheme(holder: RefObject<HTMLElement | null>, mime: string): SvgDi
 export function AssetImage({ hash, mime, alt, className, style }: AssetImageProps) {
   const { assets } = useEditorPorts();
   const strings = useEditorStrings().image;
-  const [state, setState] = useState<{ status: "loading" } | { status: "ready"; url: string } | { status: "error" }>({ status: "loading" });
+  const [state, setState] = useState<{ status: "loading" } | { status: "ready"; url: string; backdrop: Backdrop } | { status: "error" }>({ status: "loading" });
   /** 동기화가 이미지를 받았다는 알림이 올 때마다 늘려 다시 읽는다. */
   const [arrivals, setArrivals] = useState(0);
   /** 테마를 읽을 자리(자리표시든 이미지든 지금 그려진 요소). */
@@ -60,6 +92,9 @@ export function AssetImage({ hash, mime, alt, className, style }: AssetImageProp
     holder.current = el;
   }, []);
   const svgTheme = useSvgTheme(holder, mime);
+  const backdropSetting = useBackdropSetting(holder, mime);
+  // 아직 읽지 않음(undefined)과 바탕을 깔지 않음(null, 열쇠 "")을 구별한다 — 읽고 나면 이미지를 읽는 효과가 다시 돌아야 한다.
+  const backdropSettingKey = backdropSetting === undefined ? "unread" : imageBackdropKey(backdropSetting);
   /** 지금 보이는 이미지의 해시. 같은 이미지를 테마만 바꿔 다시 읽을 때는 자리표시로 돌아가지 않는다. */
   const shown = useRef<string | null>(null);
 
@@ -68,16 +103,18 @@ export function AssetImage({ hash, mime, alt, className, style }: AssetImageProp
       setState({ status: "error" });
       return;
     }
-    if (svgTheme === undefined) return;
+    if (svgTheme === undefined || backdropSetting === undefined) return;
     let cancelled = false;
     let stopWaiting: (() => void) | null = null;
     let giveUp: ReturnType<typeof setTimeout> | null = null;
     if (shown.current !== hash) setState({ status: "loading" });
-    assetCacheFor(assets).loadUrl(hash, mime, svgTheme).then(
-      (url) => {
+    const cache = assetCacheFor(assets);
+    // 바탕을 따지는 설정이면 이미지를 보이기 전에 밝기를 재서, 이미지가 먼저 보였다가 바탕이 생기는 깜빡임을 막는다.
+    Promise.all([cache.loadUrl(hash, mime, svgTheme), backdropSetting ? cache.analyze(hash, mime) : null]).then(
+      ([url, stats]) => {
         if (cancelled) return;
         shown.current = hash;
-        setState({ status: "ready", url });
+        setState({ status: "ready", url, backdrop: backdropSetting ? backdropFor(stats, backdropSetting.mode, backdropSetting.skin) : null });
       },
       (error: unknown) => {
         if (cancelled) return;
@@ -97,10 +134,13 @@ export function AssetImage({ hash, mime, alt, className, style }: AssetImageProp
       stopWaiting?.();
       if (giveUp) clearTimeout(giveUp);
     };
-  }, [assets, hash, mime, arrivals, svgTheme]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 설정 객체 대신 열쇠로 비교한다(같은 설정을 다시 읽어도 다시 그리지 않는다)
+  }, [assets, hash, mime, arrivals, svgTheme, backdropSettingKey]);
 
   if (state.status === "ready") {
-    return <img ref={setHolder} src={state.url} alt={alt} draggable={false} className={className} style={style} data-asset-hash={hash} />;
+    // 바탕은 `data-md-image-backdrop`이 정한 여백·모서리(editor.css)와 이 칠로 그린다. 이미지 자체는 건드리지 않는다.
+    const filled = state.backdrop ? { ...style, background: `var(--md-image-backdrop-${state.backdrop}, ${BACKDROP_COLORS[state.backdrop]})` } : style;
+    return <img ref={setHolder} src={state.url} alt={alt} draggable={false} className={className} style={filled} data-asset-hash={hash} data-md-image-backdrop={state.backdrop ?? undefined} />;
   }
   return (
     <div ref={setHolder} className="image-placeholder" data-asset-state={state.status} role="img" aria-label={alt || strings.alt}>
