@@ -130,14 +130,49 @@ describe("themeSvgText — 밝은 바탕에서 어두운 바탕용 SVG", () => {
     // 흰 글자 → 테마의 글자색
     expect(texts[1]!.getAttribute("fill")).toBe("#2b2118");
     expect(contrast(texts[2]!.getAttribute("fill")!, "#f5ecda")).toBeGreaterThan(7);
-    // 옅은 칸은 어두워지고, 그 안의 어두운 숫자는 밝아진다(칸과 대비는 그대로 남는다)
-    const box = attr(doc, "rect", "fill")!;
-    const digit = texts[0]!.getAttribute("fill")!;
-    expect(luminance(box)).toBeLessThan(0.15);
-    expect(contrast(digit, box)).toBeGreaterThan(4);
-    // 색조는 지킨다(파랑은 여전히 파랑)
-    const rgb = parseCssColor(box)!;
-    expect(rgb.b).toBeGreaterThan(rgb.r);
+    // 옅은 칸과 그 안의 어두운 숫자는 짝으로 그려졌으니 칠은 그대로 두고, 테두리만 테마에 맞춘다
+    const rect = doc.querySelector("rect")!;
+    expect(rect.getAttribute("style")).toBe("fill:#dbeafe");
+    expect(texts[0]!.getAttribute("style")).toBe("fill:#1e1b4b");
+    expect(rect.getAttribute("stroke")).not.toBe("#60a5fa");
+  });
+
+  it("칠(fill)이 <style>의 클래스에 있는 칸도 원래 칠을 지킨다", () => {
+    const svg =
+      `<svg ${NS}><style>.box{fill:#dbeafe} .n{fill:#1e1b4b}</style><rect class="box" x="10" y="40" width="60" height="60" stroke="#60a5fa"/>` +
+      '<text class="n" x="40" y="80">0</text><text x="40" y="20" fill="#fff">bit 7 설명 글자</text></svg>';
+    const doc = parse(themeSvgText(svg, LIGHT));
+    expect(doc.querySelector("rect")!.getAttribute("style")).toBe("fill:#dbeafe");
+    expect(doc.querySelector("text.n")!.getAttribute("style")).toBe("fill:#1e1b4b");
+    expect(doc.querySelectorAll("text")[1]!.getAttribute("fill")).toBe("#2b2118");
+  });
+
+  it("칸 안의 글자가 칸과 짝이 아니면(밝기 차이가 작으면) 그 칸은 뒤집는다", () => {
+    const svg = `<svg ${NS}><rect x="10" y="40" width="60" height="60" fill="#dbeafe"/><text x="40" y="80" fill="#c7d2fe">0</text><text x="40" y="20" fill="#fff">bit 7 설명 글자</text></svg>`;
+    const doc = parse(themeSvgText(svg, LIGHT));
+    expect(doc.querySelector("rect")!.getAttribute("style")).toBeNull();
+    expect(luminance(attr(doc, "rect", "fill")!)).toBeLessThan(0.15);
+  });
+
+  it("글자를 품지 않은 도형·변형 안의 도형은 지키지 않는다", () => {
+    const lone = `<svg ${NS}><rect x="10" y="40" width="60" height="60" fill="#dbeafe"/><text x="200" y="20" fill="#fff">bit 7 설명 글자</text></svg>`;
+    expect(attr(parse(themeSvgText(lone, LIGHT)), "rect", "style")).toBeNull();
+    const moved = `<svg ${NS}><g transform="translate(5 5)"><rect x="10" y="40" width="60" height="60" fill="#dbeafe"/><text x="40" y="80" fill="#1e1b4b">0</text></g><text x="200" y="20" fill="#fff">bit 7 설명 글자</text></svg>`;
+    expect(attr(parse(themeSvgText(moved, LIGHT)), "rect", "style")).toBeNull();
+  });
+
+  it("어두운 바탕 테마에서는 어두운 바탕용 SVG(흰 글자)를 건드리지 않는다 — 흰 글자가 바탕색이 되어 사라지지 않게", () => {
+    const svg = `<svg ${NS} fill="currentColor" style="color:rgb(255, 255, 255)"><text x="40" y="20">bit 7 설명 글자</text><rect x="10" y="40" width="60" height="60" fill="#dbeafe" stroke="#60a5fa"/><text x="40" y="80" fill="#1e1b4b">0</text></svg>`;
+    expect(themeSvgText(svg, DARK)).toBe(svg);
+  });
+
+  it("어두운 바탕 테마에서도 흰 바탕용 SVG의 칸(옅은 칠 + 어두운 글자)은 칠을 지킨다", () => {
+    const svg = `<svg ${NS}><rect x="10" y="40" width="60" height="60" fill="#dbeafe" stroke="#1e3a8a"/><text x="40" y="80" fill="#1e1b4b">0</text><text x="200" y="20" fill="#111827">제목 글자</text></svg>`;
+    const doc = parse(themeSvgText(svg, DARK));
+    expect(doc.querySelector("rect")!.getAttribute("style")).toBe("fill:#dbeafe");
+    expect(doc.querySelector("text")!.getAttribute("style")).toBe("fill:#1e1b4b");
+    expect(luminance(attr(doc, "rect", "stroke")!)).toBeGreaterThan(0.1); // 테두리는 어두운 바탕에서 보이게 맞춘다
+    expect(doc.querySelectorAll("text")[1]!.getAttribute("fill")).not.toBe("#111827"); // 칸 밖 글자는 뒤집는다
   });
 
   it("글자가 어두운(흰 바탕용) SVG는 건드리지 않는다", () => {

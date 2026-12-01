@@ -346,7 +346,7 @@ function hasOpaqueBackdrop(root: Element, rules: readonly StyleRule[]): boolean 
  * 글자(없으면 도형의 선·칠) 가운데 밝은 색의 몫(0~1). 글자도 도형도 없으면 null.
  * 글자는 글자 수로 센다 — 밝은 칸 안의 어두운 숫자 몇 개가 있어도 설명 글이 흰색이면 어두운 바탕용으로 읽힌다.
  */
-function lightShare(root: Element, rules: readonly StyleRule[]): number | null {
+function lightShare(root: Element, rules: readonly StyleRule[], textOnly = false): number | null {
   let lightChars = 0;
   let totalChars = 0;
   for (const el of Array.from(root.querySelectorAll("text, tspan"))) {
@@ -362,6 +362,7 @@ function lightShare(root: Element, rules: readonly StyleRule[]): number | null {
     if (toLab(color).L >= LIGHT_INK_L) lightChars += own;
   }
   if (totalChars > 0) return lightChars / totalChars;
+  if (textOnly) return null;
 
   let light = 0;
   let total = 0;
@@ -380,12 +381,74 @@ function lightShare(root: Element, rules: readonly StyleRule[]): number | null {
 /**
  * 어두운 바탕에 맞춰 그린 SVG인가: 스스로 칠한 바탕이 없고(투명), 글자(없으면 선·칠)가 대부분 흰색에 가깝다.
  * 이런 SVG는 밝은 바탕 위에서 글자가 보이지 않는다. 바탕을 스스로 칠했거나 글자가 어두우면 어느 테마에서나 읽히므로 false다.
+ * `textOnly`면 글자로만 판단한다(글자가 없으면 false) — 옅은 칠만 있는 도형 그림을 어두운 바탕용으로 잘못 읽지 않게.
  */
-export function looksDrawnForDark(root: Element): boolean {
+export function looksDrawnForDark(root: Element, textOnly = false): boolean {
   const rules = readStyleRules(root);
   if (hasOpaqueBackdrop(root, rules)) return false;
-  const share = lightShare(root, rules);
+  const share = lightShare(root, rules, textOnly);
   return share !== null && share >= DARK_DRAWN_SHARE;
+}
+
+// ─── 칸(스스로 칠한 바탕 + 그 안의 글자)은 그대로 ───────────────────
+/** 칸의 칠과 그 안 글자의 밝기 차이(OKLab L)가 이 이상이면 둘이 짝으로 그려진 것이다. */
+const CARD_CONTRAST = 0.4;
+
+/**
+ * 스스로 칠한 불투명한 사각형("칸") 안에 놓인 글자와 짝을 이루는 칸의 칠.
+ * 옅은 칸에 어두운 글자(또는 반대)로 그린 칸은 어느 바탕 위에서도 칸 안에서 읽히므로, 테마에 맞춘다며 뒤집으면 오히려 어색해진다.
+ * 그래서 이 칸의 **칠과 안의 글자 색은 그대로** 두고 테두리·칸 밖의 글자와 선만 테마에 맞춘다.
+ * 칸 안의 글자가 하나라도 칸과 밝기 차이가 작으면(예: 칸 밖에서 물려받은 글자색) 그 칸은 짝이 아니므로 뒤집는다.
+ * 화면을 덮는 사각형(바탕)·변형(`transform`) 안의 도형·그라데이션·반투명한 칠은 다루지 않는다.
+ * 반환: 요소 → 지킬 칠(칸과 그 안의 글자).
+ */
+function findKeptFills(root: Element, rules: readonly StyleRule[]): Map<Element, Rgba> {
+  const kept = new Map<Element, Rgba>();
+  const hidden = "defs, mask, clipPath, pattern, filter";
+  const box = root.getAttribute("viewBox")?.trim().split(/[\s,]+/).map(Number);
+  const [vw, vh] =
+    box && box.length === 4 && box.every(Number.isFinite) ? [box[2]!, box[3]!] : [numberOf(root.getAttribute("width")), numberOf(root.getAttribute("height"))];
+
+  interface Card { el: Element; fill: Rgba; x: number; y: number; w: number; h: number; texts: Element[] }
+  const cards: Card[] = [];
+  for (const rect of Array.from(root.getElementsByTagName("rect"))) {
+    if (rect.closest(hidden) || rect.closest("[transform]")) continue;
+    const x = numberOf(rect.getAttribute("x") ?? "0");
+    const y = numberOf(rect.getAttribute("y") ?? "0");
+    const w = numberOf(rect.getAttribute("width"));
+    const h = numberOf(rect.getAttribute("height"));
+    if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) continue;
+    if (Number.isFinite(vw) && Number.isFinite(vh) && w >= vw * 0.9 && h >= vh * 0.9) continue; // 바탕
+    const fill = paintOf(rect, "fill", rules, true);
+    const opacity = Math.min(numberOf(declaredValue(rect, "opacity", rules) ?? "1"), numberOf(declaredValue(rect, "fill-opacity", rules) ?? "1"));
+    if (!fill || fill.a < 0.9 || !(opacity >= 0.9)) continue;
+    cards.push({ el: rect, fill, x, y, w, h, texts: [] });
+  }
+  if (cards.length === 0) return kept;
+
+  // 글자는 자기 자리(x, y)를 품은 가장 작은 칸에 속한다.
+  for (const text of Array.from(root.getElementsByTagName("text"))) {
+    if ((text.textContent ?? "").trim() === "" || text.closest(hidden) || text.closest("[transform]")) continue;
+    const tx = numberOf(text.getAttribute("x"));
+    const ty = numberOf(text.getAttribute("y"));
+    if (!Number.isFinite(tx) || !Number.isFinite(ty)) continue;
+    let owner: Card | null = null;
+    for (const card of cards) {
+      if (tx < card.x || tx > card.x + card.w || ty < card.y || ty > card.y + card.h) continue;
+      if (!owner || card.w * card.h < owner.w * owner.h) owner = card;
+    }
+    owner?.texts.push(text);
+  }
+
+  for (const card of cards) {
+    if (card.texts.length === 0) continue;
+    const cardL = toLab(card.fill).L;
+    const inks = card.texts.map((text) => paintOf(text, "fill", rules, true));
+    if (!inks.every((ink) => ink && Math.abs(toLab(ink).L - cardL) >= CARD_CONTRAST)) continue;
+    kept.set(card.el, card.fill);
+    card.texts.forEach((text, i) => kept.set(text, inks[i]!));
+  }
+  return kept;
 }
 
 /** 색이 들어갈 수 있는 SVG·CSS 속성. */
@@ -453,8 +516,10 @@ export function themeSvgText(svg: string, theme: SvgDisplayTheme): string {
   const fg = recolor ? parseCssColor(recolor.fg) : null;
   const bg = recolor ? parseCssColor(recolor.bg) : null;
   // 밝은 바탕 테마(`to: "light"`)에서는 어두운 바탕용으로 그린 SVG만 바꾼다. 나머지는 원본이 이미 맞다.
+  // 어두운 바탕 테마에서는 반대로, 어두운 바탕용으로 그린 SVG(흰 글자)는 이미 맞으므로 건드리지 않는다 —
+  // 흰 바탕용으로 보고 뒤집으면 흰 글자가 바탕색이 되어 사라진다.
   const toLight = recolor?.to === "light";
-  const mapColor = fg && bg && (!toLight || looksDrawnForDark(root)) ? (() => {
+  const mapColor = fg && bg && toLight === looksDrawnForDark(root, !toLight) ? (() => {
     const fgLab = toLab(fg);
     const bgLab = toLab(bg);
     return toLight ? (color: Rgba) => recolorForLightTheme(color, fgLab, bgLab) : (color: Rgba) => recolorForTheme(color, fgLab, bgLab);
@@ -464,6 +529,8 @@ export function themeSvgText(svg: string, theme: SvgDisplayTheme): string {
 
   // 마스크(밝기로 가린다)·필터(그림자 색)는 색을 뒤집으면 뜻이 바뀌므로 그 안은 건드리지 않는다.
   const skipColor = (el: Element) => !!el.closest?.("mask, filter");
+  // 칸과 그 안의 글자 색은 짝으로 그려진 그대로 둔다(아래에서 칠만 원래 색으로 되돌린다).
+  const kept = mapColor ? findKeptFills(root, readStyleRules(root)) : new Map<Element, Rgba>();
 
   for (const el of Array.from(root.getElementsByTagName("*")).concat(root)) {
     const colorOk = mapColor && !skipColor(el);
@@ -477,6 +544,12 @@ export function themeSvgText(svg: string, theme: SvgDisplayTheme): string {
       // `@font-face` 안의 font-family는 글꼴의 이름을 정하는 것이라 바꾸면 안 된다.
       el.textContent = rewriteDeclarations(el.textContent, mapColor, theme, fonts && !/@font-face/i.test(el.textContent));
     }
+  }
+
+  // 스타일 속성은 표현 속성·`<style>` 규칙보다 이긴다 — 클래스로 칠한 칸도 원래 칠로 돌아온다.
+  for (const [el, fill] of kept) {
+    const style = (el.getAttribute("style") ?? "").replace(/(^|;)\s*fill\s*:[^;]*/gi, "$1").replace(/^[\s;]+|[\s;]+$/g, "");
+    el.setAttribute("style", `${style ? `${style};` : ""}fill:${formatColor(fill)}`);
   }
 
   const rootStyle = root.getAttribute("style");
