@@ -3,7 +3,7 @@ import type { ImportContext } from "@gogum4/editor-markdown";
 import type { ExtraSyntax } from "@gogum4/editor-schema/extras";
 import Collaboration from "@tiptap/extension-collaboration";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
-import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
+import { TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
 import type * as Y from "yjs";
@@ -15,6 +15,7 @@ import { koStrings } from "./strings/ko";
 import type { EditorStrings } from "./strings/types";
 import { CodeCompletion } from "./completion/CodeCompletion";
 import { BlockFlash } from "./extensions/BlockFlash";
+import { BlockHandle } from "./extensions/BlockHandle";
 import { BlockId } from "./extensions/BlockId";
 import { Callout } from "./extensions/Callout";
 import { CodeBlock } from "./extensions/CodeBlock";
@@ -37,6 +38,7 @@ import { TaskItemStatus } from "./extras/TaskItemStatus";
 import { CORE_SLASH_ITEMS, EMBED_SLASH_ITEM, extraSlashItems, localizeSlashItems, type SlashItem } from "./lib/slashItems";
 import type { SlashHandlers } from "./slash/runSlashCommand";
 import { SlashCommand } from "./slash/SlashCommand";
+import { createTable } from "./table/TableWithCaption";
 import { Toggle } from "./toggle/Toggle";
 
 export interface CoreExtensionsOptions {
@@ -86,6 +88,8 @@ export interface CoreExtensionsOptions {
    * (`extensions/Settle.ts`). 켜면 열자마자 `onUpdate`가 한 번 불릴 수 있으니, 내보낸 결과를 기준과 비교해서 바뀐 때만 저장하는 소비자가 켠다. 노트 앱은 켜지 않는다.
    */
   settle?: boolean;
+  /** 블록 왼쪽에 마우스를 올리면 뜨는 끌기 핸들과 Alt+Shift+↑/↓ 블록 이동. 기본은 켠다. 읽기 전용에서는 어차피 뜨지 않는다. */
+  blockHandle?: boolean;
   /** 화면 글 사전. 기본은 한국어. */
   strings?: EditorStrings;
   /** 슬래시 메뉴 항목을 바꾼다(기본 항목을 받아 앱의 항목을 끼워 넣어 돌려준다). */
@@ -132,6 +136,7 @@ export function createCoreExtensions(ydoc: Y.Doc | null, options: CoreExtensions
     MarkdownCopy.configure({ markdown: options.copyAsMarkdown ?? null }),
     BlockId,
     BlockFlash,
+    ...(options.blockHandle === false ? [] : [BlockHandle.configure({ label: strings.blockHandle.label })]),
     CodeBlock.configure({ nodeView: views.codeBlock ?? null }),
     CodeHighlight,
     CodeCompletion.configure({ render: options.menus?.codeCompletion ?? null }),
@@ -140,7 +145,7 @@ export function createCoreExtensions(ydoc: Y.Doc | null, options: CoreExtensions
     ...(options.indent ? [Indent] : []),
     Toggle.configure({ nodeView: views.toggle ?? null }),
     // 표: 열 너비 조절(`colwidth`)과 셀 병합(`colspan`·`rowspan`)은 셀 속성으로 저장한다. 셀 안에는 문단만 둔다(목록·표 중첩 없음).
-    Table.configure({ resizable: true, cellMinWidth: 60 }),
+    createTable({ captionPlaceholder: strings.table.captionPlaceholder }),
     TableRow,
     TableHeader.extend({ content: "paragraph+" }),
     TableCell.extend({ content: "paragraph+" }),

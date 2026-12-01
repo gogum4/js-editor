@@ -249,7 +249,13 @@ export const enStrings: EditorStrings = {
       splitCell: { label: "Split cell", title: "Split a merged cell" },
       toggleHeaderRow: { label: "Header row", title: "Turn the top row into a header, or back" },
       deleteTable: { label: "Delete table", title: "Delete the whole table" },
+      alignColumnLeft: { label: "⇤", title: "Align this column left" },
+      alignColumnCenter: { label: "↔", title: "Center this column" },
+      alignColumnRight: { label: "⇥", title: "Align this column right" },
+      caption: { label: "Caption", title: "Add a caption below the table" },
     },
+    captionPlaceholder: "Add a caption…",
   },
+  blockHandle: { label: "Drag to move block (click to select it; Alt+Shift+↑/↓ also moves)" },
   toggle: { expandLabel: "Expand toggle", collapseLabel: "Collapse toggle", expandTitle: "Expand", collapseTitle: "Collapse" },
 };

@@ -382,3 +382,30 @@
   background-color: #fff;
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 }
+
+/* 블록 끌기 핸들: 블록 왼쪽에 마우스를 올리면 뜬다. 본문 DOM 밖(body)에 fixed로 두므로 본문 클래스(.md-editor) 밖의 규칙이다. */
+.md-block-handle {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  color: var(--md-c-a3a3a3, #a3a3a3);
+  cursor: grab;
+  user-select: none;
+  transition: background-color 0.1s, color 0.1s;
+}
+.md-block-handle[hidden] {
+  display: none;
+}
+.md-block-handle:hover,
+.md-block-handle.is-dragging {
+  background: var(--md-c-f5f5f5, #f5f5f5);
+  color: var(--md-c-525252, #525252);
+}
+.md-block-handle:active {
+  cursor: grabbing;
+}

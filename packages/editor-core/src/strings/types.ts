@@ -121,8 +121,12 @@ export interface EditorStrings {
   };
   table: {
     toolbar: string;
-    actions: Readonly<Record<"addRowBefore" | "addRowAfter" | "addColumnBefore" | "addColumnAfter" | "deleteRow" | "deleteColumn" | "mergeCells" | "splitCell" | "toggleHeaderRow" | "deleteTable", { label: string; title: string }>>;
+    actions: Readonly<Record<"addRowBefore" | "addRowAfter" | "addColumnBefore" | "addColumnAfter" | "deleteRow" | "deleteColumn" | "mergeCells" | "splitCell" | "toggleHeaderRow" | "deleteTable" | "alignColumnLeft" | "alignColumnCenter" | "alignColumnRight" | "caption", { label: string; title: string }>>;
+    /** 표 아래 설명(캡션) 입력 칸의 안내 글. */
+    captionPlaceholder: string;
   };
+  /** 블록 왼쪽에 뜨는 끌기 핸들. */
+  blockHandle: { label: string };
   /** 글을 선택하면 뜨는 서식 막대(`SelectionToolbar`). */
   selection: {
     toolbar: string;

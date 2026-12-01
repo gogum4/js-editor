@@ -62,7 +62,8 @@ export function TableToolbar({ editor }: { editor: Editor | null }) {
           title={strings.actions[action.key].title}
           disabled={!action.can(editor)}
           data-table-action={action.key}
-          className={action.danger ? "is-danger" : undefined}
+          className={[action.danger ? "is-danger" : "", action.active?.(editor) ? "is-active" : ""].filter(Boolean).join(" ") || undefined}
+          aria-pressed={action.active ? action.active(editor) : undefined}
           onClick={() => action.run(editor)}
         >
           {strings.actions[action.key].label}
