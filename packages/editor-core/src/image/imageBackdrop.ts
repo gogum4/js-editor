@@ -25,7 +25,10 @@ export interface ImageStats {
   lum: number;
   /** 어두운 스킨 바탕에서 안 보이는 어두운 픽셀(밝기 < `BACKDROP_VANISH_DARK`)의 몫. */
   dark: number;
-  /** 밝은 스킨 바탕에서 안 보이는 밝은 픽셀(밝기 > `BACKDROP_VANISH_LIGHT`)의 몫. */
+  /**
+   * 밝은 스킨 바탕에서 안 보이는 **흰 잉크**(밝기 > `BACKDROP_VANISH_LIGHT`이고 거의 무채색, 채도 < `BACKDROP_LIGHT_MAX_CHROMA`)의 몫.
+   * 연한 파랑·초록 같은 **색조가 있는 연한 칠**은 세지 않는다 — 그런 칸은 흰 바탕에서도 보이고(안의 글자가 어두운 색이다), 세면 어두운 바탕을 깔아 그 글자가 사라진다.
+   */
   light: number;
   /** 가장 흔한 색 `BACKDROP_FLAT_COLORS`가지(채널당 4비트로 묶음)가 보이는 픽셀을 덮는 몫. 도형·글자 그림은 높고 사진·그라데이션은 낮다. */
   flat: number;
@@ -39,6 +42,13 @@ export const BACKDROP_BORDER_PX = 2;
 /** 밝기가 이 아래면 어두운 스킨(바탕 약 0.09)에서 안 보이고, 이 위면 밝은 스킨(바탕 1.0)에서 안 보인다. 파스텔(약 0.91)은 밝은 바탕에서도 보이는 색이라 뺀다. */
 export const BACKDROP_VANISH_DARK = 0.25;
 export const BACKDROP_VANISH_LIGHT = 0.93;
+/** 흰 잉크로 세는 밝은 픽셀의 채도(최대−최소 채널, 0~1) 상한. 순백·옅은 회색(약 0~0.03)은 세고 연한 파랑(#f0f9ff 약 0.06, #dbeafe 약 0.14)·연한 초록은 뺀다. */
+export const BACKDROP_LIGHT_MAX_CHROMA = 0.05;
+/**
+ * 밝은 스킨에서 흰 잉크가 있어도 **어두운 잉크가 이만큼(2%) 이상이면** 어두운 바탕을 깔지 않는다 — 어두운 잉크가 있다는 것은 밝은 바탕에서 읽도록 그린 그림이고,
+ * 어두운 바탕을 깔면 그 글자·선이 오히려 사라진다(흰 칸 안의 검은 글자 등). 흰 잉크만 있는 그림(어두운 바탕용)은 어두운 잉크가 거의 없다.
+ */
+export const BACKDROP_MAX_OPPOSITE = 0.02;
 /** 안 보이는 픽셀이 보이는 픽셀의 이만큼(3%) 이상이면 바탕이 필요하다 — 파스텔 상자 사이의 가는 화살표·글자도 잡되 작은 얼룩에는 반응하지 않는다(사용자 그림에서 7%). */
 export const BACKDROP_MIN_VANISH = 0.03;
 /** "평평한 그림"의 기준: 가장 흔한 이 수만큼의 색이 보이는 픽셀의 이 몫 이상을 덮는다. */
@@ -89,7 +99,7 @@ export function measureImagePixels(data: ArrayLike<number>, width = 0): ImageSta
     weight += alpha;
     weighted += lum * alpha;
     if (lum < BACKDROP_VANISH_DARK) dark += alpha;
-    if (lum > BACKDROP_VANISH_LIGHT) light += alpha;
+    if (lum > BACKDROP_VANISH_LIGHT && (Math.max(r, g, b) - Math.min(r, g, b)) / 255 < BACKDROP_LIGHT_MAX_CHROMA) light += alpha;
     const bin = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
     colors.set(bin, (colors.get(bin) ?? 0) + alpha);
   }
@@ -110,7 +120,8 @@ export function measureImagePixels(data: ArrayLike<number>, width = 0): ImageSta
 /**
  * 이 이미지 뒤에 어떤 바탕을 깔까.
  * - `off`: 안 깐다. 투명하지 않은 이미지(전체 투명 < 15%이고 테두리 투명 < 80%)도 어느 모드에서나 안 깐다.
- * - `auto`: 색이 평평한 그림에서, 스킨 바탕에서 안 보이는 픽셀이 3% 이상일 때만 — 어두운 스킨에서 어두운 픽셀이 많으면 밝은 바탕, 밝은 스킨에서 밝은 픽셀이 많으면 어두운 바탕.
+ * - `auto`: 색이 평평한 그림에서, 스킨 바탕에서 안 보이는 픽셀이 3% 이상일 때만 — 어두운 스킨에서 어두운 픽셀이 많으면 밝은 바탕, 밝은 스킨에서 흰 잉크가 많고 어두운 잉크가 2% 미만이면 어두운 바탕
+ *   (연한 색조의 칸과 어두운 글자로 그린 그림은 밝은 스킨에서 건드리지 않는다).
  * - `always`: 투명한 이미지 전부에 깐다. 안 보이는 잉크가 더 많은 쪽을 살린다(어두운 잉크 → 밝은 바탕). 둘 다 없으면 평균 밝기로(어두우면 밝은 바탕).
  */
 export function backdropFor(stats: ImageStats | null | undefined, mode: ImageBackdropMode, skin: "light" | "dark"): Backdrop {
@@ -123,7 +134,8 @@ export function backdropFor(stats: ImageStats | null | undefined, mode: ImageBac
   }
   if (stats.flat < BACKDROP_FLAT_MIN) return null;
   if (skin === "dark") return stats.dark >= BACKDROP_MIN_VANISH ? "light" : null;
-  return stats.light >= BACKDROP_MIN_VANISH ? "dark" : null;
+  // 밝은 스킨: 흰 잉크가 있고 어두운 잉크는 거의 없을 때만 어두운 바탕(어두운 잉크가 있으면 밝은 바탕에서 읽도록 그린 그림이다).
+  return stats.light >= BACKDROP_MIN_VANISH && stats.dark < BACKDROP_MAX_OPPOSITE ? "dark" : null;
 }
 
 /** 스킨의 밝음(바탕 `--md-svg-bg`의 밝기, SVG 색 맞춤과 같은 기준). 읽지 못하면 밝음. */
