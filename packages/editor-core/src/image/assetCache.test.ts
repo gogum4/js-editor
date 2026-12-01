@@ -48,3 +48,72 @@ describe("createAssetCache — SVG 테마", () => {
     expect(await cache.loadUrl("h", "image/png", DARK)).toBe(await cache.loadUrl("h", "image/png"));
   });
 });
+
+describe("createAssetCache — 투명 이미지 분석(analyze)", () => {
+  const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  /** 검은 선 1개 + 투명 3개 */
+  const DATA = new Uint8ClampedArray([0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  let drawn: { width: number; height: number }[];
+
+  beforeEach(() => {
+    drawn = [];
+    class FakeImage {
+      src = "";
+      naturalWidth = 400;
+      naturalHeight = 200;
+      decode = async () => {};
+    }
+    vi.stubGlobal("Image", FakeImage);
+    const realCreate = document.createElement.bind(document);
+    vi.spyOn(document, "createElement").mockImplementation(((tag: string) => {
+      if (tag !== "canvas") return realCreate(tag);
+      const canvas = { width: 0, height: 0, getContext: () => ({ drawImage: () => drawn.push({ width: canvas.width, height: canvas.height }), getImageData: () => ({ data: DATA }) }) };
+      return canvas as never;
+    }) as never);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("PNG는 작게 줄여 그린 픽셀로 투명 비율·밝기를 재고, 이미지당 한 번만 읽는다", async () => {
+    const assets = store(PNG);
+    const cache = createAssetCache(assets);
+    const first = await cache.analyze("h", "image/png");
+    expect(first?.transparent).toBeCloseTo(0.75);
+    expect(first?.lum).toBeCloseTo(0);
+    await cache.analyze("h", "image/png");
+    expect(assets.get).toHaveBeenCalledTimes(1);
+    expect(drawn).toEqual([{ width: 96, height: 48 }]); // 너비 96으로 줄이고 비율을 지킨다
+  });
+
+  it("mime을 몰라도(빈 글자) 바이트로 PNG를 알아본다", async () => {
+    expect((await createAssetCache(store(PNG)).analyze("h", ""))?.transparent).toBeCloseTo(0.75);
+  });
+
+  it("JPEG·SVG는 알파가 없거나 따로 처리하므로 읽지 않고 null", async () => {
+    expect(await createAssetCache(store(JPEG)).analyze("j", "image/jpeg")).toBeNull();
+    expect(await createAssetCache(store(new TextEncoder().encode(SVG))).analyze("s", "image/svg+xml")).toBeNull();
+    expect(drawn).toEqual([]);
+  });
+
+  it("그림을 해독하지 못하면(깨진 이미지) null — 바탕을 깔지 않는다", async () => {
+    class BrokenImage {
+      src = "";
+      decode = async () => {
+        throw new Error("decode");
+      };
+    }
+    vi.stubGlobal("Image", BrokenImage);
+    expect(await createAssetCache(store(PNG)).analyze("h", "image/png")).toBeNull();
+  });
+
+  it("작은 이미지는 키우지 않는다(원래 너비까지만)", async () => {
+    class Tiny {
+      src = "";
+      naturalWidth = 10;
+      naturalHeight = 5;
+      decode = async () => {};
+    }
+    vi.stubGlobal("Image", Tiny);
+    await createAssetCache(store(PNG)).analyze("h", "image/png");
+    expect(drawn).toEqual([{ width: 10, height: 5 }]);
+  });
+});

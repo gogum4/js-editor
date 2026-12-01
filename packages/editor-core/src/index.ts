@@ -36,6 +36,8 @@ export { setFootnoteText } from "./footnote/footnoteEdit";
 export type { FootnoteEditState } from "./footnote/footnoteEdit";
 export { FOOTNOTE_NODE, collectFootnotes } from "./footnote/footnotes";
 export { assetCacheFor } from "./image/assetCache";
+export { backdropFor, imageBackdropFromStyle, imageBackdropKey, measureImagePixels } from "./image/imageBackdrop";
+export type { Backdrop, ImageBackdropMode, ImageBackdropSetting, ImageStats } from "./image/imageBackdrop";
 export { isEmptySvgTheme, svgThemeFromStyle, svgThemeKey, themeSvgText } from "./image/svgTheme";
 export type { SvgDisplayTheme } from "./image/svgTheme";
 export { MAX_AUTO_CANDIDATES, MAX_MANUAL_CANDIDATES, commandEdit, commandQuery, deletePairEdit, insertPreview, openPairEdit, shouldAutoOpen, skipCloserEdit, suggest, tabJump } from "./lib/latexAssist";
