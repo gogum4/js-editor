@@ -37,6 +37,7 @@ import { normalizeCodeMeta } from "@gogum4/editor-schema/codeMeta";
 import { normalizeImageCaption, normalizeImageWidth } from "@gogum4/editor-schema/imageLayout";
 import type { PmMark, PmNode } from "@gogum4/editor-schema/pmDoc";
 import { isSafeToOpen } from "@gogum4/editor-schema/safeLink";
+import { normalizeTableCaption, TABLE_CAPTION_PREFIX } from "@gogum4/editor-schema/tableCaption";
 import { normalizeTextAlign } from "@gogum4/editor-schema/textAlign";
 
 import { type DialectProfile, type MarkdownDialect, profileOf } from "./dialect.ts";
@@ -1098,12 +1099,14 @@ function listBlocks(token: Tokens.List, state: State): PmNode[] {
 }
 
 function tableBlock(token: Tokens.Table, state: State): PmNode {
-  const cell = (type: "tableHeader" | "tableCell", c: Tokens.TableCell): PmNode => {
+  // 열 정렬(`:---:`·`---:`)은 그 열 칸 문단의 `textAlign`으로 옮긴다(왼쪽은 기본이라 속성이 없다).
+  const cell = (type: "tableHeader" | "tableCell", c: Tokens.TableCell, column: number): PmNode => {
     const inline = mergeText(inlineNodes(c.tokens, [], state).filter((n) => n.type !== "image" && n.type !== "embed"));
-    return { type, content: [{ type: "paragraph", ...(inline.length > 0 ? { content: inline } : {}) }] };
+    const align = normalizeTextAlign(token.align[column]);
+    return { type, content: [{ type: "paragraph", ...(align !== null ? { attrs: { textAlign: align } } : {}), ...(inline.length > 0 ? { content: inline } : {}) }] };
   };
-  const header: PmNode = { type: "tableRow", content: token.header.map((c) => cell("tableHeader", c)) };
-  const rows = token.rows.map((row): PmNode => ({ type: "tableRow", content: row.map((c) => cell("tableCell", c)) }));
+  const header: PmNode = { type: "tableRow", content: token.header.map((c, i) => cell("tableHeader", c, i)) };
+  const rows = token.rows.map((row): PmNode => ({ type: "tableRow", content: row.map((c, i) => cell("tableCell", c, i)) }));
   return { type: "table", content: [header, ...rows] };
 }
 
@@ -1249,6 +1252,17 @@ function closeDetails(stack: Frame[]): void {
   stack[stack.length - 1]!.nodes.push({ type: "toggle", content: [title, ...frame.nodes] });
 }
 
+/** 문단 글이 `Table: 설명` 한 줄이고 바로 앞 블록이 설명 없는 표이면 그 표에 설명을 달고 true. */
+function tryTableCaption(text: string, previous: PmNode | undefined): boolean {
+  if (!previous || previous.type !== "table" || previous.attrs?.caption !== undefined) return false;
+  const trimmed = text.trim();
+  if (trimmed.includes("\n") || !trimmed.startsWith(TABLE_CAPTION_PREFIX) || !/^\s/.test(trimmed.slice(TABLE_CAPTION_PREFIX.length))) return false;
+  const caption = normalizeTableCaption(trimmed.slice(TABLE_CAPTION_PREFIX.length));
+  if (!caption) return false;
+  previous.attrs = { ...(previous.attrs ?? {}), caption };
+  return true;
+}
+
 /** 블록 토큰들을 본문 블록들로. `<div align>`과 `<details>`는 짝이 맞는 구간을 묶어서 정렬 속성·토글로 만든다. */
 function convertBlocks(tokens: readonly Token[], state: State): PmNode[] {
   const stack: Frame[] = [{ kind: "root", nodes: [] }];
@@ -1260,6 +1274,8 @@ function convertBlocks(tokens: readonly Token[], state: State): PmNode[] {
       continue;
     }
     const frame = stack[stack.length - 1]!;
+    // 표 바로 아래의 `Table: 설명` 한 줄은 그 표의 설명(캡션)이다.
+    if (token.type === "paragraph" && tryTableCaption((token as Tokens.Paragraph).text, frame.nodes[frame.nodes.length - 1])) continue;
     state.orphanId = null;
     frame.nodes.push(...tokenBlocks(token, state));
     if (state.orphanId !== null && frame.nodes.length > 0) {

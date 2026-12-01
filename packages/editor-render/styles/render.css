@@ -193,9 +193,11 @@
 
 /* 인용 */
 .md-doc blockquote {
-  padding: 0 1em;
+  padding: 0.3em 1em;
   color: var(--md-muted);
+  background: var(--md-subtle);
   border-left: 0.25em solid var(--md-border);
+  border-radius: 0 6px 6px 0;
 }
 
 /* 콜아웃 */
@@ -271,7 +273,19 @@
 }
 .md-doc th {
   background: var(--md-subtle);
+  font-weight: 600;
   text-align: left;
+}
+.md-doc tbody tr:nth-child(even) > td {
+  background: var(--md-subtle);
+}
+/* 표 설명(캡션): 표 아래 가운데에 작고 옅게. */
+.md-doc caption {
+  caption-side: bottom;
+  padding: 0.5em 0.25em 0;
+  color: var(--md-muted);
+  font-size: 0.85em;
+  text-align: center;
 }
 .md-doc td > p,
 .md-doc th > p {

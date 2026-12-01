@@ -216,7 +216,13 @@ export const koStrings: EditorStrings = {
       splitCell: { label: "셀 분할", title: "병합한 셀을 나누기" },
       toggleHeaderRow: { label: "머리글 행", title: "맨 윗줄을 머리글로 바꾸거나 해제" },
       deleteTable: { label: "표 삭제", title: "표 전체 삭제" },
+      alignColumnLeft: { label: "⇤", title: "이 열을 왼쪽 정렬" },
+      alignColumnCenter: { label: "↔", title: "이 열을 가운데 정렬" },
+      alignColumnRight: { label: "⇥", title: "이 열을 오른쪽 정렬" },
+      caption: { label: "표 설명", title: "표 아래에 설명 달기" },
     },
+    captionPlaceholder: "표 설명 추가…",
   },
+  blockHandle: { label: "끌어서 블록 옮기기 (누르면 블록 선택, Alt+Shift+↑/↓로도 이동)" },
   toggle: { expandLabel: "토글 펼치기", collapseLabel: "토글 접기", expandTitle: "펼치기", collapseTitle: "접기" },
 };

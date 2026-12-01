@@ -242,6 +242,7 @@
       "inline": false,
       "atom": false,
       "attrs": {
+        "caption": "(필수)",
         "id": "(필수)"
       }
     },

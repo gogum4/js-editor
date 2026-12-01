@@ -10,6 +10,7 @@ import { blockIdOf } from "@gogum4/editor-schema/blockId";
 import { normalizeCodeMeta } from "@gogum4/editor-schema/codeMeta";
 import { normalizeImageCaption, normalizeImageWidth } from "@gogum4/editor-schema/imageLayout";
 import type { PmNode } from "@gogum4/editor-schema/pmDoc";
+import { normalizeTableCaption, TABLE_CAPTION_PREFIX } from "@gogum4/editor-schema/tableCaption";
 import { normalizeTextAlign } from "@gogum4/editor-schema/textAlign";
 
 import { normalizeReferenceProps, type ReferenceProps } from "@gogum4/editor-schema/reference";
@@ -403,7 +404,7 @@ class Renderer {
     if (this.plain || (node.type !== "paragraph" && node.type !== "heading" && node.type !== "image")) return rendered;
     const align = normalizeTextAlign(node.attrs?.textAlign);
     if (align === null || (node.type === "image" && align === "justify")) return rendered;
-    this.notices.add("가운데·오른쪽·양쪽 정렬은 Markdown에 없어서 HTML(<div align>)로 내보냈어요. 목록·표 안의 정렬은 내보내지 않아요.");
+    this.notices.add("가운데·오른쪽·양쪽 정렬은 Markdown에 없어서 HTML(<div align>)로 내보냈어요. 목록 안의 정렬은 내보내지 않아요.");
     return `<div align="${align}">\n\n${rendered}\n\n</div>`;
   }
 
@@ -564,7 +565,36 @@ class Renderer {
       this.notices.add("머리글 행이 없는 표는 첫 줄을 머리글로 내보냈어요.");
     }
     const line = (cells: string[]) => "| " + Array.from({ length: columns }, (_, i) => cells[i] ?? "").join(" | ") + " |";
-    return [line(grid[0]!), "| " + Array(columns).fill("---").join(" | ") + " |", ...grid.slice(1).map(line)].join("\n");
+    // 열 정렬은 GFM의 구분선(`:---`·`:---:`·`---:`)으로 내보낸다. 한 열 칸들의 정렬이 가장 많은 쪽을 그 열의 정렬로 본다(양쪽 맞춤은 표현할 수 없어 왼쪽).
+    const aligns = this.columnAlignments(rows, columns);
+    const divider = (align: string | null) => (align === "center" ? ":---:" : align === "right" ? "---:" : align === "left" ? ":---" : "---");
+    const caption = normalizeTableCaption(node.attrs?.caption);
+    const text = [line(grid[0]!), "| " + aligns.map(divider).join(" | ") + " |", ...grid.slice(1).map(line)].join("\n");
+    return caption ? `${text}\n\n${TABLE_CAPTION_PREFIX} ${caption}` : text;
+  }
+
+  /** 열별 정렬: 각 열의 칸 첫 문단 정렬 중 가장 많은 것(가운데·오른쪽만 센다). 정렬이 하나도 없으면 null(구분선 `---`). 병합 칸은 첫 칸의 열에만 센다. */
+  private columnAlignments(rows: readonly PmNode[], columns: number): Array<string | null> {
+    const counts: Array<{ center: number; right: number; plain: number }> = Array.from({ length: columns }, () => ({ center: 0, right: 0, plain: 0 }));
+    const occupied: boolean[][] = [];
+    rows.forEach((row, r) => {
+      let c = 0;
+      for (const cell of row.content ?? []) {
+        while (occupied[r]?.[c]) c++;
+        const colspan = Math.max(1, Number(cell.attrs?.colspan) || 1);
+        const rowspan = Math.max(1, Number(cell.attrs?.rowspan) || 1);
+        for (let dr = 0; dr < rowspan; dr++) for (let dc = 0; dc < colspan; dc++) (occupied[r + dr] ??= [])[c + dc] = true;
+        const align = normalizeTextAlign(cell.content?.[0]?.attrs?.textAlign);
+        const bucket = counts[c];
+        if (bucket) {
+          if (align === "center") bucket.center++;
+          else if (align === "right") bucket.right++;
+          else bucket.plain++;
+        }
+        c += colspan;
+      }
+    });
+    return counts.map((n) => (n.center === 0 && n.right === 0 ? null : n.center > n.right && n.center >= n.plain ? "center" : n.right >= n.center && n.right >= n.plain ? "right" : "left"));
   }
 
   /** 표 셀의 글자: 문단들을 <br>로 잇고, 줄바꿈은 <br>로, 세로선은 이스케이프한다. */
