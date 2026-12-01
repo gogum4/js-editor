@@ -17,7 +17,7 @@ async function sampleStats(url: string): Promise<ImageStats | null> {
     const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) return null;
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return measureImagePixels(context.getImageData(0, 0, canvas.width, canvas.height).data);
+    return measureImagePixels(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width);
   } catch {
     return null;
   }
