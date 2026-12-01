@@ -37,6 +37,16 @@ describe("measureImagePixels", () => {
     expect(measureImagePixels(run(4, PASTEL)).light).toBe(0);
   });
 
+  it("밝기가 0.93을 넘어도 색조가 있는 연한 칠(연한 파랑·초록)은 흰 잉크로 세지 않고, 순백·옅은 회색은 센다", () => {
+    const paleBlue: Rgba = [240, 249, 255, 255]; // #f0f9ff — 밝기 0.97, 채도 0.06
+    const paleGreen: Rgba = [236, 253, 245, 255]; // #ecfdf5
+    expect(measureImagePixels(run(4, paleBlue)).light).toBe(0);
+    expect(measureImagePixels(run(4, paleGreen)).light).toBe(0);
+    expect(measureImagePixels(run(4, WHITE)).light).toBe(1);
+    expect(measureImagePixels(run(4, [245, 245, 245, 255])).light).toBe(1);
+    expect(measureImagePixels(run(4, [248, 250, 252, 255])).light).toBe(1); // #f8fafc: 거의 무채색
+  });
+
   it("거의 보이지 않는 픽셀(알파 0.2 미만)은 세지 않는다", () => {
     const result = measureImagePixels([...run(1, [255, 255, 255, 40]), ...run(1, BLACK)]);
     expect(result.light).toBe(0);
@@ -127,6 +137,18 @@ describe("backdropFor", () => {
   it("auto: 파스텔 상자 + 어두운 화살표·글자(평균은 밝다)도 어두운 스킨에서는 밝은 바탕, 밝은 스킨에서는 안 깐다", () => {
     expect(backdropFor(pastelWithDarkInk, "auto", "dark")).toBe("light");
     expect(backdropFor(pastelWithDarkInk, "auto", "light")).toBeNull();
+  });
+
+  it("auto(밝은 스킨): 어두운 잉크가 2% 이상이면 흰 칸이 많아도 어두운 바탕을 깔지 않는다 — 밝은 바탕에서 읽도록 그린 그림(흰 칸 + 검은 글자)", () => {
+    const whiteBoxesDarkText = stats({ light: 0.3, dark: 0.05 });
+    expect(backdropFor(whiteBoxesDarkText, "auto", "light")).toBeNull();
+    // 어두운 잉크가 거의 없는 흰 잉크 그림은 그대로 어두운 바탕(2% 미만 경계)
+    expect(backdropFor(stats({ light: 0.3, dark: 0.019 }), "auto", "light")).toBe("dark");
+    expect(backdropFor(stats({ light: 0.3, dark: 0.02 }), "auto", "light")).toBeNull();
+  });
+
+  it("auto(어두운 스킨): 흰 칸 + 검은 글자는 어두운 글자가 있으면 밝은 바탕을 깐다(흰 칸은 밝은 바탕에서 어울린다)", () => {
+    expect(backdropFor(stats({ light: 0.3, dark: 0.05 }), "auto", "dark")).toBe("light");
   });
 
   it("auto: 안 보이는 픽셀이 3% 미만이면(작은 얼룩) 건드리지 않는다", () => {
