@@ -118,6 +118,24 @@ describe("AssetImage — 투명한 이미지의 바탕", () => {
     expect(img!.getAttribute("data-md-image-backdrop")).toBe("light");
   });
 
+  it("파스텔 상자가 대부분이어도 상자 밖의 어두운 화살표·글자가 있으면 어두운 스킨에서 밝은 바탕을 깐다(평균 밝기는 높다)", async () => {
+    const pastel = [219, 234, 254, 255];
+    const slate = [30, 41, 59, 255];
+    const clear = [0, 0, 0, 0];
+    pixels = new Uint8ClampedArray([...Array(80).fill(pastel), ...Array(7).fill(slate), ...Array(200).fill(clear)].flat());
+    const img = await show(PNG, "image/png", { ...DARK, "--md-image-backdrop": "auto" });
+    expect(img!.getAttribute("data-md-image-backdrop")).toBe("light");
+  });
+
+  it("같은 그림도 밝은 스킨에서는 안 깐다(파스텔은 밝은 바탕에서도 보인다)", async () => {
+    const pastel = [219, 234, 254, 255];
+    const slate = [30, 41, 59, 255];
+    const clear = [0, 0, 0, 0];
+    pixels = new Uint8ClampedArray([...Array(80).fill(pastel), ...Array(7).fill(slate), ...Array(200).fill(clear)].flat());
+    const img = await show(PNG, "image/png", { ...LIGHT, "--md-image-backdrop": "auto" });
+    expect(img!.hasAttribute("data-md-image-backdrop")).toBe(false);
+  });
+
   it("JPEG는 알파가 없어 어느 모드에서도 바탕을 깔지 않는다", async () => {
     const img = await show(JPEG, "image/jpeg", { ...DARK, "--md-image-backdrop": "always" });
     expect(img).not.toBeNull();

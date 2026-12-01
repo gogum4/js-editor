@@ -43,7 +43,7 @@ const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140
  * `?png=1`의 투명한 PNG 예시(바탕 깔기 확인용): 검은 선 흐름도·흰 선 흐름도·컬러 로고·자체 배경이 있는 카드.
  * `?backdrop=auto|always`는 `--md-image-backdrop`을, `data-md-theme="dark"`는 어두운 스킨을 흉내 낸다.
  */
-const PNG_SAMPLES = { black: "1".repeat(64), white: "2".repeat(64), color: "3".repeat(64), opaque: "4".repeat(64) } as const;
+const PNG_SAMPLES = { black: "1".repeat(64), white: "2".repeat(64), color: "3".repeat(64), opaque: "4".repeat(64), pastel: "5".repeat(64) } as const;
 async function transparentPng(kind: keyof typeof PNG_SAMPLES): Promise<Uint8Array> {
   const canvas = document.createElement("canvas");
   canvas.width = 240;
@@ -52,7 +52,32 @@ async function transparentPng(kind: keyof typeof PNG_SAMPLES): Promise<Uint8Arra
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.lineWidth = 2;
-  if (kind === "color") {
+  if (kind === "pastel") {
+    // 파스텔 상자 + 상자 밖의 어두운 화살표·글자(평균 밝기는 높지만 어두운 스킨에서 화살표·글자가 사라지는 그림)
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "#1e293b";
+    ctx.font = "600 13px monospace";
+    ["000", "001", "010"].forEach((label, i) => {
+      const x = 30 + i * 80;
+      ctx.fillText(label, x + 25, 14);
+      ctx.beginPath();
+      ctx.moveTo(x + 25, 24);
+      ctx.lineTo(x + 25, 44);
+      ctx.stroke();
+      ctx.fillStyle = "#dbeafe";
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 3;
+      ctx.fillRect(x, 50, 50, 44);
+      ctx.strokeRect(x, 50, 50, 44);
+      ctx.fillStyle = "#1e40af";
+      ctx.font = "20px sans-serif";
+      ctx.fillText(String(i), x + 25, 74);
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2;
+      ctx.font = "600 13px monospace";
+    });
+  } else if (kind === "color") {
     [["#ef4444", 70, 55], ["#facc15", 105, 55], ["#22c55e", 88, 82], ["#3b82f6", 123, 82]].forEach(([color, x, y]) => {
       ctx.fillStyle = color as string;
       ctx.beginPath();
