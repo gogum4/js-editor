@@ -1075,7 +1075,28 @@
 }
 .md-editor .footnote-list li {
   cursor: pointer;
+}
+.md-editor .footnote-list .footnote-text {
   white-space: pre-line;
+}
+/* ↩ 본문: 본문에서 이 각주가 달린 자리로 돌아간다 */
+.md-editor .footnote-back {
+  margin-left: 0.5rem;
+  padding: 0 0.375rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-size: 0.75rem;
+  /* ↩를 색 이모지가 아니라 글자 모양으로 */
+  font-variant-emoji: text;
+  color: var(--md-c-a3a3a3, #a3a3a3);
+  cursor: pointer;
+}
+.md-editor .footnote-back:hover,
+.md-editor .footnote-back:focus-visible {
+  background: var(--md-c-dbeafe, #dbeafe);
+  color: var(--md-c-1d4ed8, #1d4ed8);
 }
 .md-editor .footnote-list li:hover {
   color: var(--md-c-1d4ed8, #1d4ed8);
@@ -1086,6 +1107,11 @@
   cursor: pointer;
   border-radius: 4px;
   padding: 0 2px;
+}
+/* 식에 오류가 있는 인라인 수식: 점선 밑줄(올리면 오류 메시지가 말풍선으로 보인다) */
+.md-editor .math-inline.has-error {
+  text-decoration: underline dotted var(--md-danger);
+  text-underline-offset: 3px;
 }
 .md-editor .math-inline:hover {
   background: var(--md-c-eff6ff, #eff6ff);
