@@ -1,16 +1,104 @@
 <div role="toolbar" aria-label="표 편집" data-testid="table-toolbar" class="table-toolbar" style="position: fixed; top: 6px; left: 8px;">
-<button type="button" title="위에 행 추가" data-table-action="addRowBefore">↑ 행</button>
-<button type="button" title="아래에 행 추가" data-table-action="addRowAfter">↓ 행</button>
-<button type="button" title="왼쪽에 열 추가" data-table-action="addColumnBefore">← 열</button>
-<button type="button" title="오른쪽에 열 추가" data-table-action="addColumnAfter">→ 열</button>
-<button type="button" title="이 행 삭제" data-table-action="deleteRow" class="is-danger">행 삭제</button>
-<button type="button" title="이 열 삭제" data-table-action="deleteColumn" class="is-danger">열 삭제</button>
-<button type="button" title="선택한 셀들을 하나로 (셀을 끌어서 여러 개 선택)" disabled="" data-table-action="mergeCells">셀 병합</button>
-<button type="button" title="병합한 셀을 나누기" disabled="" data-table-action="splitCell">셀 분할</button>
-<button type="button" title="맨 윗줄을 머리글로 바꾸거나 해제" data-table-action="toggleHeaderRow">머리글 행</button>
-<button type="button" title="이 열을 왼쪽 정렬" data-table-action="alignColumnLeft" class="is-active" aria-pressed="true">⇤</button>
-<button type="button" title="이 열을 가운데 정렬" data-table-action="alignColumnCenter" aria-pressed="false">↔</button>
-<button type="button" title="이 열을 오른쪽 정렬" data-table-action="alignColumnRight" aria-pressed="false">⇥</button>
-<button type="button" title="표 아래에 설명 달기" data-table-action="caption">표 설명</button>
-<button type="button" title="표 전체 삭제" data-table-action="deleteTable" class="is-danger">표 삭제</button>
+<div class="table-toolbar-group" role="group" aria-label="행">
+<button type="button" title="위에 행 추가" aria-label="위에 행 추가" data-table-action="addRowBefore">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 19v-7h16v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 6.5h6M12 3.5v6">
+</path>
+</svg>
+</button>
+<button type="button" title="아래에 행 추가" aria-label="아래에 행 추가" data-table-action="addRowAfter">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v7H4zM9 17.5h6M12 14.5v6">
+</path>
+</svg>
+</button>
+<button type="button" title="이 행 삭제" aria-label="이 행 삭제" data-table-action="deleteRow" class="is-danger">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 9h16M4 15h16M9.5 12h5">
+</path>
+</svg>
+</button>
+</div>
+<div class="table-toolbar-group" role="group" aria-label="열">
+<span class="table-toolbar-sep" aria-hidden="true">
+</span>
+<button type="button" title="왼쪽에 열 추가" aria-label="왼쪽에 열 추가" data-table-action="addColumnBefore">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M12 4h7a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-7zM6.5 9v6M3.5 12h6">
+</path>
+</svg>
+</button>
+<button type="button" title="오른쪽에 열 추가" aria-label="오른쪽에 열 추가" data-table-action="addColumnAfter">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M12 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7zM17.5 9v6M14.5 12h6">
+</path>
+</svg>
+</button>
+<button type="button" title="이 열 삭제" aria-label="이 열 삭제" data-table-action="deleteColumn" class="is-danger">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 4v16M15 4v16M12 10v4">
+</path>
+</svg>
+</button>
+</div>
+<div class="table-toolbar-group" role="group" aria-label="셀">
+<span class="table-toolbar-sep" aria-hidden="true">
+</span>
+<button type="button" title="선택한 셀들을 하나로 (셀을 끌어서 여러 개 선택)" aria-label="선택한 셀들을 하나로 (셀을 끌어서 여러 개 선택)" disabled="" data-table-action="mergeCells">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 12h5M20 12h-5M10 9l-3 3 3 3M14 9l3 3-3 3">
+</path>
+</svg>
+</button>
+<button type="button" title="병합한 셀을 나누기" aria-label="병합한 셀을 나누기" disabled="" data-table-action="splitCell">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM12 4v16M8 9l-3 3 3 3M16 9l3 3-3 3">
+</path>
+</svg>
+</button>
+<button type="button" title="맨 윗줄을 머리글로 바꾸거나 해제" aria-label="맨 윗줄을 머리글로 바꾸거나 해제" data-table-action="toggleHeaderRow">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 10h16M4 7h16">
+</path>
+</svg>
+</button>
+</div>
+<div class="table-toolbar-group" role="group" aria-label="열 정렬">
+<span class="table-toolbar-sep" aria-hidden="true">
+</span>
+<button type="button" title="이 열을 왼쪽 정렬" aria-label="이 열을 왼쪽 정렬" data-table-action="alignColumnLeft" class="is-active" aria-pressed="true">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 6h16M4 10h10M4 14h16M4 18h10">
+</path>
+</svg>
+</button>
+<button type="button" title="이 열을 가운데 정렬" aria-label="이 열을 가운데 정렬" data-table-action="alignColumnCenter" aria-pressed="false">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 6h16M7 10h10M4 14h16M7 18h10">
+</path>
+</svg>
+</button>
+<button type="button" title="이 열을 오른쪽 정렬" aria-label="이 열을 오른쪽 정렬" data-table-action="alignColumnRight" aria-pressed="false">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 6h16M10 10h10M4 14h16M10 18h10">
+</path>
+</svg>
+</button>
+</div>
+<div class="table-toolbar-group" role="group" aria-label="표">
+<span class="table-toolbar-sep" aria-hidden="true">
+</span>
+<button type="button" title="표 아래에 설명 달기" aria-label="표 아래에 설명 달기" data-table-action="caption">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v9H4zM7 18h10M9 21h6">
+</path>
+</svg>
+</button>
+<button type="button" title="표 전체 삭제" aria-label="표 전체 삭제" data-table-action="deleteTable" class="is-danger">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 9l6 6M15 9l-6 6">
+</path>
+</svg>
+</button>
+</div>
 </div>

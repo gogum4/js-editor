@@ -15,7 +15,7 @@ export const completionMenuRender: SuggestionRender = () => {
   return {
     onStart: (props) => {
       renderer = new ReactRenderer(CompletionMenuList, {
-        props: { items: props.items, command: props.command },
+        props: { items: props.items, command: props.command, query: props.query },
         editor: props.editor,
       });
       const element = renderer.element as HTMLElement;
@@ -25,7 +25,7 @@ export const completionMenuRender: SuggestionRender = () => {
       placeMenu(element, props);
     },
     onUpdate: (props) => {
-      renderer?.updateProps({ items: props.items, command: props.command });
+      renderer?.updateProps({ items: props.items, command: props.command, query: props.query });
       requestAnimationFrame(() => {
         if (renderer) placeMenu(renderer.element as HTMLElement, props);
       });

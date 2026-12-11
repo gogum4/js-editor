@@ -2,10 +2,13 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 
 import { useEditorStrings } from "../context";
 import type { Candidate } from "@gogum4/editor-core";
+import { boldPrefix } from "./highlight";
 
 interface CompletionMenuListProps {
   items: Candidate[];
   command: (item: Candidate) => void;
+  /** 친 글자. 후보의 앞부분이 이것과 같으면 굵게 보인다. */
+  query?: string;
 }
 
 export interface CompletionMenuHandle {
@@ -15,7 +18,7 @@ export interface CompletionMenuHandle {
 
 /** 코드 블록 자동완성 후보 목록. 키보드(↑↓ Enter Tab)와 마우스로 고를 수 있다. */
 export const CompletionMenuList = forwardRef<CompletionMenuHandle, CompletionMenuListProps>(function CompletionMenuList(
-  { items, command },
+  { items, command, query = "" },
   ref,
 ) {
   const strings = useEditorStrings();
@@ -52,6 +55,16 @@ export const CompletionMenuList = forwardRef<CompletionMenuHandle, CompletionMen
         setActive((i) => (i - 1 + items.length) % items.length);
         return true;
       }
+      if (event.key === "Home") {
+        scrollToActive.current = true;
+        setActive(0);
+        return true;
+      }
+      if (event.key === "End") {
+        scrollToActive.current = true;
+        setActive(items.length - 1);
+        return true;
+      }
       if (event.key === "Enter" || event.key === "Tab") {
         const item = items[active];
         if (item) command(item);
@@ -79,8 +92,8 @@ export const CompletionMenuList = forwardRef<CompletionMenuHandle, CompletionMen
             onClick={() => command(item)}
             className="md-menu-item"
           >
-            <span className="md-menu-label md-menu-label-mono">{item.word}</span>
-            <span className="md-menu-desc">{strings.completion.kinds[item.kind]}</span>
+            <span className="md-menu-label md-menu-label-mono">{boldPrefix(item.word, query)}</span>
+            <span className={`md-menu-badge is-${item.kind}`}>{strings.completion.kinds[item.kind]}</span>
           </li>
         ))}
       </ul>
