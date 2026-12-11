@@ -157,6 +157,9 @@ export function createCoreExtensions(ydoc: Y.Doc | null, options: CoreExtensions
       placeholder: ({ node }) => {
         if (node.type.name === "heading") return strings.placeholder.heading;
         if (node.type.name === "codeBlock") return "";
+        // 정의 목록의 빈 용어·설명 줄은 무엇을 쓰는 칸인지 알려 준다(HTML에는 새지 않게 장식으로만 붙는다).
+        if (node.type.name === "definitionTerm") return strings.extras.definition.termPlaceholder;
+        if (node.type.name === "definitionDetail") return strings.extras.definition.detailPlaceholder;
         return strings.placeholder.empty;
       },
       showOnlyCurrent: true,

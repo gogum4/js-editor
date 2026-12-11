@@ -35,8 +35,11 @@ export function LanguagePicker({ value, onChange }: LanguagePickerProps) {
     return () => document.removeEventListener("mousedown", close);
   }, [open]);
 
-  // 키보드로 옮길 때 활성 항목이 보이게 스크롤한다.
+  // 키보드로 옮길 때만 활성 항목이 보이게 스크롤한다(마우스를 올렸을 때 목록이 밀리면 클릭이 빗나간다).
+  const scrollToActive = useRef(false);
   useEffect(() => {
+    if (!scrollToActive.current) return;
+    scrollToActive.current = false;
     listRef.current?.querySelector("[data-active=true]")?.scrollIntoView({ block: "nearest" });
   }, [active, results]);
 
@@ -82,9 +85,11 @@ export function LanguagePicker({ value, onChange }: LanguagePickerProps) {
               if (event.nativeEvent.isComposing || event.keyCode === 229) return;
               if (event.key === "ArrowDown") {
                 event.preventDefault();
+                scrollToActive.current = true;
                 setActive((i) => Math.min(i + 1, results.length - 1));
               } else if (event.key === "ArrowUp") {
                 event.preventDefault();
+                scrollToActive.current = true;
                 setActive((i) => Math.max(i - 1, 0));
               } else if (event.key === "Enter") {
                 event.preventDefault();

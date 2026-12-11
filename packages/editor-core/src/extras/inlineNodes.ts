@@ -12,6 +12,7 @@ import {
   normalizeTag,
   TAG_BODY_SOURCE,
 } from "@gogum4/editor-schema/extras";
+import { inputSizeFor } from "../lib/inputWidth";
 import { portsOf, stringsOf } from "../ports/editorPorts";
 
 /** 클릭하면 입력 상자로 바뀌어 글을 고치는 인라인 노드의 공통 화면(React 없이 DOM). 입력이 비면 노드를 지운다. */
@@ -42,7 +43,11 @@ function editableChipView(options: {
       input.className = `${options.className}-input`;
       input.value = options.read(node);
       input.placeholder = options.placeholder(editor);
-      input.size = Math.max(12, input.value.length + 2);
+      const fit = () => {
+        input.size = inputSizeFor(input.value, 12);
+      };
+      fit();
+      input.addEventListener("input", fit);
       let done = false;
       const finish = (save: boolean) => {
         if (done) return;
@@ -71,6 +76,8 @@ function editableChipView(options: {
       };
       input.addEventListener("keydown", (event) => {
         event.stopPropagation();
+        // 한글 조합 중의 Enter·Esc는 입력기의 키다. 조합을 확정하려는 Enter가 저장·닫기로 새지 않게 한다.
+        if (event.isComposing || event.keyCode === 229) return;
         if (event.key === "Enter") {
           event.preventDefault();
           finish(true);

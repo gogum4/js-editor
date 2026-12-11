@@ -176,7 +176,7 @@ export const Toc = Node.create({
         }
         const top = Math.min(...headings.map((heading) => heading.level));
         const list = document.createElement("ul");
-        for (const heading of headings) {
+        headings.forEach((heading, index) => {
           const item = document.createElement("li");
           item.style.marginLeft = `${(heading.level - top) * 1.1}em`;
           const button = document.createElement("button");
@@ -185,13 +185,14 @@ export const Toc = Node.create({
           button.title = strings.jump;
           button.addEventListener("mousedown", (event) => event.preventDefault());
           button.addEventListener("click", () => {
-            const found = headingsOf(editor.state.doc).find((candidate) => candidate.text === heading.text && candidate.level === heading.level);
-            if (!found) return;
+            // 글자로 찾으면 같은 제목이 여럿일 때 늘 첫 번째로 간다. 목록은 문서가 바뀔 때마다 다시 그려지므로 순서(index)가 곧 위치다.
+            const found = headingsOf(editor.state.doc)[index];
+            if (!found || found.level !== heading.level) return;
             editor.chain().focus().setTextSelection(found.pos + 1).scrollIntoView().run();
           });
           item.append(button);
           list.append(item);
-        }
+        });
         dom.append(list);
       };
 

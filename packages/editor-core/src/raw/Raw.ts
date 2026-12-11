@@ -2,6 +2,7 @@ import { mergeAttributes, Node } from "@tiptap/core";
 import type { Editor } from "@tiptap/core";
 import type { Node as PmNode } from "@tiptap/pm/model";
 
+import { inputSizeFor } from "../lib/inputWidth";
 import { stringsOf } from "../ports/editorPorts";
 
 /**
@@ -178,8 +179,15 @@ export const RawInline = Node.create({
         input.spellcheck = false;
         input.setAttribute("aria-label", strings.sourceLabel);
         input.value = String(node.attrs.text ?? "");
-        input.size = Math.max(4, input.value.length);
+        const fitInput = input;
+        const fit = () => {
+          fitInput.size = inputSizeFor(fitInput.value, 4, 1);
+        };
+        fit();
+        input.addEventListener("input", fit);
         input.addEventListener("keydown", (event) => {
+          // 한글 조합 중의 Enter·Esc는 입력기의 키다(조합 확정이 저장·닫기로 새지 않게 한다).
+          if (event.isComposing || event.keyCode === 229) return;
           if (event.key === "Enter") finish(true);
           else if (event.key === "Escape") finish(false);
         });
