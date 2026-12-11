@@ -34,6 +34,7 @@ export { applyEmbedInput, Embed } from "./embed/Embed";
 export { EmojiSuggest } from "./extras/EmojiSuggest";
 export type { EmojiSuggestion } from "./extras/EmojiSuggest";
 export { setFootnoteText } from "./footnote/footnoteEdit";
+export { jumpToFootnote } from "./footnote/Footnote";
 export type { FootnoteEditState } from "./footnote/footnoteEdit";
 export { FOOTNOTE_NODE, collectFootnotes } from "./footnote/footnotes";
 export { assetCacheFor } from "./image/assetCache";
@@ -45,8 +46,8 @@ export { MAX_AUTO_CANDIDATES, MAX_MANUAL_CANDIDATES, commandEdit, commandQuery, 
 export type { Edit } from "./lib/latexAssist";
 export type { LatexCommand } from "./lib/latexCommands";
 export { MAX_LATEX_CHARS, loadKatex, mathError, renderMathHtml } from "./lib/math";
-export { MATH_BLOCK_NODE, isMathNode, setMathLatex } from "./math/mathEdit";
-export type { MathEditState } from "./math/mathEdit";
+export { canConvertMath, convertMath, MATH_BLOCK_NODE, MATH_INLINE_NODE, MATH_SNIPPETS, isMathNode, setMathLatex } from "./math/mathEdit";
+export type { MathEditState, MathSnippetId } from "./math/mathEdit";
 export { hasUsedMermaid, isMermaidLanguage, peekMermaid, preloadMermaid, renderMermaid } from "./mermaid/renderer";
 export type { MermaidResult } from "./mermaid/renderer";
 export { centerAt, constrainView, fitView, percentLabel, svgSize, zoomAt } from "./mermaid/viewerMath";

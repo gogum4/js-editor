@@ -108,6 +108,14 @@ export interface EditorStrings {
     editorPlaceholder: string;
     editorHint: string;
     delete: string;
+    cancel: string;
+    save: string;
+    close: string;
+    /** 목록 항목의 "본문으로 돌아가기" 단추. */
+    backToText: string;
+    backToTextTitle: string;
+    /** 호버 미리보기 아래의 안내. */
+    previewHint: string;
   };
   image: {
     alt: string;
@@ -158,6 +166,18 @@ export interface EditorStrings {
     placeholder: string;
     libraryError: string;
     delete: string;
+    cancel: string;
+    save: string;
+    close: string;
+    /** 인라인 ↔ 블록 전환 단추. */
+    kindLabel: string;
+    toInline: string;
+    toBlock: string;
+    /** 자주 쓰는 식 조각 묶음의 이름과 조각 이름. */
+    snippetsLabel: string;
+    snippets: Readonly<Record<"frac" | "sqrt" | "sum" | "integral" | "matrix", string>>;
+    /** 인라인 수식의 오류를 본문에서 보여 줄 때 앞에 붙는 글. */
+    errorPrefix: string;
   };
   table: {
     toolbar: string;

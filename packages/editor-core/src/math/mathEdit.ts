@@ -1,4 +1,5 @@
 import type { Editor } from "@tiptap/core";
+import type { Transaction } from "@tiptap/pm/state";
 
 export const MATH_INLINE_NODE = "mathInline";
 export const MATH_BLOCK_NODE = "mathBlock";
@@ -50,4 +51,84 @@ export function findEmptyMathBlock(editor: Editor): number | null {
     return true;
   });
   return best ? (best as { pos: number }).pos : null;
+}
+
+/** 수식 편집 창의 "자주 쓰는 식" 조각: 넣을 LaTeX와 넣은 뒤 커서 자리(조각 안의 글자 수). */
+export const MATH_SNIPPETS = [
+  { id: "frac", latex: "\\frac{}{}", caret: 6 },
+  { id: "sqrt", latex: "\\sqrt{}", caret: 6 },
+  { id: "sum", latex: "\\sum_{i=1}^{n}", caret: 14 },
+  { id: "integral", latex: "\\int_{a}^{b}", caret: 12 },
+  { id: "matrix", latex: "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}", caret: 44 },
+] as const;
+
+export type MathSnippetId = (typeof MATH_SNIPPETS)[number]["id"];
+
+/**
+ * 인라인 수식 ↔ 블록 수식으로 바꾸는 편집을 `tr`에 적용한다. 바뀐 수식의 자리를 돌려주고, 바꿀 수 없으면 null(`tr`은 건드리지 않는다).
+ * - 인라인 → 블록: 문단 안의 수식만 바꾼다. 문단을 수식 앞·뒤로 갈라 그 사이에 블록 수식을 끼우고, 빈 조각은 남기지 않는다.
+ * - 블록 → 인라인: 수식 하나만 든 문단으로 바꾼다.
+ * 수식 내용은 `latex`로 정한다(편집 창에서 쓰던 글을 함께 저장한다).
+ */
+export function convertMathInTr(tr: Transaction, pos: number, toDisplay: boolean, latex: string): number | null {
+  const node = tr.doc.nodeAt(pos);
+  if (!node || !isMathNode(node.type.name)) return null;
+  const schema = tr.doc.type.schema;
+  const blockType = schema.nodes[MATH_BLOCK_NODE];
+  const inlineType = schema.nodes[MATH_INLINE_NODE];
+  const paragraph = schema.nodes.paragraph;
+  if (!blockType || !inlineType || !paragraph) return null;
+  const next = latex.trim() === "" ? String(node.attrs.latex ?? "") : latex.trim();
+
+  if (toDisplay) {
+    if (node.type !== inlineType) return null;
+    const $pos = tr.doc.resolve(pos);
+    const parent = $pos.parent;
+    if (parent.type !== paragraph || $pos.depth < 1) return null;
+    const container = $pos.node($pos.depth - 1);
+    if (!container.canReplaceWith($pos.index($pos.depth - 1), $pos.index($pos.depth - 1), blockType)) return null;
+    const block = blockType.create({ latex: next });
+    const start = $pos.before();
+    if (parent.childCount === 1) {
+      tr.replaceWith(start, $pos.after(), block);
+      return start;
+    }
+    tr.delete(pos, pos + 1);
+    tr.split(pos);
+    // 갈라진 두 문단 사이(첫 문단이 끝나는 자리)에 블록을 끼운다.
+    const at = pos + 1;
+    tr.insert(at, block);
+    // 비어 버린 조각은 지운다(뒤쪽부터 지워야 앞쪽 자리가 안 밀린다).
+    const after = tr.doc.nodeAt(at + block.nodeSize);
+    if (after && after.type === paragraph && after.content.size === 0) tr.delete(at + block.nodeSize, at + block.nodeSize + after.nodeSize);
+    const before = tr.doc.resolve(at).nodeBefore;
+    if (before && before.type === paragraph && before.content.size === 0) {
+      tr.delete(at - before.nodeSize, at);
+      return at - before.nodeSize;
+    }
+    return at;
+  }
+
+  if (node.type !== blockType) return null;
+  const inline = inlineType.create({ latex: next });
+  tr.replaceWith(pos, pos + node.nodeSize, paragraph.create(null, inline));
+  return pos + 1;
+}
+
+/** 수식을 인라인↔블록으로 바꾼다. 바뀐 수식의 새 자리를 돌려주고, 바꿀 수 없으면 null. */
+export function convertMath(editor: Editor, pos: number, toDisplay: boolean, latex: string): number | null {
+  let result: number | null = null;
+  editor
+    .chain()
+    .command(({ tr }) => {
+      result = convertMathInTr(tr, pos, toDisplay, latex);
+      return result !== null;
+    })
+    .run();
+  return result;
+}
+
+/** 지금 이 수식을 바꿀 수 있는가(편집 창의 전환 단추를 켤지 정한다). 문서는 바꾸지 않는다. */
+export function canConvertMath(editor: Editor, pos: number, toDisplay: boolean): boolean {
+  return editor.can().command(({ tr }) => convertMathInTr(tr, pos, toDisplay, "") !== null);
 }

@@ -1,12 +1,33 @@
 import { mergeAttributes, Node } from "@tiptap/core";
-import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { NodeSelection, Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 
+import { blockFlashKey } from "../extensions/BlockFlash";
 import { stringsOf, uiOf } from "../ports/editorPorts";
 import { collectFootnotes, transactionMayChangeFootnotes } from "./footnotes";
 import type { NodeViewOptions } from "../ports/ui";
 
 const listKey = new PluginKey<string[]>("footnoteList");
+
+/** 목록에서 본문으로 돌아가 이동했을 때 그 문단을 강조해 두는 시간(ms). */
+const FLASH_MS = 1600;
+
+/** 본문의 `index`번째 각주를 선택하고 화면에 보이게 하며, 그 문단에 블록 id가 있으면 잠깐 강조한다. 문서는 바꾸지 않는다. */
+export function jumpToFootnote(view: EditorView, index: number): boolean {
+  const note = collectFootnotes(view.state.doc)[index];
+  if (!note) return false;
+  const tr = view.state.tr.setSelection(NodeSelection.create(view.state.doc, note.pos)).scrollIntoView();
+  const blockId = view.state.doc.resolve(note.pos).parent.attrs.id as string | undefined;
+  if (blockId) tr.setMeta(blockFlashKey, blockId);
+  view.dispatch(tr);
+  view.focus();
+  if (blockId) {
+    setTimeout(() => {
+      if (!view.isDestroyed) view.dispatch(view.state.tr.setMeta(blockFlashKey, null));
+    }, FLASH_MS);
+  }
+  return true;
+}
 
 /**
  * 각주: 문장 안에 번호(위첨자)로 보이는 인라인 노드. 내용은 **평문 문자열**(`text`)이고, 번호는 문서 순서로 정해져서(CSS 카운터)
@@ -61,7 +82,22 @@ export const Footnote = Node.create<NodeViewOptions>({
       const list = document.createElement("ol");
       texts.forEach((text, index) => {
         const item = document.createElement("li");
-        item.textContent = text === "" ? strings().empty : text;
+        const label = document.createElement("span");
+        label.className = "footnote-text";
+        label.textContent = text === "" ? strings().empty : text;
+        // ↩ 본문: 본문에서 이 각주가 달린 자리로 돌아가 보여 준다(그 문단을 잠깐 강조).
+        const back = document.createElement("button");
+        back.type = "button";
+        back.className = "footnote-back";
+        back.setAttribute("data-footnote-back", "");
+        back.textContent = strings().backToText;
+        back.title = strings().backToTextTitle;
+        back.addEventListener("mousedown", (event) => event.preventDefault());
+        back.addEventListener("click", (event) => {
+          event.stopPropagation();
+          jumpToFootnote(view, index);
+        });
+        item.append(label, back);
         item.addEventListener("click", () => {
           const current = collectFootnotes(view.state.doc)[index];
           if (current) uiOf(editor).openFootnoteEditor(editor, current.pos);
