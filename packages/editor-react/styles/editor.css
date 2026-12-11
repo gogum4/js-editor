@@ -213,12 +213,42 @@
   margin-top: 0.38em;
   user-select: none;
 }
-/* 체크 상자: 브라우저 기본 모양에 강조 색만 입힌다(색은 다크 모드 토큰을 거친다). 상태 글자가 든 항목은 아래에서 따로 그린다. */
-.md-editor ul[data-type="taskList"] li:not([data-status]) > label input[type="checkbox"] {
-  width: 1.05em;
-  height: 1.05em;
-  accent-color: var(--md-c-3b82f6, #3b82f6);
+/* 체크 상자: 일반·상태 모두 같은 18×18px 둥근 모서리 컨트롤로 그린다(색은 다크 모드 토큰을 거친다). 상태 항목은 아래에서 상태 색을 입힌다. */
+.md-editor ul[data-type="taskList"] li {
+  position: relative;
+  --task-accent: var(--md-c-3b82f6, #3b82f6);
+}
+.md-editor ul[data-type="taskList"] li > label input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--md-c-a3a3a3, #a3a3a3);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--md-c-fff, #fff);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
   cursor: pointer;
+}
+.md-editor ul[data-type="taskList"] li > label input[type="checkbox"]:hover {
+  border-color: var(--task-accent);
+}
+.md-editor ul[data-type="taskList"] li > label input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--task-accent);
+  outline-offset: 2px;
+}
+.md-editor ul[data-type="taskList"] li > label input[type="checkbox"]:checked {
+  border-color: var(--task-accent);
+  background: var(--task-accent);
+}
+.md-editor ul[data-type="taskList"] li > label input[type="checkbox"]:checked::before {
+  content: "✓";
 }
 .md-editor ul[data-type="taskList"] li > div {
   flex: 1;
@@ -229,21 +259,16 @@
   text-decoration: line-through;
 }
 
-/* 할 일 상태(진행 중 / 취소 / 미룸 / 질문 / 중요): 체크 상자 자리에 상태 글자를 그린다. */
-.md-editor ul[data-type="taskList"] li[data-status] input[type="checkbox"] {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 1em;
-  height: 1em;
-  margin: 0.45em 0 0;
-  display: inline-grid;
-  place-items: center;
-  border: 1px solid currentColor;
-  border-radius: 3px;
-  font-size: 0.8em;
-  font-weight: 700;
-  line-height: 1;
-  opacity: 0.75;
+/* 할 일 상태(진행 중 / 취소 / 미룸 / 질문 / 중요): 체크 상자 자리에 상태 글자를 그리고 상태 색을 입힌다. */
+.md-editor ul[data-type="taskList"] li[data-status="progress"] { --task-accent: var(--md-c-3b82f6, #3b82f6); }
+.md-editor ul[data-type="taskList"] li[data-status="important"] { --task-accent: var(--md-c-f59e0b, #f59e0b); }
+.md-editor ul[data-type="taskList"] li[data-status="question"] { --task-accent: var(--md-c-a855f7, #a855f7); }
+.md-editor ul[data-type="taskList"] li[data-status="deferred"] { --task-accent: var(--md-c-64748b, #64748b); }
+.md-editor ul[data-type="taskList"] li[data-status="cancelled"] { --task-accent: var(--md-c-9ca3af, #9ca3af); }
+.md-editor ul[data-type="taskList"] li[data-status] > label input[type="checkbox"] {
+  border-color: var(--task-accent);
+  background: color-mix(in srgb, var(--task-accent) 16%, transparent);
+  color: var(--task-accent);
 }
 .md-editor ul[data-type="taskList"] li[data-status="progress"] input[type="checkbox"]::before { content: "/"; }
 .md-editor ul[data-type="taskList"] li[data-status="cancelled"] input[type="checkbox"]::before { content: "–"; }
@@ -251,6 +276,104 @@
 .md-editor ul[data-type="taskList"] li[data-status="question"] input[type="checkbox"]::before { content: "?"; }
 .md-editor ul[data-type="taskList"] li[data-status="important"] input[type="checkbox"]::before { content: "!"; }
 .md-editor ul[data-type="taskList"] li[data-status="cancelled"] > div { text-decoration: line-through; color: var(--md-c-9ca3af, #9ca3af); }
+
+.md-editor .task-status-ui {
+  display: contents;
+}
+/* 상태 빠른 선택: 항목에 마우스를 올리면(안쪽 목록의 항목이면 그 항목만) 오른쪽에 단추가 뜨고, 누르면 목록이 열린다. */
+.md-editor .task-status-btn {
+  position: absolute;
+  top: 0.3em;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--md-fg-muted);
+  opacity: 0;
+  cursor: pointer;
+}
+.md-editor .task-status-btn::before {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: auto;
+  border: 2px solid var(--task-accent);
+  border-radius: 50%;
+}
+.md-editor ul[data-type="taskList"] li:hover:not(:has(li:hover)) > .task-status-ui .task-status-btn,
+.md-editor .task-status-btn:focus-visible,
+.md-editor .task-status-btn[aria-expanded="true"] {
+  opacity: 1;
+}
+.md-editor .task-status-btn:hover {
+  background: var(--md-surface-hover);
+}
+.md-editor .task-status-menu {
+  position: absolute;
+  top: 1.8em;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 9rem;
+  padding: 0.25rem;
+  border: 1px solid var(--md-border);
+  border-radius: 8px;
+  background: var(--md-surface);
+  box-shadow: var(--md-shadow-md);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.md-editor .task-status-menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--md-fg);
+  text-align: left;
+  cursor: pointer;
+}
+.md-editor .task-status-menu button:hover,
+.md-editor .task-status-menu button:focus-visible {
+  background: var(--md-surface-hover);
+  outline: none;
+}
+.md-editor .task-status-menu button[aria-checked="true"] {
+  font-weight: 600;
+}
+.md-editor .task-status-glyph {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--md-c-a3a3a3, #a3a3a3);
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+.md-editor .task-status-menu [data-status="progress"] .task-status-glyph { --task-accent: var(--md-c-3b82f6, #3b82f6); }
+.md-editor .task-status-menu [data-status="important"] .task-status-glyph { --task-accent: var(--md-c-f59e0b, #f59e0b); }
+.md-editor .task-status-menu [data-status="question"] .task-status-glyph { --task-accent: var(--md-c-a855f7, #a855f7); }
+.md-editor .task-status-menu [data-status="deferred"] .task-status-glyph { --task-accent: var(--md-c-64748b, #64748b); }
+.md-editor .task-status-menu [data-status="cancelled"] .task-status-glyph { --task-accent: var(--md-c-9ca3af, #9ca3af); }
+.md-editor .task-status-menu [data-status] .task-status-glyph {
+  border-color: var(--task-accent);
+  background: color-mix(in srgb, var(--task-accent) 16%, transparent);
+  color: var(--task-accent);
+}
+/* 읽기 전용이면 상태 단추를 감춘다 */
+.md-editor .ProseMirror[contenteditable="false"] .task-status-ui {
+  display: none;
+}
 
 /* 콜아웃: 왼쪽 4px 강조 바와 틴트 아이콘 배지. 종류가 기본 색을 정하고, `data-callout-color`가 있으면 그 색이 이긴다. */
 .md-editor .callout {
@@ -552,22 +675,84 @@
   border-radius: 10px;
 }
 .md-editor .code-block pre {
+  /* 줄 번호·강조 띠가 줄 높이(글꼴 크기 × 줄 간격)로 자리를 정한다. */
+  --md-code-pad: 0.3rem;
+  --md-code-line: calc(0.875rem * 1.6);
+  position: relative;
   margin: 0;
-  padding: 0.3rem 1rem 0.9rem;
+  padding: var(--md-code-pad) 1rem 0.9rem;
   background: none;
   border-radius: 0 0 10px 10px;
   font-size: 0.875rem;
   line-height: 1.6;
   tab-size: 4;
+  overflow-x: auto;
+}
+.md-editor .code-block pre code {
+  position: relative;
+}
+.md-editor .code-block[data-wrap] pre {
+  overflow-x: visible;
+  overflow-wrap: anywhere;
+}
+/* 강조 줄: 글 뒤의 띠 */
+.md-editor .code-block pre .code-hl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--md-code-line);
+  background: color-mix(in srgb, var(--md-border) 55%, transparent);
+  pointer-events: none;
+}
+/* 줄 번호 칸 */
+.md-editor .code-block pre[data-line-numbers] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.md-editor .code-block pre .code-lines {
+  padding-right: 1em;
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+  color: var(--md-fg-faint);
+  font-family: inherit;
+}
+/* 들여쓰기 가이드: 탭 칸(4칸)마다 세로선 */
+.md-editor .code-block[data-guides] pre code {
+  background-image: repeating-linear-gradient(to right, var(--md-border) 0, var(--md-border) 1px, transparent 1px, transparent 4ch);
+  background-position: 0 0;
 }
 .md-editor .code-block-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.3rem 0.5rem 0;
+  gap: 0.25rem;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--md-border);
+  border-radius: 10px 10px 0 0;
+  background: var(--md-surface-hover);
   font-size: 0.75rem;
   color: var(--md-c-6b7280, #6b7280);
   user-select: none;
+}
+.md-editor .code-block-title {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--md-border);
+  border-radius: 999px;
+  background: var(--md-surface);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: var(--md-fg);
+}
+.md-editor .code-block-badge {
+  flex: none;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--md-accent-soft);
+  color: var(--md-accent);
 }
 /* 제목·강조 줄 입력: 평소에는 흐리고(비어 있으면 마우스를 올릴 때만 보인다) 눌러서 고친다. */
 .md-editor .code-block-meta {
@@ -607,6 +792,26 @@
 }
 .md-editor .code-block-bar button:hover {
   background: var(--md-surface-hover);
+}
+.md-editor .code-block-tool {
+  display: inline-flex;
+  align-items: center;
+}
+.md-editor .code-block-tool[aria-pressed="true"] {
+  background: var(--md-accent-soft);
+  color: var(--md-accent);
+}
+.md-editor .code-block-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+/* 복사 결과 피드백: 성공은 초록, 실패는 빨강 */
+.md-editor .code-block-copy[data-state="copied"] {
+  color: var(--md-c-22c55e, #22c55e);
+}
+.md-editor .code-block-copy[data-state="failed"] {
+  color: var(--md-danger);
 }
 /* 수식 그래프(plot) 그림 */
 .md-editor .plot-preview {

@@ -84,6 +84,9 @@ const PATHS = {
   headerRow: <path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 10h16M4 7h16" />,
   caption: <path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v9H4zM7 18h10M9 21h6" />,
   tableDelete: <path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 9l6 6M15 9l-6 6" />,
+  // 코드 블록 막대
+  wrap: <path d="M4 6h16M4 12h12.5a3 3 0 0 1 0 6H13M15.5 15.5 13 18l2.5 2.5M4 18h5" />,
+  tabGuide: <path d="M5 4v16M9 12h11M16 8l4 4-4 4" />,
   // 블록 핸들(Phase 3 이후에 쓴다)
   drag: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
 } satisfies Record<string, ReactNode>;

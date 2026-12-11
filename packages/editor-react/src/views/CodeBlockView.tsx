@@ -1,7 +1,7 @@
 import { type NodeViewProps, NodeViewContent, NodeViewWrapper } from "@tiptap/react";
 import { useEffect, useRef, useState } from "react";
 
-import { normalizeCodeMeta } from "@gogum4/editor-schema/codeMeta";
+import { normalizeCodeMeta, parseCodeMeta, withLineNumbers } from "@gogum4/editor-schema/codeMeta";
 import { resolveLanguage } from "@gogum4/editor-schema/codeLanguages";
 import { isMermaidLanguage } from "@gogum4/editor-core";
 import { isPlotLanguage } from "@gogum4/editor-schema/plot";
@@ -9,10 +9,15 @@ import { LanguagePicker } from "./LanguagePicker";
 import { MermaidPreview } from "./MermaidPreview";
 import { PlotPreview } from "./PlotPreview";
 import { useEditorStrings } from "../context";
+import { Icon } from "../icons/Icon";
 
 type CopyState = "idle" | "copied" | "failed";
 
-/** 코드 블록 한 개의 화면: 위쪽에 언어 선택과 복사 버튼, 아래에 코드. */
+/**
+ * 코드 블록 한 개의 화면: 위쪽 막대에 언어 선택·제목(파일명)·강조 줄 배지·보기 전환(줄 번호·들여쓰기 가이드·줄바꿈)·복사, 아래에 코드.
+ * 줄 번호와 강조 줄(`{2,4}`)은 `meta`를 읽어 **편집 중에도 실시간으로** 그린다(코드 줄 수는 글에서 센다).
+ * 줄 번호·강조 띠는 줄 높이가 같다는 전제로 자리를 정하므로, **줄바꿈을 켜면 숨긴다**(보기 전용 설정이라 문서·저장에는 영향이 없다).
+ */
 export function CodeBlockView({ node, updateAttributes }: NodeViewProps) {
   const strings = useEditorStrings();
   const attrLanguage = (node.attrs.language as string | null) ?? null;
@@ -35,6 +40,13 @@ export function CodeBlockView({ node, updateAttributes }: NodeViewProps) {
     if (next !== normalizeCodeMeta(meta)) updateAttributes({ meta: next });
   };
 
+  const parsed = parseCodeMeta(meta);
+  const [wrap, setWrap] = useState(false);
+  const [guides, setGuides] = useState(false);
+  const lineCount = node.textContent.split("\n").length;
+  const showGutter = parsed.showLineNumbers && !wrap;
+  const bands = wrap ? [] : parsed.lines.filter((line) => line <= lineCount);
+
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const resetTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(resetTimer.current), []);
@@ -52,10 +64,16 @@ export function CodeBlockView({ node, updateAttributes }: NodeViewProps) {
   };
 
   return (
-    <NodeViewWrapper className="code-block">
+    <NodeViewWrapper className="code-block" data-wrap={wrap ? "" : undefined} data-guides={guides ? "" : undefined}>
       {/* 이 막대는 편집 대상이 아니다. 누를 때 에디터의 선택이 옮겨 가지 않게 mousedown을 막는다. */}
       <div className="code-block-bar" contentEditable={false}>
         <LanguagePicker value={shown} onChange={(language) => updateAttributes({ language })} />
+        {parsed.title !== null && (
+          <span className="code-block-title" title={strings.codeBlock.titleLabel}>
+            {parsed.title}
+          </span>
+        )}
+        {bands.length > 0 && <span className="code-block-badge">{strings.codeBlock.highlighted(bands.length)}</span>}
         <input
           className="code-block-meta"
           type="text"
@@ -86,17 +104,64 @@ export function CodeBlockView({ node, updateAttributes }: NodeViewProps) {
           )}
           <button
             type="button"
+            className="code-block-tool"
+            data-code-tool="lines"
+            aria-pressed={parsed.showLineNumbers}
+            aria-label={strings.codeBlock.lineNumbers}
+            title={strings.codeBlock.lineNumbers}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => updateAttributes({ meta: withLineNumbers(meta, !parsed.showLineNumbers) })}
+          >
+            <Icon name="orderedList" size={14} />
+          </button>
+          <button
+            type="button"
+            className="code-block-tool"
+            data-code-tool="guides"
+            aria-pressed={guides}
+            aria-label={strings.codeBlock.tabGuide}
+            title={strings.codeBlock.tabGuide}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setGuides((on) => !on)}
+          >
+            <Icon name="tabGuide" size={14} />
+          </button>
+          <button
+            type="button"
+            className="code-block-tool"
+            data-code-tool="wrap"
+            aria-pressed={wrap}
+            aria-label={strings.codeBlock.wrap}
+            title={parsed.showLineNumbers || parsed.lines.length > 0 ? `${strings.codeBlock.wrap} · ${strings.codeBlock.wrapNote}` : strings.codeBlock.wrap}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setWrap((on) => !on)}
+          >
+            <Icon name="wrap" size={14} />
+          </button>
+          <button
+            type="button"
             className="code-block-copy"
+            data-state={copyState}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => void copy()}
           >
-            {copyState === "copied" ? strings.codeBlock.copied : copyState === "failed" ? strings.codeBlock.copyFailed : strings.codeBlock.copy}
+            {copyState === "copied" && <Icon name="check" size={13} />}
+            <span aria-live="polite">{copyState === "copied" ? strings.codeBlock.copied : copyState === "failed" ? strings.codeBlock.copyFailed : strings.codeBlock.copy}</span>
           </button>
         </div>
       </div>
       {/* 코드를 접어도 NodeViewContent는 그대로 두어야 문서 내용이 유지된다. 화면에서만 숨긴다. */}
-      <pre hidden={hasPreview && codeHidden}>
-        <NodeViewContent<"code"> as="code" />
+      <pre hidden={hasPreview && codeHidden} data-line-numbers={showGutter ? "" : undefined}>
+        {/* 강조 줄 띠와 줄 번호 칸: 편집 대상이 아니다(글 뒤·옆에 그리기만 한다). */}
+        {bands.map((line) => (
+          <span key={line} className="code-hl" aria-hidden="true" contentEditable={false} style={{ top: `calc(var(--md-code-pad, 0.3rem) + ${line - 1} * var(--md-code-line, 1.4rem))` }} />
+        ))}
+        {showGutter && (
+          <span className="code-lines" aria-hidden="true" contentEditable={false}>
+            {Array.from({ length: lineCount }, (_, i) => i + 1).join("\n")}
+          </span>
+        )}
+        <NodeViewContent<"code"> as="code" style={{ whiteSpace: wrap ? "pre-wrap" : "pre" }} />
       </pre>
       {isMermaid && <MermaidPreview source={node.textContent} />}
       {isPlot && <PlotPreview source={node.textContent} />}

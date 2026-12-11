@@ -73,11 +73,31 @@
 </div>
 <input class="code-block-meta" placeholder="제목 · 강조 줄  예) title=&quot;a.ts&quot; {2,4}" aria-label="코드 블록 정보" spellcheck="false" type="text" value="">
 <div class="code-block-actions">
-<button type="button" class="code-block-copy">복사</button>
+<button type="button" class="code-block-tool" data-code-tool="lines" aria-pressed="false" aria-label="줄 번호" title="줄 번호">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v5M4 14.5a1.5 1.5 0 0 1 3 0c0 1-3 2-3 3.5h3">
+</path>
+</svg>
+</button>
+<button type="button" class="code-block-tool" data-code-tool="guides" aria-pressed="false" aria-label="들여쓰기 가이드" title="들여쓰기 가이드">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M5 4v16M9 12h11M16 8l4 4-4 4">
+</path>
+</svg>
+</button>
+<button type="button" class="code-block-tool" data-code-tool="wrap" aria-pressed="false" aria-label="줄바꿈" title="줄바꿈">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 6h16M4 12h12.5a3 3 0 0 1 0 6H13M15.5 15.5 13 18l2.5 2.5M4 18h5">
+</path>
+</svg>
+</button>
+<button type="button" class="code-block-copy" data-state="idle">
+<span aria-live="polite">복사</span>
+</button>
 </div>
 </div>
 <pre>
-<code data-node-view-content="" style="white-space: pre-wrap;">
+<code style="white-space: pre;" data-node-view-content="">
 <div data-node-view-content-react="" data-node-view-wrapper="" style="white-space: inherit;">
 <span class="hljs-keyword">const</span> <span class="hljs-attr">a</span>: <span class="hljs-built_in">number</span> = <span class="hljs-number">1</span>;</div>
 </code>
@@ -93,11 +113,31 @@
 </div>
 <input class="code-block-meta" placeholder="제목 · 강조 줄  예) title=&quot;a.ts&quot; {2,4}" aria-label="코드 블록 정보" spellcheck="false" type="text" value="">
 <div class="code-block-actions">
-<button type="button" class="code-block-copy">복사</button>
+<button type="button" class="code-block-tool" data-code-tool="lines" aria-pressed="false" aria-label="줄 번호" title="줄 번호">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v5M4 14.5a1.5 1.5 0 0 1 3 0c0 1-3 2-3 3.5h3">
+</path>
+</svg>
+</button>
+<button type="button" class="code-block-tool" data-code-tool="guides" aria-pressed="false" aria-label="들여쓰기 가이드" title="들여쓰기 가이드">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M5 4v16M9 12h11M16 8l4 4-4 4">
+</path>
+</svg>
+</button>
+<button type="button" class="code-block-tool" data-code-tool="wrap" aria-pressed="false" aria-label="줄바꿈" title="줄바꿈">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 6h16M4 12h12.5a3 3 0 0 1 0 6H13M15.5 15.5 13 18l2.5 2.5M4 18h5">
+</path>
+</svg>
+</button>
+<button type="button" class="code-block-copy" data-state="idle">
+<span aria-live="polite">복사</span>
+</button>
 </div>
 </div>
 <pre>
-<code data-node-view-content="" style="white-space: pre-wrap;">
+<code style="white-space: pre;" data-node-view-content="">
 <div data-node-view-content-react="" data-node-view-wrapper="" style="white-space: inherit;">언어 없는 코드</div>
 </code>
 </pre>
@@ -113,11 +153,31 @@
 <input class="code-block-meta" placeholder="제목 · 강조 줄  예) title=&quot;a.ts&quot; {2,4}" aria-label="코드 블록 정보" spellcheck="false" type="text" value="">
 <div class="code-block-actions">
 <button type="button" class="code-block-toggle">코드 접기</button>
-<button type="button" class="code-block-copy">복사</button>
+<button type="button" class="code-block-tool" data-code-tool="lines" aria-pressed="false" aria-label="줄 번호" title="줄 번호">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v5M4 14.5a1.5 1.5 0 0 1 3 0c0 1-3 2-3 3.5h3">
+</path>
+</svg>
+</button>
+<button type="button" class="code-block-tool" data-code-tool="guides" aria-pressed="false" aria-label="들여쓰기 가이드" title="들여쓰기 가이드">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M5 4v16M9 12h11M16 8l4 4-4 4">
+</path>
+</svg>
+</button>
+<button type="button" class="code-block-tool" data-code-tool="wrap" aria-pressed="false" aria-label="줄바꿈" title="줄바꿈">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="M4 6h16M4 12h12.5a3 3 0 0 1 0 6H13M15.5 15.5 13 18l2.5 2.5M4 18h5">
+</path>
+</svg>
+</button>
+<button type="button" class="code-block-copy" data-state="idle">
+<span aria-live="polite">복사</span>
+</button>
 </div>
 </div>
 <pre>
-<code data-node-view-content="" style="white-space: pre-wrap;">
+<code style="white-space: pre;" data-node-view-content="">
 <div data-node-view-content-react="" data-node-view-wrapper="" style="white-space: inherit;">graph TD;A--&gt;B</div>
 </code>
 </pre>
