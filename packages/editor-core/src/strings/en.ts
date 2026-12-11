@@ -278,6 +278,10 @@ export const enStrings: EditorStrings = {
     groups: { rows: "Rows", columns: "Columns", cells: "Cells", align: "Column alignment", table: "Table" },
     confirmDelete: "Delete table?",
   },
-  blockHandle: { label: "Drag to move block (click to select it; Alt+Shift+↑/↓ also moves)" },
+  blockHandle: {
+    label: "Drag to move block · click for block menu (Alt+Shift+↑/↓ also moves)",
+    add: "Add block below",
+    menu: { label: "Block menu", duplicate: "Duplicate", turnInto: "Turn into", moveUp: "Move up", moveDown: "Move down", delete: "Delete", back: "Back" },
+  },
   toggle: { expandLabel: "Expand toggle", collapseLabel: "Collapse toggle", expandTitle: "Expand", collapseTitle: "Collapse" },
 };

@@ -156,7 +156,22 @@ export interface EditorStrings {
     confirmDelete: string;
   };
   /** 블록 왼쪽에 뜨는 끌기 핸들. */
-  blockHandle: { label: string };
+  blockHandle: {
+    /** `⋮⋮`(끌기·누르면 동작 메뉴)의 이름. */
+    label: string;
+    /** `+`(아래에 새 블록)의 이름. */
+    add: string;
+    /** 동작 메뉴. */
+    menu: {
+      label: string;
+      duplicate: string;
+      turnInto: string;
+      moveUp: string;
+      moveDown: string;
+      delete: string;
+      back: string;
+    };
+  };
   /** 글을 선택하면 뜨는 서식 막대(`SelectionToolbar`). */
   selection: {
     toolbar: string;

@@ -8,7 +8,6 @@ import {
   SLASH_CATEGORIES,
   slashCategoryOf,
   type SlashCategory,
-  type SlashHandlers,
   type SlashItem,
 } from "@gogum4/editor-core";
 import type { AnchorRect } from "@gogum4/editor-schema/menuPosition";
@@ -17,6 +16,7 @@ import { Icon, type IconName } from "../icons/Icon";
 import { slashHint, slashIcon } from "../icons/slashIcons";
 import { SHORTCUTS, withShortcut } from "../lib/shortcut";
 import { chainOf } from "../parts/chain";
+import { slashConfig } from "../parts/slashConfig";
 import { ColorPanel } from "../parts/ColorPanel";
 import { anchorOf, FloatingPanel } from "../parts/FloatingPanel";
 import { LinkForm } from "../parts/LinkForm";
@@ -55,13 +55,6 @@ const BLOCK_TYPES = ["paragraph", "heading1", "heading2", "heading3"] as const;
 const IN_BAR = new Set<string>([...BLOCK_TYPES, ...BLOCK_BUTTONS.map((button) => button.id), ...ALIGN_BUTTONS.map((button) => button.id)]);
 
 type PopupKind = "block" | "insert" | "link" | "color";
-
-/** `/` 메뉴 확장이 가진 항목과 앱의 동작. 막대는 슬래시 메뉴와 **같은 항목·같은 동작**을 쓴다(앱이 더한 항목도 그대로 보인다). */
-function slashConfig(editor: Editor): { items: readonly SlashItem[]; handlers: SlashHandlers } | null {
-  const extension = editor.extensionManager.extensions.find((candidate) => candidate.name === "slashCommand");
-  const options = extension?.options as { items?: readonly SlashItem[]; handlers?: SlashHandlers } | undefined;
-  return options?.items ? { items: options.items, handlers: options.handlers ?? {} } : null;
-}
 
 /** 지금 커서가 있는 블록의 종류(슬래시 항목 id). 알 수 없으면(카드·임베드 같은 노드 선택 등) "". */
 function currentBlockType(editor: Editor): string {

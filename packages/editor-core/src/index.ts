@@ -18,7 +18,8 @@ export { runSlashCommand, type SlashHandlers } from "./slash/runSlashCommand";
 
 // 포트(앱이 에디터에 연결해 주는 것)
 export { EditorPortsExtension, portsOf, stringsOf, uiOf } from "./ports/editorPorts";
-export { type EditorMenus, type EditorUi, type EditorViews, type NodeViewOptions, noUi, type SuggestionRender } from "./ports/ui";
+export { addBlockBelow, deleteBlockAt, duplicateBlockAt, moveBlockAt, moveBlockTo, selectBlockAt } from "./extensions/blockActions";
+export { type BlockActionsMenu, type BlockActionsRender, type BlockActionsRequest, type EditorMenus, type EditorUi, type EditorViews, type NodeViewOptions, noUi, type SuggestionRender } from "./ports/ui";
 export { browserUrlOpener, consoleNotifier, memoryKeyValue, memoryPorts, noAssets } from "./ports/memory";
 export type { AssetStore, EditorPorts, KeyValueStore, Notifier, ReferenceInfo, ReferenceResolver, StoredAsset, UrlOpener } from "./ports/types";
 

@@ -114,7 +114,10 @@ describe("끌기 핸들", () => {
     const handles = document.querySelectorAll<HTMLElement>("[data-block-handle]");
     expect(handles).toHaveLength(1);
     expect(handles[0]!.hidden).toBe(true);
-    expect(handles[0]!.draggable).toBe(true);
+    // [+] [⋮⋮] 두 단추: 끌 수 있는 것은 ⋮⋮뿐이다.
+    expect(handles[0]!.getAttribute("draggable")).toBeNull();
+    expect(handles[0]!.querySelector<HTMLElement>("[data-block-add]")).not.toBeNull();
+    expect(handles[0]!.querySelector<HTMLElement>("[data-block-grip]")!.getAttribute("draggable")).toBe("true");
   });
 
   it("에디터를 없애면 핸들도 사라진다", () => {

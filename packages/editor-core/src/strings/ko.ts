@@ -249,6 +249,10 @@ export const koStrings: EditorStrings = {
     groups: { rows: "행", columns: "열", cells: "셀", align: "열 정렬", table: "표" },
     confirmDelete: "정말 삭제?",
   },
-  blockHandle: { label: "끌어서 블록 옮기기 (누르면 블록 선택, Alt+Shift+↑/↓로도 이동)" },
+  blockHandle: {
+    label: "끌어서 블록 옮기기 · 누르면 블록 메뉴 (Alt+Shift+↑/↓로도 이동)",
+    add: "아래에 블록 추가",
+    menu: { label: "블록 메뉴", duplicate: "복제", turnInto: "블록 종류 바꾸기", moveUp: "위로 이동", moveDown: "아래로 이동", delete: "삭제", back: "뒤로" },
+  },
   toggle: { expandLabel: "토글 펼치기", collapseLabel: "토글 접기", expandTitle: "펼치기", collapseTitle: "접기" },
 };

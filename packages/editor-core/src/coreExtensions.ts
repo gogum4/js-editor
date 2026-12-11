@@ -136,7 +136,7 @@ export function createCoreExtensions(ydoc: Y.Doc | null, options: CoreExtensions
     MarkdownCopy.configure({ markdown: options.copyAsMarkdown ?? null }),
     BlockId,
     BlockFlash,
-    ...(options.blockHandle === false ? [] : [BlockHandle.configure({ label: strings.blockHandle.label })]),
+    ...(options.blockHandle === false ? [] : [BlockHandle.configure({ label: strings.blockHandle.label, addLabel: strings.blockHandle.add, menu: options.menus?.blockActions ?? null })]),
     CodeBlock.configure({ nodeView: views.codeBlock ?? null }),
     CodeHighlight,
     CodeCompletion.configure({ render: options.menus?.codeCompletion ?? null }),

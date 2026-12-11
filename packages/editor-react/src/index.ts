@@ -18,5 +18,7 @@ export { MathEditorHost } from "./hosts/MathEditorHost";
 export { TableToolbar } from "./hosts/TableToolbar";
 export { SelectionToolbar } from "./hosts/SelectionToolbar";
 export { FixedToolbar } from "./hosts/FixedToolbar";
+export { createBlockActionsRender, blockActionsRender } from "./menus/blockActionsRender";
+export type { BlockActionsOptions, BlockExtraAction } from "./menus/BlockActionMenu";
 export { useMathHtml } from "./hooks/useMathHtml";
 export { Icon, ICON_NAMES, type IconName, type IconProps } from "./icons/Icon";

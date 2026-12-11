@@ -31,7 +31,29 @@ export interface EditorViews {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type SuggestionRender = NonNullable<SuggestionOptions<any, any>["render"]>;
 
+/** 블록 핸들의 `⋮⋮`을 눌렀을 때 동작 메뉴를 열어 달라는 요청. */
+export interface BlockActionsRequest {
+  editor: Editor;
+  /** 바깥쪽(문서 바로 아래) 블록의 자리. */
+  pos: number;
+  /** 메뉴를 붙일 핸들의 화면 위치. */
+  anchor: { left: number; top: number; bottom: number };
+  /** 메뉴가 스스로 닫혔을 때(바깥 누름·Esc·동작 실행 뒤) 불러 핸들에 알린다. */
+  onClose: () => void;
+}
+
+/** 블록 동작 메뉴의 손잡이. 에디터마다 하나 만들어진다. */
+export interface BlockActionsMenu {
+  open(request: BlockActionsRequest): void;
+  close(): void;
+}
+
+/** 블록 동작 메뉴를 만드는 공장. core는 React를 모르므로 그리는 쪽(`editor-react`)이 주입한다. */
+export type BlockActionsRender = () => BlockActionsMenu;
+
 export interface EditorMenus {
+  /** 블록 핸들의 동작 메뉴(복제·종류 바꾸기·이동·삭제). 주입하지 않으면 `⋮⋮`은 블록을 선택하기만 한다. */
+  blockActions?: BlockActionsRender;
   /** `/` 명령 메뉴. */
   slash?: SuggestionRender;
   /** 이모지 자동완성 메뉴(`:`로 연다, `createCoreExtensions({ extras: { emoji: true } })`). 항목은 `{ name, emoji }`이고 `command(항목)`을 부르면 입력된다. */

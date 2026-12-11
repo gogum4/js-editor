@@ -3,6 +3,7 @@ import type * as Y from "yjs";
 
 import { type CoreExtensionsOptions, createCoreExtensions } from "@gogum4/editor-core";
 import type { EditorMenus, EditorUi, EditorViews } from "@gogum4/editor-core";
+import { blockActionsRender } from "./menus/blockActionsRender";
 import { completionMenuRender } from "./menus/completionMenuRender";
 import { emojiMenuRender } from "./menus/emojiMenuRender";
 import { slashMenuRender } from "./menus/slashMenuRender";
@@ -28,6 +29,7 @@ export const reactViews: EditorViews = {
 
 /** React로 그리는 메뉴 일체. */
 export const reactMenus: EditorMenus = {
+  blockActions: blockActionsRender,
   slash: slashMenuRender,
   emoji: emojiMenuRender,
   codeCompletion: completionMenuRender,

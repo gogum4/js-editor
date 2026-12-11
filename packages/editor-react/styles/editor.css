@@ -1761,6 +1761,49 @@
   background: var(--md-accent-soft);
   box-shadow: inset 2px 0 0 var(--md-accent);
 }
+/* 블록 핸들의 `⋮⋮` 메뉴(복제·종류 바꾸기·이동·삭제) */
+.block-actions-menu {
+  min-width: 13rem;
+  padding: 4px;
+}
+.block-actions-menu button[role="menuitem"] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 2px 8px;
+  border-radius: var(--md-radius-sm);
+  color: var(--md-fg);
+  text-align: left;
+}
+.block-actions-menu button[role="menuitem"][data-active="true"] {
+  background: var(--md-accent-soft);
+  box-shadow: inset 2px 0 0 var(--md-accent);
+}
+.block-actions-menu button[role="menuitem"][aria-disabled="true"] {
+  color: var(--md-fg-faint);
+  cursor: default;
+}
+.block-actions-menu button[role="menuitem"][aria-current="true"] {
+  color: var(--md-accent);
+}
+.block-actions-menu button[role="menuitem"][data-danger="true"] {
+  color: var(--md-danger);
+}
+.block-actions-menu button[role="menuitem"][data-danger="true"][data-active="true"] {
+  background: var(--md-danger-soft);
+  box-shadow: inset 2px 0 0 var(--md-danger);
+}
+.block-actions-label {
+  flex: 1;
+}
+.block-actions-sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--md-border);
+}
 .fixed-toolbar-block-option {
   display: flex;
   align-items: baseline;
