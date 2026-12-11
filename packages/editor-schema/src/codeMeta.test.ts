@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeCodeMeta, parseCodeMeta } from "./codeMeta";
+import { normalizeCodeMeta, parseCodeMeta, withLineNumbers } from "./codeMeta";
 
 describe("parseCodeMeta", () => {
   it("제목·강조 줄·줄 번호를 푼다", () => {
@@ -28,5 +28,15 @@ describe("normalizeCodeMeta", () => {
     expect(normalizeCodeMeta("  a \n b ")).toBe("a b");
     expect(normalizeCodeMeta("   ")).toBeNull();
     expect(normalizeCodeMeta(3)).toBeNull();
+  });
+});
+
+describe("withLineNumbers", () => {
+  it("줄 번호 낱말만 켜고 끄며 나머지 메타는 그대로 둔다", () => {
+    expect(withLineNumbers(null, true)).toBe("showLineNumbers");
+    expect(withLineNumbers('title="a.ts" {2,4}', true)).toBe('title="a.ts" {2,4} showLineNumbers');
+    expect(withLineNumbers('title="a.ts" {2,4} showLineNumbers', false)).toBe('title="a.ts" {2,4}');
+    expect(withLineNumbers("ln", false)).toBeNull();
+    expect(withLineNumbers("showLineNumbers {1}", true)).toBe("{1} showLineNumbers");
   });
 });

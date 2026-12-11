@@ -49,3 +49,9 @@ export function parseCodeMeta(meta: unknown): CodeMeta {
   result.showLineNumbers = /(?:^|\s)(?:showLineNumbers|ln)(?:\s|$|=)/.test(text);
   return result;
 }
+
+/** 메타에서 줄 번호 표시를 켜거나 끈다(`showLineNumbers`·`ln` 낱말만 다루고 나머지 글은 그대로 둔다). 결과가 비면 null. */
+export function withLineNumbers(meta: unknown, on: boolean): string | null {
+  const rest = (normalizeCodeMeta(meta) ?? "").replace(/(^|\s)(?:showLineNumbers|ln)(?=\s|$|=)(?:=\S*)?/g, " ");
+  return normalizeCodeMeta(on ? `${rest} showLineNumbers` : rest);
+}

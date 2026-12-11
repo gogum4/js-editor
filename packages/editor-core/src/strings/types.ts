@@ -56,7 +56,36 @@ export interface EditorStrings {
       quickEmoji: readonly string[];
     };
   };
-  codeBlock: { show: string; hide: string; copy: string; copied: string; copyFailed: string; metaPlaceholder: string; metaLabel: string };
+  codeBlock: {
+    show: string;
+    hide: string;
+    copy: string;
+    copied: string;
+    copyFailed: string;
+    metaPlaceholder: string;
+    metaLabel: string;
+    /** 막대의 보기 전환 단추(눌린 상태가 켜짐). */
+    lineNumbers: string;
+    wrap: string;
+    tabGuide: string;
+    /** 줄바꿈을 켜면 줄 번호·강조 줄은 숨긴다는 안내(단추 설명). */
+    wrapNote: string;
+    /** 막대의 제목(파일명) 배지 앞에 붙는 접근성 글. */
+    titleLabel: string;
+    /** "강조 n줄" 배지. */
+    highlighted: (count: number) => string;
+  };
+  /** 할 일 항목의 상태 빠른 선택. */
+  taskStatus: {
+    button: string;
+    menuLabel: string;
+    none: string;
+    progress: string;
+    deferred: string;
+    question: string;
+    important: string;
+    cancelled: string;
+  };
   /** 에디터가 모르는 문법을 원문 그대로 담는 상자(`raw`·`rawInline` 노드, 기본 꺼짐). */
   raw: { blockLabel: string; sourceLabel: string; inlineTitle: string };
   languagePicker: {
