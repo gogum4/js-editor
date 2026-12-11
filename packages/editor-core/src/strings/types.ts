@@ -1,6 +1,7 @@
 import type { CalloutType } from "@gogum4/editor-schema/callout";
 import type { WordKind } from "../completion/words";
 import type { SlashCategory } from "../lib/slashItems";
+import type { CalloutColor, CalloutSvgIcon } from "@gogum4/editor-schema/callout";
 
 /**
  * 에디터 화면의 글(메뉴·툴팁·안내). 기본은 한국어(`koStrings`)이고 영어(`enStrings`)도 있다.
@@ -34,6 +35,26 @@ export interface EditorStrings {
     foldClosed: string;
     /** 접는 단추의 이름. */
     toggleFold: string;
+    /** 아이콘 배지를 누르면 뜨는 꾸미기 패널. */
+    picker: {
+      label: string;
+      /** 구역 제목. */
+      presets: string;
+      color: string;
+      icon: string;
+      options: string;
+      /** 색·아이콘을 종류의 기본으로 되돌리는 단추. */
+      colorDefault: string;
+      iconDefault: string;
+      colors: Readonly<Record<CalloutColor, string>>;
+      iconNames: Readonly<Record<CalloutSvgIcon, string>>;
+      /** 이모지 직접 입력 칸. */
+      emojiPlaceholder: string;
+      emojiLabel: string;
+      emojiInvalid: string;
+      /** 자주 쓰는 이모지(눌러서 바로 쓴다). */
+      quickEmoji: readonly string[];
+    };
   };
   codeBlock: { show: string; hide: string; copy: string; copied: string; copyFailed: string; metaPlaceholder: string; metaLabel: string };
   /** 에디터가 모르는 문법을 원문 그대로 담는 상자(`raw`·`rawInline` 노드, 기본 꺼짐). */

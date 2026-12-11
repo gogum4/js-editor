@@ -128,6 +128,25 @@ describe("내용", () => {
     expect(html(d, { calloutIcons: { rocket: "🚀" } })).toContain("🚀");
   });
 
+  it("개별 색·아이콘을 속성으로 내보내고, 벡터 아이콘은 path로 그린다", () => {
+    const callout = (attrs: Record<string, unknown>) => doc({ type: "callout", attrs: { type: "note", ...attrs }, content: [p(t("내용"))] });
+    const custom = html(callout({ color: "cyan", icon: "svg:rocket" }));
+    expect(custom).toContain('data-callout-color="cyan"');
+    expect(custom).toContain('data-callout-icon="svg:rocket"');
+    expect(custom).toContain("<svg");
+    expect(custom).toContain("<path");
+    const emoji = html(callout({ icon: "🚀" }));
+    expect(emoji).toContain('data-callout-icon="🚀"');
+    expect(emoji).toContain("🚀");
+    expect(emoji).not.toContain("<svg");
+    // 기본값이면 속성을 내보내지 않는다. 이상한 값은 걸러진다.
+    for (const out of [html(callout({})), html(callout({ color: "teal", icon: "<script>" }))]) {
+      expect(out).not.toContain("data-callout-color");
+      expect(out).not.toContain("data-callout-icon");
+      expect(out).not.toContain("<script>");
+    }
+  });
+
   it("임베드: 허용한 도메인의 iframe만 그리고 크기를 따른다", () => {
     const embed = (attrs: Record<string, unknown>): PmNode => ({ type: "embed", attrs });
     const out = html(doc(embed({ provider: "youtube", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", width: 400 })));

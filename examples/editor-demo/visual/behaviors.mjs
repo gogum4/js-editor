@@ -268,7 +268,7 @@ export const BEHAVIORS = [
     async run({ page, open }) {
       await open();
       await page.click(".ProseMirror .callout-icon button");
-      await page.click('.callout-menu [role="menuitem"]:has-text("경고")');
+      await page.click(".callout-picker [data-preset='warning']");
       const type = await page.evaluate(() => {
         let value = null;
         window.__demo.editor.state.doc.descendants((node) => {
@@ -292,11 +292,11 @@ export const BEHAVIORS = [
           return value;
         });
       await page.click(".ProseMirror .callout-icon button");
-      await page.click('.callout-menu [role="menuitem"]:has-text("제목 넣기")');
+      await page.click(".callout-picker [data-action='toggle-title']");
       await page.fill(".ProseMirror .callout-title-input", "내 제목");
       eq((await attrs()).title, "내 제목", "입력한 제목");
       await page.click(".ProseMirror .callout-icon button");
-      await page.click('.callout-menu [role="menuitem"]:has-text("접힌 채로")');
+      await page.click(".callout-picker [data-fold='-']");
       eq((await attrs()).fold, "-", "접기 표식");
       const display = () => page.evaluate(() => getComputedStyle(document.querySelector(".ProseMirror .callout-content")).display);
       await page.waitForTimeout(100);

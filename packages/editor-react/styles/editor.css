@@ -252,13 +252,15 @@
 .md-editor ul[data-type="taskList"] li[data-status="important"] input[type="checkbox"]::before { content: "!"; }
 .md-editor ul[data-type="taskList"] li[data-status="cancelled"] > div { text-decoration: line-through; color: var(--md-c-9ca3af, #9ca3af); }
 
-/* 콜아웃 */
+/* 콜아웃: 왼쪽 4px 강조 바와 틴트 아이콘 배지. 종류가 기본 색을 정하고, `data-callout-color`가 있으면 그 색이 이긴다. */
 .md-editor .callout {
+  --callout-accent: var(--md-c-a3a3a3, #a3a3a3);
   display: flex;
   gap: 0.6rem;
   margin: 0.7em 0;
-  padding: 0.8rem 1rem 0.8rem 0.8rem;
+  padding: 0.7rem 1rem 0.7rem 0.7rem;
   border: 1px solid;
+  border-left-width: 4px;
   border-radius: 10px;
 }
 .md-editor .callout-icon {
@@ -267,15 +269,20 @@
   user-select: none;
 }
 .md-editor .callout-icon > button {
-  width: 1.8rem;
-  height: 1.8rem;
-  border-radius: 6px;
-  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--callout-accent) 16%, transparent);
+  color: var(--callout-accent);
+  font-size: 1rem;
   line-height: 1;
   cursor: pointer;
 }
 .md-editor .callout-icon > button:hover {
-  background: var(--md-surface-hover);
+  background: color-mix(in srgb, var(--callout-accent) 26%, transparent);
 }
 .md-editor .callout-main {
   flex: 1;
@@ -285,13 +292,15 @@
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  margin-bottom: 0.3rem;
+  min-height: 1.75rem;
+  margin-bottom: 0.2rem;
 }
 .md-editor .callout-fold-toggle {
   flex: none;
-  width: 1.4rem;
-  height: 1.4rem;
-  border-radius: 4px;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: auto;
+  border-radius: 6px;
   line-height: 1;
   cursor: pointer;
 }
@@ -315,11 +324,6 @@
 .md-editor .callout[data-collapsed="true"] .callout-content {
   display: none;
 }
-.md-editor .callout-menu-sep {
-  height: 1px;
-  margin: 0.25rem 0;
-  background: var(--md-c-e5e5e5, #e5e5e5);
-}
 .md-editor .callout-content {
   flex: 1;
   min-width: 0;
@@ -327,53 +331,194 @@
 .md-editor .callout-content > :first-child {
   margin-top: 0;
 }
-.md-editor .callout-menu {
-  position: absolute;
-  top: 2rem;
-  left: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  min-width: 7.5rem;
-  padding: 0.25rem;
-  background: var(--md-c-fff, #fff);
-  border: 1px solid var(--md-c-e5e5e5, #e5e5e5);
-  border-radius: 8px;
-  box-shadow: var(--md-shadow-lg);
-}
-.md-editor .callout-menu button {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.3rem 0.5rem;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  text-align: left;
-  cursor: pointer;
-}
-.md-editor .callout-menu button:hover,
-.md-editor .callout-menu button[aria-current="true"] {
-  background: var(--md-c-f1f1f1, #f1f1f1);
-}
 .md-editor .callout-note {
+  --callout-accent: var(--md-c-3b82f6, #3b82f6);
   background: var(--md-c-eff6ff, #eff6ff);
   border-color: var(--md-c-bfdbfe, #bfdbfe);
+  border-left-color: var(--callout-accent);
 }
 .md-editor .callout-tip {
+  --callout-accent: var(--md-c-22c55e, #22c55e);
   background: var(--md-c-f0fdf4, #f0fdf4);
   border-color: var(--md-c-bbf7d0, #bbf7d0);
+  border-left-color: var(--callout-accent);
 }
 .md-editor .callout-important {
+  --callout-accent: var(--md-c-a855f7, #a855f7);
   background: var(--md-c-faf5ff, #faf5ff);
   border-color: var(--md-c-e9d5ff, #e9d5ff);
+  border-left-color: var(--callout-accent);
 }
 .md-editor .callout-warning {
+  --callout-accent: var(--md-c-f59e0b, #f59e0b);
   background: var(--md-c-fffbeb, #fffbeb);
   border-color: var(--md-c-fde68a, #fde68a);
+  border-left-color: var(--callout-accent);
 }
 .md-editor .callout-caution {
+  --callout-accent: var(--md-c-ef4444, #ef4444);
   background: var(--md-c-fef2f2, #fef2f2);
   border-color: var(--md-c-fecaca, #fecaca);
+  border-left-color: var(--callout-accent);
+}
+.md-editor .callout[data-callout-color="blue"] {
+  --callout-accent: var(--md-c-3b82f6, #3b82f6);
+  background: var(--md-c-eff6ff, #eff6ff);
+  border-color: var(--md-c-bfdbfe, #bfdbfe);
+  border-left-color: var(--callout-accent);
+}
+.md-editor .callout[data-callout-color="green"] {
+  --callout-accent: var(--md-c-22c55e, #22c55e);
+  background: var(--md-c-f0fdf4, #f0fdf4);
+  border-color: var(--md-c-bbf7d0, #bbf7d0);
+  border-left-color: var(--callout-accent);
+}
+.md-editor .callout[data-callout-color="purple"] {
+  --callout-accent: var(--md-c-a855f7, #a855f7);
+  background: var(--md-c-faf5ff, #faf5ff);
+  border-color: var(--md-c-e9d5ff, #e9d5ff);
+  border-left-color: var(--callout-accent);
+}
+.md-editor .callout[data-callout-color="amber"] {
+  --callout-accent: var(--md-c-f59e0b, #f59e0b);
+  background: var(--md-c-fffbeb, #fffbeb);
+  border-color: var(--md-c-fde68a, #fde68a);
+  border-left-color: var(--callout-accent);
+}
+.md-editor .callout[data-callout-color="red"] {
+  --callout-accent: var(--md-c-ef4444, #ef4444);
+  background: var(--md-c-fef2f2, #fef2f2);
+  border-color: var(--md-c-fecaca, #fecaca);
+  border-left-color: var(--callout-accent);
+}
+.md-editor .callout[data-callout-color="cyan"] {
+  --callout-accent: var(--md-c-06b6d4, #06b6d4);
+  background: var(--md-c-ecfeff, #ecfeff);
+  border-color: var(--md-c-a5f3fc, #a5f3fc);
+  border-left-color: var(--callout-accent);
+}
+.md-editor .callout[data-callout-color="gray"] {
+  --callout-accent: var(--md-c-a3a3a3, #a3a3a3);
+  background: var(--md-c-f5f5f5, #f5f5f5);
+  border-color: var(--md-c-e5e5e5, #e5e5e5);
+  border-left-color: var(--callout-accent);
+}
+
+/* 콜아웃 꾸미기 패널(아이콘 배지를 누르면 뜬다) */
+.callout-picker {
+  width: min(20rem, calc(100vw - 16px));
+  max-height: min(30rem, calc(100vh - 16px));
+  padding: 0.5rem;
+  overflow-y: auto;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.callout-picker section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.35rem 0;
+}
+.callout-picker section + section {
+  border-top: 1px solid var(--md-border);
+}
+.callout-picker h4 {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--md-fg-faint);
+}
+.callout-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.callout-picker button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--md-radius-sm);
+  background: transparent;
+  color: var(--md-fg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.callout-picker button:hover {
+  background: var(--md-surface-hover);
+  color: var(--md-fg);
+}
+.callout-picker button[aria-pressed="true"],
+.callout-picker button[aria-current="true"] {
+  border-color: var(--md-accent);
+  background: var(--md-accent-soft);
+  color: var(--md-accent);
+}
+.callout-picker button.callout-swatch {
+  width: 1.5rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 2px solid var(--md-surface);
+  border-radius: 50%;
+  background: var(--callout-accent);
+  box-shadow: 0 0 0 1px var(--md-border-strong);
+}
+.callout-picker button.callout-swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--md-accent);
+}
+.callout-picker button.callout-swatch.is-default {
+  background: var(--md-surface-2);
+  color: var(--md-fg-faint);
+}
+.callout-picker input {
+  flex: 1;
+  min-width: 0;
+  height: 1.75rem;
+  box-sizing: border-box;
+  padding: 0 0.5rem;
+  border: 1px solid var(--md-border);
+  border-radius: var(--md-radius-sm);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+.callout-picker input[aria-invalid="true"] {
+  border-color: var(--md-danger);
+}
+.callout-picker button.callout-swatch[data-color="blue"] {
+  --callout-accent: var(--md-c-3b82f6, #3b82f6);
+}
+.callout-picker button.callout-swatch[data-color="green"] {
+  --callout-accent: var(--md-c-22c55e, #22c55e);
+}
+.callout-picker button.callout-swatch[data-color="purple"] {
+  --callout-accent: var(--md-c-a855f7, #a855f7);
+}
+.callout-picker button.callout-swatch[data-color="amber"] {
+  --callout-accent: var(--md-c-f59e0b, #f59e0b);
+}
+.callout-picker button.callout-swatch[data-color="red"] {
+  --callout-accent: var(--md-c-ef4444, #ef4444);
+}
+.callout-picker button.callout-swatch[data-color="cyan"] {
+  --callout-accent: var(--md-c-06b6d4, #06b6d4);
+}
+.callout-picker button.callout-swatch[data-color="gray"] {
+  --callout-accent: var(--md-c-a3a3a3, #a3a3a3);
+}
+.callout-picker-hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--md-danger);
+}
+.callout-picker .callout-svg {
+  flex: none;
 }
 
 /* 이미지 캡션 입력: 비어 있으면 이미지를 선택했을 때만 보인다. */

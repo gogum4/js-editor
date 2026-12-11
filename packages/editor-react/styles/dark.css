@@ -48,6 +48,14 @@
   --md-c-fffbeb: #451a03;
   --md-c-fde68a: #92400e;
   --md-c-fef2f2: #450a0a;
+  /* 콜아웃 색(개별 `color`)의 강조·청록 */
+  --md-c-22c55e: #4ade80;
+  --md-c-a855f7: #c084fc;
+  --md-c-f59e0b: #fbbf24;
+  --md-c-ef4444: #f87171;
+  --md-c-06b6d4: #22d3ee;
+  --md-c-ecfeff: #083344;
+  --md-c-a5f3fc: #155e75;
   --md-c-fecaca: #991b1b;
 
   /* 코드 구문 강조(GitHub 어두운 테마) */

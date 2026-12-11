@@ -144,10 +144,10 @@ export const SCENES = [
   },
   {
     name: "callout-menu",
-    roots: [".ProseMirror .callout-icon"],
+    roots: [".callout-picker"],
     async setup(page) {
       await page.click(".ProseMirror .callout-icon button");
-      await page.waitForSelector(".callout-menu");
+      await page.waitForSelector(".callout-picker");
     },
   },
   {

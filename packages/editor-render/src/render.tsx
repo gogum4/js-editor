@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { calloutMeta, normalizeCalloutFold, normalizeCalloutTitle, normalizeCalloutType } from "@gogum4/editor-schema/callout";
+import { calloutMeta, normalizeCalloutColor, normalizeCalloutFold, normalizeCalloutIcon, normalizeCalloutTitle, normalizeCalloutType, resolveCalloutIcon } from "@gogum4/editor-schema/callout";
 import { normalizeImageCaption } from "@gogum4/editor-schema/imageLayout";
 import { parseCodeMeta } from "@gogum4/editor-schema/codeMeta";
 import { isPlotLanguage, parsePlot } from "@gogum4/editor-schema/plot";
@@ -435,10 +435,21 @@ function renderBlock(node: PmNode, ctx: Context, key: number): ReactNode {
       const label = ctx.strings.callout[type] ?? meta.label;
       const title = normalizeCalloutTitle(node.attrs?.title);
       const fold = normalizeCalloutFold(node.attrs?.fold);
+      const color = normalizeCalloutColor(node.attrs?.color);
+      const customIcon = normalizeCalloutIcon(node.attrs?.icon);
+      const icon = resolveCalloutIcon(customIcon, type, ctx.options.calloutIcons);
       return (
-        <div key={key} id={anchorId(node, ctx)} className={`callout callout-${type}`} data-callout={type} role="note" aria-label={label}>
+        <div key={key} id={anchorId(node, ctx)} className={`callout callout-${type}`} data-callout={type} data-callout-color={color ?? undefined} data-callout-icon={customIcon ?? undefined} role="note" aria-label={label}>
           <div className="callout-icon" aria-hidden="true">
-            {meta.icon}
+            {icon.kind === "svg" ? (
+              <svg className="callout-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                {icon.paths.map((d) => (
+                  <path key={d} d={d} />
+                ))}
+              </svg>
+            ) : (
+              icon.text
+            )}
           </div>
           {fold !== null ? (
             // 접을 수 있는 콜아웃: 제목(없으면 종류의 기본 제목)이 눌러서 펴고 접는 줄이다.
