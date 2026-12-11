@@ -1,7 +1,8 @@
 import type { Editor } from "@tiptap/core";
-import { type ReactNode, useEffect, useReducer, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 
 import { runSlashCommand, type SlashHandlers, type SlashItem } from "@gogum4/editor-core";
+import { computeMenuPosition, type AnchorRect } from "@gogum4/editor-schema/menuPosition";
 import { useEditorStrings } from "../context";
 
 /** 서식 막대의 글자 서식 단추: 스키마에 그 마크가 있어야 보인다. */
@@ -52,9 +53,19 @@ export function FixedToolbar({ editor }: { editor: Editor | null }) {
   const strings = useEditorStrings();
   const [, refresh] = useReducer((n: number) => n + 1, 0);
   const [menuOpen, setMenuOpen] = useState(false);
-  /** 메뉴의 화면 좌표. 막대가 가로로 스크롤되는 칸이라 메뉴를 막대 안에 두면 잘려서, 단추 위치에서 `fixed`로 띄운다. */
+  /** 메뉴를 붙일 단추의 화면 위치. 막대가 가로로 스크롤되는 칸이라 메뉴를 막대 안에 두면 잘려서, 단추 위치에서 `fixed`로 띄운다. */
+  const [menuAnchor, setMenuAnchor] = useState<AnchorRect | null>(null);
+  /** 메뉴의 화면 좌표: 그려진 메뉴의 실제 크기로 계산한다(아래에 자리가 모자라면 단추 위로 뒤집는다). */
   const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
+
+  useLayoutEffect(() => {
+    if (!menuOpen || !menuAnchor) return;
+    const { width, height } = menuRef.current?.getBoundingClientRect() ?? { width: 0, height: 0 };
+    const { top, left } = computeMenuPosition(menuAnchor, { width, height }, { width: window.innerWidth, height: window.innerHeight }, 4);
+    setMenuPos((previous) => (previous && previous.top === top && previous.left === left ? previous : { top, left }));
+  }, [menuOpen, menuAnchor]);
 
   useEffect(() => {
     if (!editor) return;
@@ -188,14 +199,22 @@ export function FixedToolbar({ editor }: { editor: Editor | null }) {
             data-action="insert"
             onClick={(event) => {
               const rect = event.currentTarget.getBoundingClientRect();
-              setMenuPos({ top: rect.bottom + 4, left: Math.max(8, Math.min(rect.left, window.innerWidth - 190)) });
+              setMenuAnchor({ left: rect.left, top: rect.top, bottom: rect.bottom });
+              setMenuPos(null);
               setMenuOpen((open) => !open);
             }}
           >
             + {strings.fixed.insert}
           </button>
-          {menuOpen && menuPos && (
-            <ul role="menu" aria-label={strings.fixed.insertMenu} className="fixed-toolbar-menu" style={{ top: menuPos.top, left: menuPos.left }}>
+          {menuOpen && menuAnchor && (
+            <ul
+              ref={menuRef}
+              role="menu"
+              aria-label={strings.fixed.insertMenu}
+              className="fixed-toolbar-menu"
+              // 크기를 재기 전 첫 그리기는 단추 아래 어림 자리에 둔다(바로 이어서 실제 자리로 옮겨지므로 화면에는 보이지 않는다).
+              style={menuPos ?? { top: menuAnchor.bottom + 4, left: menuAnchor.left }}
+            >
               {insertItems.map((item) => (
                 <li key={item.id} role="none">
                   <button

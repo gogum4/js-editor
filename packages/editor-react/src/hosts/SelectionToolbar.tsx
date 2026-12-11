@@ -1,7 +1,8 @@
 import type { Editor } from "@tiptap/core";
-import { type ReactNode, useEffect, useReducer, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 
 import { BACKGROUND_COLOR_PALETTE, TEXT_COLOR_PALETTE } from "@gogum4/editor-schema/extras";
+import { computeFloatingPosition } from "@gogum4/editor-schema/menuPosition";
 import { useEditorStrings } from "../context";
 
 type Panel = "color" | "abbr" | "link" | null;
@@ -57,6 +58,17 @@ export function SelectionToolbar({ editor }: { editor: Editor | null }) {
   const [text, setText] = useState("");
   const [inside, setInside] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  // 막대의 실제 크기(그려진 뒤 잰 값). 패널이 열리면 키가 커지므로 접힌 키(`base`)를 따로 기억해 위/아래 판단이 튀지 않게 한다.
+  const [size, setSize] = useState({ width: 320, height: 36, base: 36 });
+  useLayoutEffect(() => {
+    const element = rootRef.current;
+    if (!element) return;
+    const { width, height } = element.getBoundingClientRect();
+    setSize((previous) => {
+      const base = panel === null ? height : previous.base;
+      return previous.width === width && previous.height === height && previous.base === base ? previous : { width, height, base };
+    });
+  });
 
   useEffect(() => {
     if (!editor) return;
@@ -91,9 +103,7 @@ export function SelectionToolbar({ editor }: { editor: Editor | null }) {
 
   const marks = editor.schema.marks;
   const has = (name: string) => marks[name] !== undefined;
-  const TOOLBAR_HEIGHT = 36;
-  const top = anchor.top - TOOLBAR_HEIGHT - 8 >= 8 ? anchor.top - TOOLBAR_HEIGHT - 8 : Math.min(anchor.bottom + 8, window.innerHeight - TOOLBAR_HEIGHT - 8);
-  const left = Math.max(8, Math.min(anchor.center - 160, window.innerWidth - 340));
+  const { top, left } = computeFloatingPosition(anchor, { width: size.width, height: size.height }, { width: window.innerWidth, height: window.innerHeight }, { anchorHeight: size.base });
 
   const open = (next: Panel, initial = "") => {
     setPanel((current) => (current === next ? null : next));
