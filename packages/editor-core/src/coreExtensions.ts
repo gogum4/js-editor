@@ -145,7 +145,7 @@ export function createCoreExtensions(ydoc: Y.Doc | null, options: CoreExtensions
     ...(options.indent ? [Indent] : []),
     Toggle.configure({ nodeView: views.toggle ?? null }),
     // 표: 열 너비 조절(`colwidth`)과 셀 병합(`colspan`·`rowspan`)은 셀 속성으로 저장한다. 셀 안에는 문단만 둔다(목록·표 중첩 없음).
-    createTable({ captionPlaceholder: strings.table.captionPlaceholder }),
+    createTable({ captionPlaceholder: strings.table.captionPlaceholder, captionRemove: strings.table.captionRemove }),
     TableRow,
     TableHeader.extend({ content: "paragraph+" }),
     TableCell.extend({ content: "paragraph+" }),

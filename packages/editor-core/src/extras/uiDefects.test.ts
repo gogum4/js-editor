@@ -26,7 +26,7 @@ describe("목차 점프", () => {
       type: "doc",
       content: [{ type: "toc" }, heading("개요"), { type: "paragraph" }, heading("개요"), { type: "paragraph" }, heading("개요")],
     });
-    const buttons = [...editor.view.dom.querySelectorAll<HTMLButtonElement>(".md-toc button")];
+    const buttons = [...editor.view.dom.querySelectorAll<HTMLButtonElement>(".md-toc li button")];
     expect(buttons).toHaveLength(3);
 
     const positions: number[] = [];

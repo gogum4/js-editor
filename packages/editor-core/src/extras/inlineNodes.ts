@@ -161,9 +161,10 @@ export const Comment = Node.create({
 });
 
 /** 태그 `#태그`: 글자가 아니라 한 덩어리. 띄어쓰기를 치면 `#이름`이 태그가 된다. */
-export const Tag = Node.create<{ skipHexColors: boolean }>({
+export const Tag = Node.create<{ skipHexColors: boolean; clickable: boolean }>({
   name: "tag",
-  addOptions: () => ({ skipHexColors: false }),
+  // clickable: 소비자가 태그를 눌렀을 때 하는 일(검색 등)이 있으면 켠다 — 손가락 커서로 알린다(저장되는 값은 아니다).
+  addOptions: () => ({ skipHexColors: false, clickable: false }),
   group: "inline",
   inline: true,
   atom: true,
@@ -180,6 +181,28 @@ export const Tag = Node.create<{ skipHexColors: boolean }>({
   },
   parseHTML: () => [{ tag: "span[data-tag]" }],
   renderHTML: ({ node, HTMLAttributes }) => ["span", mergeAttributes({ class: "md-tag" }, HTMLAttributes), `#${String(node.attrs.name ?? "")}`],
+
+  addNodeView() {
+    const clickable = this.options.clickable;
+    return ({ node: initial }) => {
+      const dom = document.createElement("span");
+      dom.className = "md-tag";
+      if (clickable) dom.setAttribute("data-clickable", "");
+      const paint = (node: { attrs: Record<string, unknown> }) => {
+        dom.setAttribute("data-tag", String(node.attrs.name ?? ""));
+        dom.textContent = `#${String(node.attrs.name ?? "")}`;
+      };
+      paint(initial);
+      return {
+        dom,
+        update(next: { type: unknown; attrs: Record<string, unknown> }) {
+          if (next.type !== initial.type) return false;
+          paint(next);
+          return true;
+        },
+      };
+    };
+  },
 
   addInputRules() {
     return [
@@ -241,6 +264,13 @@ export const Citation = Node.create<{ narrative: boolean }>({
     return (props) => {
       const result = view(props);
       const dom = result.dom as HTMLElement;
+      // 원본을 열 수 있으면(Zotero 등) 칩에 ↗ 단서를 달고 안내를 덧붙인다.
+      const openable = typeof portsOf(editor).citations?.open === "function";
+      if (openable) {
+        dom.setAttribute("data-openable", "");
+        const citation = stringsOf(editor).extras.citation;
+        dom.title = `${citation.edit} · Ctrl/⌘+↗ ${citation.open}`;
+      }
       const source = () => String(props.node.attrs.source ?? "");
       // 소비자가 키를 사람이 읽는 글로 풀어 주면 칩에 그 글을 보인다.
       const label = portsOf(editor).citations?.label;

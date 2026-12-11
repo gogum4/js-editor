@@ -159,13 +159,32 @@ export const Toc = Node.create({
       dom.setAttribute("data-toc", "");
       dom.contentEditable = "false";
 
+      // 접힌 상태는 이 화면에서만 기억한다(문서에는 저장하지 않는다).
+      let collapsed = false;
       const render = () => {
         const strings = stringsOf(editor).extras.toc;
         dom.replaceChildren();
+        dom.dataset.collapsed = collapsed ? "true" : "false";
+        const head = document.createElement("div");
+        head.className = "md-toc-head";
         const title = document.createElement("p");
         title.className = "md-toc-title";
         title.textContent = strings.title;
-        dom.append(title);
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "md-toc-toggle";
+        toggle.textContent = "▾";
+        toggle.setAttribute("aria-expanded", String(!collapsed));
+        toggle.setAttribute("aria-label", collapsed ? strings.expand : strings.collapse);
+        toggle.title = collapsed ? strings.expand : strings.collapse;
+        toggle.addEventListener("mousedown", (event) => event.preventDefault());
+        toggle.addEventListener("click", () => {
+          collapsed = !collapsed;
+          render();
+        });
+        head.append(title, toggle);
+        dom.append(head);
+        if (collapsed) return;
         const headings = headingsOf(editor.state.doc);
         if (headings.length === 0) {
           const empty = document.createElement("p");
@@ -178,7 +197,10 @@ export const Toc = Node.create({
         const list = document.createElement("ul");
         headings.forEach((heading, index) => {
           const item = document.createElement("li");
-          item.style.marginLeft = `${(heading.level - top) * 1.1}em`;
+          const depth = heading.level - top;
+          item.style.marginLeft = `${depth * 1.1}em`;
+          // 하위 계층에는 왼쪽 가이드선을 둔다(CSS가 data-depth로 그린다).
+          if (depth > 0) item.dataset.depth = String(depth);
           const button = document.createElement("button");
           button.type = "button";
           button.textContent = heading.text;
@@ -226,6 +248,17 @@ function citedKeysOf(doc: PmNode): string[] {
   return orderedCitedKeys(sources, citationKeys);
 }
 
+/** `key`를 처음 인용한 자리(인용 노드 바로 앞). 없으면 null. */
+function firstCitationPos(doc: PmNode, key: string): number | null {
+  let found: number | null = null;
+  doc.descendants((node, pos) => {
+    if (found !== null) return false;
+    if (node.type.name === "citation" && citationKeys(String(node.attrs.source ?? "")).includes(key)) found = pos;
+    return true;
+  });
+  return found;
+}
+
 /**
  * 참고문헌 `[bibliography]`: 저장하는 것은 자리뿐이고, 목록은 문서에 인용된 키들(처음 나온 순서)로 그때그때 그려진다.
  * 한 줄 글은 소비자의 포트(`citations.entries`)가 준다. 포트가 없거나 모르는 키는 키만 보인다.
@@ -269,7 +302,39 @@ export const Bibliography = Node.create({
         keys.forEach((key, index) => {
           const item = document.createElement("li");
           item.setAttribute("data-key", key);
-          item.textContent = entries[index] ?? `@${key}`;
+          const text = document.createElement("span");
+          text.className = "md-bibliography-text";
+          text.textContent = entries[index] ?? `@${key}`;
+          const actions = document.createElement("span");
+          actions.className = "md-bibliography-actions";
+          const copy = document.createElement("button");
+          copy.type = "button";
+          copy.className = "md-bibliography-action";
+          copy.textContent = strings.copy;
+          copy.title = strings.copy;
+          copy.addEventListener("mousedown", (event) => event.preventDefault());
+          copy.addEventListener("click", () => {
+            void navigator.clipboard
+              .writeText(text.textContent ?? "")
+              .then(() => {
+                copy.textContent = strings.copied;
+                window.setTimeout(() => (copy.textContent = strings.copy), 1500);
+              })
+              .catch(() => {});
+          });
+          const back = document.createElement("button");
+          back.type = "button";
+          back.className = "md-bibliography-action";
+          back.textContent = "↩";
+          back.title = strings.back;
+          back.setAttribute("aria-label", strings.back);
+          back.addEventListener("mousedown", (event) => event.preventDefault());
+          back.addEventListener("click", () => {
+            const pos = firstCitationPos(editor.state.doc, key);
+            if (pos !== null) editor.chain().focus().setTextSelection(pos).scrollIntoView().run();
+          });
+          actions.append(copy, back);
+          item.append(text, actions);
           list.append(item);
         });
         dom.append(list);
@@ -293,7 +358,12 @@ export const Bibliography = Node.create({
       };
       editor.on("update", refresh);
       refresh();
-      return { dom, destroy: () => editor.off("update", refresh), ignoreMutation: () => true };
+      return {
+        dom,
+        destroy: () => editor.off("update", refresh),
+        stopEvent: (event: Event) => event.target instanceof HTMLElement && event.target.tagName === "BUTTON",
+        ignoreMutation: () => true,
+      };
     };
   },
 });

@@ -48,7 +48,7 @@ describe("참고문헌 블록", () => {
       ],
     });
     await tick();
-    const items = [...editor.view.dom.querySelectorAll(".md-bibliography li")].map((li) => [li.getAttribute("data-key"), li.textContent]);
+    const items = [...editor.view.dom.querySelectorAll(".md-bibliography li")].map((li) => [li.getAttribute("data-key"), li.querySelector(".md-bibliography-text")?.textContent]);
     expect(items).toEqual([["b2", "@b2"], ["a1", "Alpha. (2020)."]]);
   });
 

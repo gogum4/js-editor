@@ -6,21 +6,27 @@
 
 export type MermaidResult = { ok: true; svg: string } | { ok: false; error: string };
 
+/** mermaid 자체의 색 테마. 어두운 바탕에서는 `dark`로 그려야 사용자가 지정한 색이 뒤집혀 왜곡되지 않는다. */
+export type MermaidTheme = "default" | "dark";
+
 type MermaidApi = typeof import("mermaid").default;
 
 let loading: Promise<MermaidApi> | null = null;
+let appliedTheme: MermaidTheme = "default";
+
+const baseConfig = {
+  startOnLoad: false,
+  // 노트에 들어온 글이 스크립트나 HTML로 실행되지 않게 한다.
+  securityLevel: "strict" as const,
+  fontFamily: "inherit",
+};
 
 /** mermaid를 한 번만 불러오고 설정한다. 실패하면 다음에 다시 시도할 수 있게 비워 둔다. */
 function loadMermaid(): Promise<MermaidApi> {
   loading ??= import("mermaid")
     .then(({ default: mermaid }) => {
-      mermaid.initialize({
-        startOnLoad: false,
-        // 노트에 들어온 글이 스크립트나 HTML로 실행되지 않게 한다.
-        securityLevel: "strict",
-        theme: "default",
-        fontFamily: "inherit",
-      });
+      mermaid.initialize({ ...baseConfig, theme: "default" });
+      appliedTheme = "default";
       return mermaid;
     })
     .catch((error) => {
@@ -92,19 +98,24 @@ export function summarizeMermaidError(error: unknown, maxLines = 4): string {
 const CACHE_LIMIT = 64;
 const cache = new Map<string, MermaidResult>();
 
+/** 기억 열쇠: 테마가 다르면 다른 그림이다(기본 테마는 소스 그대로라 이전 열쇠와 같다). */
+const keyOf = (source: string, theme: MermaidTheme) => (theme === "default" ? source : `${theme}\u0000${source}`);
+
 /** 이미 그려 둔 그림이 있으면 돌려준다(없으면 `null`). 화면이 처음부터 그림을 보이는 데 쓴다. */
-export function peekMermaid(source: string): MermaidResult | null {
-  const hit = cache.get(source);
+export function peekMermaid(source: string, theme: MermaidTheme = "default"): MermaidResult | null {
+  const key = keyOf(source, theme);
+  const hit = cache.get(key);
   if (!hit) return null;
-  cache.delete(source);
-  cache.set(source, hit); // 최근에 쓴 것으로
+  cache.delete(key);
+  cache.set(key, hit); // 최근에 쓴 것으로
   return hit;
 }
 
-function remember(source: string, result: MermaidResult): void {
+function remember(source: string, theme: MermaidTheme, result: MermaidResult): void {
   if (!result.ok) return;
-  cache.delete(source);
-  cache.set(source, result);
+  const key = keyOf(source, theme);
+  cache.delete(key);
+  cache.set(key, result);
   if (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value as string);
 }
 
@@ -113,20 +124,25 @@ let counter = 0;
 let queue: Promise<unknown> = Promise.resolve();
 
 /** 소스를 그림으로 만든다. 문법이 틀려도 던지지 않고 `{ ok: false }`로 돌려준다. */
-export function renderMermaid(source: string): Promise<MermaidResult> {
-  const cached = peekMermaid(source);
+export function renderMermaid(source: string, theme: MermaidTheme = "default"): Promise<MermaidResult> {
+  const cached = peekMermaid(source, theme);
   if (cached) return Promise.resolve(cached);
   const task = queue.then(async (): Promise<MermaidResult> => {
-    const again = peekMermaid(source); // 줄을 서는 동안 같은 소스가 그려졌을 수 있다
+    const again = peekMermaid(source, theme); // 줄을 서는 동안 같은 소스가 그려졌을 수 있다
     if (again) return again;
     const id = `mermaid-render-${++counter}`;
     try {
       const mermaid = await loadMermaid();
+      // 설정은 전역이라, 테마가 달라질 때만 다시 알려 준다(그리기는 한 줄로 서므로 서로 섞이지 않는다).
+      if (appliedTheme !== theme) {
+        mermaid.initialize({ ...baseConfig, theme });
+        appliedTheme = theme;
+      }
       // render()는 문법이 틀려도 던지지 않고 "문법 오류" 그림을 돌려준다. 먼저 검사해서 오류로 다룬다.
       await mermaid.parse(source);
       const { svg } = await mermaid.render(id, source);
       const result: MermaidResult = { ok: true, svg };
-      remember(source, result);
+      remember(source, theme, result);
       markMermaidUsed();
       return result;
     } catch (error) {

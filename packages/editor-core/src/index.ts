@@ -49,7 +49,7 @@ export { MAX_LATEX_CHARS, loadKatex, mathError, renderMathHtml } from "./lib/mat
 export { canConvertMath, convertMath, MATH_BLOCK_NODE, MATH_INLINE_NODE, MATH_SNIPPETS, isMathNode, setMathLatex } from "./math/mathEdit";
 export type { MathEditState, MathSnippetId } from "./math/mathEdit";
 export { hasUsedMermaid, isMermaidLanguage, peekMermaid, preloadMermaid, renderMermaid } from "./mermaid/renderer";
-export type { MermaidResult } from "./mermaid/renderer";
+export type { MermaidResult, MermaidTheme } from "./mermaid/renderer";
 export { centerAt, constrainView, fitView, percentLabel, svgSize, zoomAt } from "./mermaid/viewerMath";
 export type { Size, View } from "./mermaid/viewerMath";
 export { TABLE_ACTIONS } from "./table/tableActions";

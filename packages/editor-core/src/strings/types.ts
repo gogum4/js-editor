@@ -87,10 +87,12 @@ export interface EditorStrings {
     cancelled: string;
   };
   /** 에디터가 모르는 문법을 원문 그대로 담는 상자(`raw`·`rawInline` 노드, 기본 꺼짐). */
-  raw: { blockLabel: string; sourceLabel: string; inlineTitle: string };
+  raw: { blockLabel: string; sourceLabel: string; inlineTitle: string; copy: string; copied: string; collapse: string; expand: string; remove: string };
   languagePicker: {
     title: string;
     plainText: string;
+    /** 최근 고른 언어 칩 묶음의 이름. */
+    recent: string;
     searchPlaceholder: string;
     searchLabel: string;
     empty: string;
@@ -144,8 +146,8 @@ export interface EditorStrings {
   };
   /** 추가 문법(`createCoreExtensions({ extras })`)의 화면 글. `items`는 슬래시 메뉴 항목의 이름·설명이다. */
   extras: {
-    toc: { title: string; empty: string; jump: string };
-    bibliography: { title: string; empty: string };
+    toc: { title: string; empty: string; jump: string; collapse: string; expand: string };
+    bibliography: { title: string; empty: string; copy: string; copied: string; back: string };
     comment: { placeholder: string; label: string; edit: string };
     citation: { placeholder: string; invalid: string; open: string; edit: string };
     definition: { termPlaceholder: string; detailPlaceholder: string };
@@ -154,9 +156,9 @@ export interface EditorStrings {
     items: Readonly<Record<string, { label: string; description: string }>>;
   };
   /** 임베드 노드(주소로 끼워 넣는 영상·게시물, `createCoreExtensions({ embed: true })`). */
-  embed: { slashLabel: string; slashDescription: string; placeholder: string; invalid: string; edit: string; open: string; frameTitle: (provider: string) => string };
+  embed: { slashLabel: string; slashDescription: string; placeholder: string; invalid: string; edit: string; open: string; frameTitle: (provider: string) => string; apply: string; cancel: string; supported: string; widthLabel: string; loading: string };
   /** 참조 노드(다른 개체를 가리키는 카드). */
-  reference: { loading: string; missing: string; unresolved: string; unknownKind: (kind: string) => string; openLabel: (title: string) => string };
+  reference: { loading: string; missing: string; unresolved: string; unknownKind: (kind: string) => string; openLabel: (title: string) => string; retry: string; remove: string };
   footnote: {
     heading: string;
     empty: string;
@@ -241,6 +243,8 @@ export interface EditorStrings {
     actions: Readonly<Record<"addRowBefore" | "addRowAfter" | "addColumnBefore" | "addColumnAfter" | "deleteRow" | "deleteColumn" | "mergeCells" | "splitCell" | "toggleHeaderRow" | "deleteTable" | "alignColumnLeft" | "alignColumnCenter" | "alignColumnRight" | "caption", { label: string; title: string }>>;
     /** 표 아래 설명(캡션) 입력 칸의 안내 글. */
     captionPlaceholder: string;
+    /** 표 설명을 지우는 `×` 단추의 이름. */
+    captionRemove: string;
     /** 막대의 묶음 이름(스크린 리더용). */
     groups: Readonly<Record<"rows" | "columns" | "cells" | "align" | "table", string>>;
     /** 표 삭제를 한 번 더 확인하는 단추의 글. */

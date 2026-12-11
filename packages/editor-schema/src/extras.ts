@@ -16,7 +16,7 @@ export interface ExtraSyntax {
    * 태그 `#태그`. `{ skipHexColors: true }`면 `#fff`·`#ff00aa`처럼 16진 색으로 보이는 것(3·4·6·8자리 16진수만)은 태그가 아니라 글자로 둔다
    * (기본은 Obsidian과 같게 글자가 하나라도 있으면 태그라 `#bad`도 `#fff`도 태그다 — 진짜 태그 `#bad`가 막히는 부작용이 있다).
    */
-  tags?: boolean | { skipHexColors?: boolean };
+  tags?: boolean | { skipHexColors?: boolean; /** 태그를 눌렀을 때 하는 일(검색 등)이 있으면 켠다 — 손가락 커서로 알린다. */ clickable?: boolean };
   /**
    * 인용 `[@citekey]`(Pandoc/Zotero). 객체로 주면 더 켠다: `narrative` — 서술형 인용 `@citekey`(글 속에서 "Smith (2020)"로 읽히는 것), `bibliography` — 참고문헌 목록 블록 `[bibliography]`.
    */

@@ -60,7 +60,7 @@ function inheritRowAlignment(tr: Transaction, tablePos: number, newRow: number, 
 }
 
 /** `<caption>` 안의 입력 칸. 입력은 PM이 모르는 바깥 DOM이라 이벤트·변화를 PM이 건드리지 않게 막는다(`stopEvent`·`ignoreMutation`). */
-function createCaptionView(placeholder: string): typeof TableView {
+function createCaptionView(placeholder: string, removeLabel: string): typeof TableView {
   return class CaptionTableView extends TableView {
     private readonly input: HTMLInputElement;
     private readonly pmView: EditorView | undefined;
@@ -87,6 +87,20 @@ function createCaptionView(placeholder: string): typeof TableView {
         }
       });
       caption.appendChild(input);
+      // 설명을 지우는 `×`: 포커스가 입력 칸을 떠나지 않게 mousedown을 막고, 누르면 설명 칸 자체를 없앤다(`caption: null`).
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "table-caption-remove";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", removeLabel);
+      remove.title = removeLabel;
+      remove.addEventListener("mousedown", (event) => event.preventDefault());
+      remove.addEventListener("click", () => {
+        input.value = "";
+        this.commit();
+        this.pmView?.focus();
+      });
+      caption.appendChild(remove);
       this.table.insertBefore(caption, this.colgroup);
       this.input = input;
       this.syncCaption(node);
@@ -133,7 +147,7 @@ function createCaptionView(placeholder: string): typeof TableView {
  * 새 행이 위·아래 행의 정렬을 물려받는 것, ③ 표 설명 칸으로 가는 `focusTableCaption`을 더한다.
  * 열 너비(`colwidth`)·셀 병합(`colspan`·`rowspan`)은 셀 속성이고, 셀 안에는 문단만 둔다.
  */
-export function createTable(options: { captionPlaceholder: string }) {
+export function createTable(options: { captionPlaceholder: string; captionRemove: string }) {
   return Table.extend({
     addAttributes() {
       return {
@@ -218,5 +232,5 @@ export function createTable(options: { captionPlaceholder: string }) {
           },
       } as unknown as Partial<RawCommands>;
     },
-  }).configure({ resizable: true, cellMinWidth: 60, View: createCaptionView(options.captionPlaceholder) });
+  }).configure({ resizable: true, cellMinWidth: 60, View: createCaptionView(options.captionPlaceholder, options.captionRemove) });
 }
