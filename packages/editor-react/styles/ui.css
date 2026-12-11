@@ -630,7 +630,7 @@
   background-color: #1c1c1c;
   color: #f5f5f5;
 }
-.md-mermaid-viewer[data-bg="dark"] .md-mermaid-content svg {
+.md-mermaid-viewer[data-invert="true"] .md-mermaid-content svg {
   filter: invert(0.92) hue-rotate(180deg);
 }
 .md-mermaid-viewer[data-bg="transparent"] .md-mermaid-content {
@@ -691,6 +691,10 @@
 }
 
 /* ---------- 다이어그램·그래프 미리보기 위 동작 알약 ---------- */
+/* 어두운 테마를 읽기 위한 기준 요소: 박스를 만들지 않는다 */
+.preview-host {
+  display: contents;
+}
 .preview-frame {
   position: relative;
 }

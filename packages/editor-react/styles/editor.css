@@ -138,6 +138,13 @@
   list-style: decimal;
   padding-left: 1.6em;
 }
+/* 중첩 목록은 불릿 모양이 한 단계씩 바뀐다(disc → circle → square). 할 일 목록은 자기 규칙(list-style: none)이 더 세서 영향이 없다. */
+.md-editor ul ul {
+  list-style: circle;
+}
+.md-editor ul ul ul {
+  list-style: square;
+}
 .md-editor li > p {
   margin: 0;
 }
@@ -154,11 +161,27 @@
   padding: 0.3em 1em;
   color: var(--md-c-525252, #525252);
 }
+/* 중첩 인용: 안쪽은 바탕을 비우고 줄만 더 진하게 해 겹겹이 쌓이지 않게 한다 */
+.md-editor blockquote blockquote {
+  margin: 0.4em 0;
+  border-left-color: var(--md-c-a3a3a3, #a3a3a3);
+  background: transparent;
+}
 .md-editor code {
   background: var(--md-c-f1f1f1, #f1f1f1);
   border-radius: 5px;
   padding: 0.12em 0.4em;
   font-size: 0.9em;
+}
+/* 글 속 코드에만 옅은 테두리(코드 블록 안의 code는 바탕이 이미 구분된다) */
+.md-editor :not(pre) > code {
+  border: 1px solid var(--md-border);
+}
+/* 구분선을 고르면 강조 링 */
+.md-editor hr.ProseMirror-selectednode {
+  outline: 2px solid var(--md-ring);
+  outline-offset: 4px;
+  border-radius: 1px;
 }
 .md-editor pre {
   background: var(--md-c-f5f5f5, #f5f5f5);
@@ -190,10 +213,14 @@
 }
 
 /* 빈 줄 안내 (Placeholder 확장이 data-placeholder를 달아 준다) */
+/* 높이 0인 블록 상자라서 글자 자리를 밀지 않으면서, 부모의 글자 정렬(가운데·오른쪽)을 그대로 따른다. */
 .md-editor .is-empty::before {
   content: attr(data-placeholder);
-  float: left;
+  display: block;
   height: 0;
+  overflow: visible;
+  white-space: nowrap;
+  text-align: inherit;
   color: var(--md-c-a3a3a3, #a3a3a3);
   pointer-events: none;
 }
@@ -890,6 +917,35 @@
   box-shadow: var(--md-shadow-lg);
   color: var(--md-c-262626, #262626);
 }
+.md-editor .language-picker-popup[data-placement="top"] {
+  top: auto;
+  bottom: 1.7rem;
+}
+.md-editor .language-picker-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.4rem;
+}
+.md-editor .language-picker-chip {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--md-border);
+  border-radius: 999px;
+  background: var(--md-surface);
+  color: var(--md-fg-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.md-editor .language-picker-chip:hover {
+  background: var(--md-surface-hover);
+  color: var(--md-fg);
+}
+.md-editor .language-picker-chip[aria-pressed="true"] {
+  border-color: var(--md-accent);
+  background: var(--md-accent-soft);
+  color: var(--md-accent);
+}
 .md-editor .language-picker-popup input {
   width: 100%;
   padding: 0.35rem 0.5rem;
@@ -1351,6 +1407,12 @@
 .md-editor .tableWrapper {
   margin: 0.75em 0;
   overflow-x: auto;
+  /* 가로로 더 있으면 그쪽 가장자리에 그림자가 비친다(스크롤 끝에서는 local 덮개가 가린다) */
+  background:
+    linear-gradient(to right, var(--md-bg) 30%, transparent) left center / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--md-bg) 30%, transparent) right center / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, currentColor 20%, transparent), transparent) left center / 0.6rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, currentColor 20%, transparent), transparent) right center / 0.6rem 100% no-repeat scroll;
 }
 .md-editor table {
   width: 100%;
@@ -1413,6 +1475,40 @@
 }
 .md-editor .table-caption-input:focus {
   border-bottom-color: var(--md-c-60a5fa, #60a5fa);
+}
+/* 설명 칸에 들어가면 칸 전체에 초점 링이 서고, 오른쪽에 지우기 `×`가 뜬다 */
+.md-editor caption.table-caption {
+  position: relative;
+}
+.md-editor caption.table-caption:focus-within {
+  border-radius: var(--md-radius-md);
+  box-shadow: 0 0 0 2px var(--md-ring);
+}
+.md-editor .table-caption-remove {
+  position: absolute;
+  top: 50%;
+  right: 0.25em;
+  display: none;
+  width: 1.4em;
+  height: 1.4em;
+  margin-top: -0.2em;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--md-fg-faint);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.md-editor caption.table-caption:focus-within .table-caption-remove,
+.md-editor caption.table-caption:hover .table-caption-remove {
+  display: block;
+}
+.md-editor .table-caption-remove:hover {
+  background: var(--md-surface-hover);
+  color: var(--md-fg);
 }
 .md-editor .selectedCell::after {
   position: absolute;
@@ -1540,6 +1636,10 @@
 .md-editor .toggle-block[data-readonly="true"] > .toggle-arrow {
   pointer-events: none;
 }
+/* 아무것도 접을 게 없는(제목뿐인) 토글은 화살표를 연하게 */
+.md-editor .toggle-block:not([data-has-body]) > .toggle-arrow {
+  opacity: 0.4;
+}
 
 /* 에디터가 모르는 문법을 원문 그대로 담는 상자(`raw`·`rawInline` 노드, core의 `raw` 옵션을 켠 소비자만 그려진다). */
 .md-editor .md-raw {
@@ -1548,6 +1648,43 @@
   border-radius: 6px;
   background: var(--md-c-fafafa, #fafafa);
   padding: 0.25rem 0.5rem 0.5rem;
+}
+.md-editor .md-raw:focus-within {
+  border-style: solid;
+  border-color: var(--md-accent);
+}
+.md-editor .md-raw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.md-editor .md-raw-tools {
+  display: flex;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.md-editor .md-raw:hover .md-raw-tools,
+.md-editor .md-raw:focus-within .md-raw-tools {
+  opacity: 1;
+}
+.md-editor .md-raw-tool {
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--md-fg-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.md-editor .md-raw-tool:hover {
+  background: var(--md-surface-hover);
+  color: var(--md-fg);
+}
+.md-editor .md-raw[data-collapsed="true"] {
+  padding-bottom: 0.25rem;
 }
 .md-editor .md-raw-label {
   margin-bottom: 0.125rem;
@@ -1643,6 +1780,48 @@
   font-size: 0.875em;
   color: var(--md-c-737373, #737373);
 }
+.md-editor .md-reference:focus-visible {
+  outline: 2px solid var(--md-ring);
+  outline-offset: 1px;
+}
+/* 불러오는 동안: 제목·설명 자리에 반짝이는 막대 */
+.md-editor .md-reference[data-state="loading"] .md-reference-title {
+  display: inline-block;
+  width: 9rem;
+  overflow: hidden;
+  border-radius: 4px;
+  color: transparent;
+  background: linear-gradient(90deg, var(--md-surface-2) 25%, var(--md-border) 50%, var(--md-surface-2) 75%) 0 0 / 200% 100%;
+  animation: md-skeleton 1.2s linear infinite;
+  user-select: none;
+}
+@keyframes md-skeleton {
+  to {
+    background-position: -200% 0;
+  }
+}
+.md-editor .md-reference-actions {
+  display: flex;
+  gap: 0.375rem;
+  margin-top: 0.4rem;
+}
+.md-editor .md-reference-actions:empty {
+  display: none;
+}
+.md-editor .md-reference-action {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--md-border);
+  border-radius: 999px;
+  background: var(--md-surface);
+  color: var(--md-fg-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.md-editor .md-reference-action:hover {
+  background: var(--md-surface-hover);
+  color: var(--md-fg);
+}
 .md-editor .md-reference-desc:empty,
 .md-editor .md-reference-preview:empty {
   display: none;
@@ -1680,6 +1859,68 @@
   color: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+.md-editor .md-embed-frame[data-loading="true"] {
+  background: linear-gradient(90deg, var(--md-surface-2) 25%, var(--md-border) 50%, var(--md-surface-2) 75%) 0 0 / 200% 100%;
+  animation: md-skeleton 1.2s linear infinite;
+}
+.md-editor .md-embed-widths {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+.md-editor .md-embed-bar .md-embed-widths button {
+  padding: 0 0.5rem;
+  border: 1px solid var(--md-border);
+  border-radius: 999px;
+  text-decoration: none;
+}
+.md-editor .md-embed-bar .md-embed-widths button[aria-pressed="true"] {
+  border-color: var(--md-accent);
+  background: var(--md-accent-soft);
+  color: var(--md-accent);
+}
+.md-editor .md-embed-row {
+  display: flex;
+  gap: 0.375rem;
+  align-items: stretch;
+}
+.md-editor .md-embed-row .md-embed-input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+.md-editor .md-embed-apply,
+.md-editor .md-embed-cancel {
+  padding: 0 0.85rem;
+  border: 1px solid var(--md-border);
+  border-radius: 8px;
+  background: var(--md-surface);
+  color: var(--md-fg-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.md-editor .md-embed-apply {
+  border-color: var(--md-accent);
+  background: var(--md-accent);
+  color: var(--md-accent-fg);
+}
+.md-editor .md-embed-cancel:hover {
+  background: var(--md-surface-hover);
+}
+.md-editor .md-embed-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.4rem;
+}
+.md-editor .md-embed-chip {
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--md-surface-2);
+  color: var(--md-fg-muted);
+  font-size: 11px;
 }
 .md-editor .md-embed-input {
   box-sizing: border-box;
@@ -1730,19 +1971,46 @@
   cursor: help;
 }
 .md-editor .md-comment {
-  padding: 0 0.3em;
+  padding: 0 0.3em 0 1.45em;
+  position: relative;
+  border: 1px dashed var(--md-border-strong);
   border-radius: 4px;
   background: var(--md-c-f5f5f5, #f5f5f5);
   color: var(--md-c-737373, #737373);
   font-size: 0.9em;
   cursor: pointer;
 }
+/* 주석 칩 앞의 말풍선 표시(마스크라서 글자색을 따른다) */
+.md-editor .md-comment::before {
+  content: "";
+  position: absolute;
+  left: 0.35em;
+  top: 50%;
+  width: 0.85em;
+  height: 0.85em;
+  background: currentColor;
+  transform: translateY(-50%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z%27/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z%27/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* 원본을 열 수 있는 인용 칩은 끝에 ↗ 단서 */
+.md-editor .md-citation[data-openable]::after {
+  content: "↗";
+  margin-left: 0.15em;
+  font-size: 0.8em;
+  font-variant-emoji: text;
+  opacity: 0.6;
+}
 .md-editor .md-tag {
+  cursor: default;
   padding: 0 0.4em;
   border-radius: 999px;
   background: var(--md-c-eff6ff, #eff6ff);
   color: var(--md-c-1d4ed8, #1d4ed8);
   font-size: 0.92em;
+}
+.md-editor .md-tag[data-clickable] {
+  cursor: pointer;
 }
 .md-editor .md-citation {
   padding: 0 0.3em;
@@ -1767,7 +2035,9 @@
   margin-top: 0.4em;
 }
 .md-editor dd.md-dd {
-  margin: 0 0 0.2em 1.6em;
+  margin: 0 0 0.2em 0.5em;
+  padding-left: 1.1em;
+  border-left: 2px solid var(--md-border);
 }
 .md-editor dd.md-dd:empty::before,
 .md-editor dt.md-dt:empty::before {
@@ -1781,9 +2051,39 @@
   border-radius: 8px;
   background: var(--md-c-fafafa, #fafafa);
 }
-.md-editor .md-toc-title {
+.md-editor .md-toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin: 0 0 0.3em;
+}
+.md-editor .md-toc-title {
+  margin: 0;
   font-weight: 600;
+}
+.md-editor .md-toc[data-collapsed="true"] .md-toc-head {
+  margin-bottom: 0;
+}
+.md-editor .md-toc-toggle {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: var(--md-radius-md);
+  background: none;
+  color: var(--md-fg-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.md-editor .md-toc[data-collapsed="true"] .md-toc-toggle {
+  transform: rotate(-90deg);
+}
+.md-editor .md-toc-toggle:hover {
+  background: var(--md-surface-hover);
+}
+.md-editor .md-toc li[data-depth] {
+  padding-left: 0.7em;
+  border-left: 2px solid var(--md-border);
 }
 .md-editor .md-toc-empty {
   margin: 0;
@@ -1811,6 +2111,39 @@
   border: 1px solid var(--md-c-e5e5e5, #e5e5e5);
   border-radius: 8px;
   background: var(--md-c-fafafa, #fafafa);
+}
+.md-editor .md-bibliography li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75em;
+}
+.md-editor .md-bibliography-actions {
+  text-indent: 0;
+  display: inline-flex;
+  flex: none;
+  gap: 0.25em;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.md-editor .md-bibliography li:hover .md-bibliography-actions,
+.md-editor .md-bibliography li:focus-within .md-bibliography-actions {
+  opacity: 1;
+}
+.md-editor .md-bibliography-action {
+  padding: 0 0.5em;
+  border: 1px solid var(--md-border);
+  border-radius: 999px;
+  background: var(--md-surface);
+  color: var(--md-fg-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-variant-emoji: text;
+  cursor: pointer;
+}
+.md-editor .md-bibliography-action:hover {
+  background: var(--md-surface-hover);
+  color: var(--md-fg);
 }
 .md-editor .md-bibliography-title {
   margin: 0 0 0.3em;

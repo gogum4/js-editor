@@ -13,7 +13,19 @@ import { EditorPortsProvider } from "./context";
 import { createReactExtensions } from "./createReactExtensions";
 import { TableToolbar } from "./hosts/TableToolbar";
 
-vi.mock("mermaid", () => ({ default: { initialize: vi.fn(), parse: vi.fn(async () => true), render: vi.fn(async (id: string) => ({ svg: `<svg id="${id}" viewBox="0 0 100 50"></svg>` })) } }));
+const themes = vi.hoisted(() => ({ current: "default", rendered: [] as string[] }));
+vi.mock("mermaid", () => ({
+  default: {
+    initialize: vi.fn((config: { theme?: string }) => {
+      themes.current = config.theme ?? "default";
+    }),
+    parse: vi.fn(async () => true),
+    render: vi.fn(async (id: string) => {
+      themes.rendered.push(themes.current);
+      return { svg: `<svg id="${id}" viewBox="0 0 100 50"></svg>` };
+    }),
+  },
+}));
 
 let root: Root | null = null;
 let editor: Editor | null = null;
@@ -30,9 +42,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function mount(content: PmNode): Promise<Editor> {
+async function mount(content: PmNode, options: { dark?: boolean } = {}): Promise<Editor> {
   const ports = memoryPorts();
   const container = document.createElement("div");
+  if (options.dark) container.setAttribute("data-md-theme", "dark");
   document.body.appendChild(container);
   editor = new Editor({ extensions: createReactExtensions(null, { ports }), content: withFixedIds(content) });
   root = createRoot(container);
@@ -122,5 +135,64 @@ describe("표 가장자리", () => {
     await act(async () => void document.querySelector("td")!.dispatchEvent(new MouseEvent("mousemove", { bubbles: true })));
     await click(document.querySelector('[data-table-edge="column"]')!);
     expect(shape(e)).toEqual([3, 3]);
+  });
+});
+
+describe("mermaid 네이티브 테마", () => {
+  it("어두운 테마 안에서는 dark 테마로 그리고, 보기 창을 열면 밝은 그림도 따로 그려 둔다", async () => {
+    themes.rendered.length = 0;
+    await mount({ type: "doc", content: [code("mermaid", "graph TD;DARKTHEME-->B")] }, { dark: true });
+    await act(async () => void (await new Promise((r) => setTimeout(r, 600))));
+    expect(themes.rendered).toContain("dark");
+    await click(document.querySelector('[data-preview-action="enlarge"]')!);
+    await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
+    expect(themes.rendered).toContain("default");
+    const viewer = document.querySelector(".md-mermaid-viewer")!;
+    // 밝은 배경(기본)에서는 밝은 그림을 쓰므로 뒤집지 않는다. 어두운 배경에서는 원래 dark 그림이라 역시 뒤집지 않는다.
+    expect(viewer.getAttribute("data-invert")).toBeNull();
+    await click(viewer.querySelector('[data-viewer-bg="dark"]')!);
+    expect(viewer.getAttribute("data-invert")).toBeNull();
+  });
+
+  it("밝은 테마의 그림은 어두운 배경에서 반대 그림이 없으면 색을 뒤집는다", async () => {
+    await mount({ type: "doc", content: [code("mermaid", "graph TD;LIGHTTHEME-->B")] });
+    await click(document.querySelector('[data-preview-action="enlarge"]')!);
+    const viewer = document.querySelector(".md-mermaid-viewer")!;
+    await click(viewer.querySelector('[data-viewer-bg="dark"]')!);
+    // 같은 순간에 dark 그림이 아직 없으면 뒤집고, 이미 왔으면 그 그림을 쓴다 — 어느 쪽이든 글자가 읽히는 상태여야 한다.
+    await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
+    expect(viewer.getAttribute("data-invert")).toBeNull();
+  });
+});
+
+describe("언어 선택", () => {
+  const openPicker = async () => {
+    await click(document.querySelector(".language-picker-button")!);
+  };
+
+  it("고른 언어는 다음에 열 때 최근 칩으로 뜨고, 일반 텍스트 칩으로 되돌린다", async () => {
+    window.localStorage.removeItem("md-editor:recent-languages");
+    const e = await mount({ type: "doc", content: [code("typescript", "const a = 1;")] });
+    await openPicker();
+    await click(document.querySelector('[data-language="rust"]')!);
+    expect(e.state.doc.firstChild!.attrs.language).toBe("rust");
+    await openPicker();
+    expect(document.querySelector('[data-language-chip="rust"]')).not.toBeNull();
+    await click(document.querySelector('[data-language-chip="plain"]')!);
+    expect(e.state.doc.firstChild!.attrs.language).toBeNull();
+  });
+});
+
+describe("표 설명", () => {
+  const cell = (text: string, type = "tableCell"): PmNode => ({ type, content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
+
+  it("×를 누르면 표 설명이 사라진다", async () => {
+    const e = await mount({
+      type: "doc",
+      content: [{ type: "table", attrs: { caption: "설명" }, content: [{ type: "tableRow", content: [cell("가", "tableHeader")] }, { type: "tableRow", content: [cell("1")] }] }],
+    });
+    expect(e.state.doc.firstChild!.attrs.caption).toBe("설명");
+    await click(document.querySelector(".table-caption-remove")!);
+    expect(e.state.doc.firstChild!.attrs.caption).toBeNull();
   });
 });

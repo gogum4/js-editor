@@ -80,8 +80,4 @@
   --md-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
 }
 
-/* mermaid가 그린 그림은 밝은 테마의 SVG라서 어두운 바탕에서는 색을 뒤집는다(색상은 되돌려 파랑이 주황이 되지 않게). */
-[data-md-theme="dark"] .md-editor .mermaid-preview svg,
-.dark .md-editor .mermaid-preview svg {
-  filter: invert(0.92) hue-rotate(180deg);
-}
+/* mermaid 그림은 어두운 테마에서 mermaid 자체의 dark 테마로 다시 그리므로(MermaidPreview) 색을 뒤집지 않는다. */

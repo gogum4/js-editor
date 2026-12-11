@@ -37,7 +37,7 @@ interface DragState {
  * 방향키로도 옮기고(Shift는 크게), 배경을 어둡게·밝게·투명(체크무늬)으로 바꾸고, SVG·PNG로 저장한다. Tab은 창 안에서만 돈다.
  * Esc, 닫기 버튼, 빈 배경을 누르면 닫힌다. 다이어그램과 수식 그래프가 함께 쓴다(`name`은 저장 파일 이름).
  */
-export function MermaidViewer({ svg, onClose, name = "diagram" }: { svg: string; onClose: () => void; name?: string }) {
+export function MermaidViewer({ svg: baseSvg, tone = "light", altSvg, onClose, name = "diagram" }: { svg: string; /** `svg`가 어느 바탕에 맞게 그려졌나. `adaptive`는 글자색을 따라가는 그림(수식 그래프)이라 뒤집지 않는다. */ tone?: "light" | "dark" | "adaptive"; /** 반대 톤으로 그린 같은 그림. 있으면 배경을 바꿀 때 뒤집는 대신 이것을 쓴다. */ altSvg?: string; onClose: () => void; name?: string }) {
   const strings = useEditorStrings().mermaid.viewer;
   const rootRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -46,10 +46,15 @@ export function MermaidViewer({ svg, onClose, name = "diagram" }: { svg: string;
   // 사용자가 아직 확대·이동을 하지 않았으면 창 크기가 바뀔 때 다시 맞춘다.
   const untouched = useRef(true);
 
-  const size = useMemo<Size>(() => svgSize(svg) ?? { width: 800, height: 600 }, [svg]);
+  const size = useMemo<Size>(() => svgSize(baseSvg) ?? { width: 800, height: 600 }, [baseSvg]);
   const [view, setView] = useState<View | null>(null);
   const [dragging, setDragging] = useState(false);
   const [background, setBackground] = useState<SvgBackground>("light");
+  // 어두운 배경에는 어두운 톤 그림, 밝은·투명 배경에는 밝은 톤 그림. 맞는 그림이 없으면 색을 뒤집어 보인다.
+  const want = background === "dark" ? "dark" : "light";
+  const useAlt = tone !== "adaptive" && tone !== want && altSvg !== undefined;
+  const svg = useAlt ? altSvg : baseSvg;
+  const invert = tone !== "adaptive" && !useAlt && tone !== want;
   const [notice, setNotice] = useState<string | null>(null);
 
   const viewportSize = useCallback((): Size => {
@@ -236,6 +241,7 @@ export function MermaidViewer({ svg, onClose, name = "diagram" }: { svg: string;
       onKeyDown={onKeyDown}
       className="md-mermaid-viewer"
       data-bg={background}
+      data-invert={invert ? "true" : undefined}
     >
       <div className="md-mermaid-bar">
         <span className="md-mermaid-hint" role={notice ? "alert" : undefined}>

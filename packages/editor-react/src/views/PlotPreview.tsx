@@ -101,7 +101,7 @@ export function PlotPreview({ source }: { source: string }) {
           { key: "copy", label: strings.copySvg, icon: "duplicate", onClick: () => copySvgText(svg) },
         ]}
       />
-      {viewing && <MermaidViewer name="plot" svg={svg} onClose={() => setViewing(false)} />}
+      {viewing && <MermaidViewer name="plot" tone="adaptive" svg={svg} onClose={() => setViewing(false)} />}
     </div>
   );
 }
