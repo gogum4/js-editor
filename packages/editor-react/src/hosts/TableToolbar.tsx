@@ -115,7 +115,8 @@ function TableEdges({ editor }: { editor: Editor | null }) {
     const cell = table.rows[row]?.cells[column];
     if (!cell) return;
     const pos = editor.view.posAtDOM(cell, 0);
-    editor.chain().focus().setTextSelection(pos)[command]().run();
+    editor.chain().focus().setTextSelection(pos).run();
+    TABLE_ACTIONS.find((action) => action.key === command)?.run(editor);
     refresh();
   };
   const keepHover = () => window.clearTimeout(hideTimer.current);
