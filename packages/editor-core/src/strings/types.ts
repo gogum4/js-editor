@@ -1,5 +1,6 @@
 import type { CalloutType } from "@gogum4/editor-schema/callout";
 import type { WordKind } from "../completion/words";
+import type { SlashCategory } from "../lib/slashItems";
 
 /**
  * 에디터 화면의 글(메뉴·툴팁·안내). 기본은 한국어(`koStrings`)이고 영어(`enStrings`)도 있다.
@@ -13,6 +14,10 @@ export interface EditorStrings {
     noMatch: string;
     /** 항목 id → 이름·설명. 없는 항목은 기본(한국어) 글을 쓴다. */
     items: Readonly<Record<string, { label: string; description: string }>>;
+    /** 분류 제목(빈 검색어의 메뉴와 삽입 목록의 구역 머리글). */
+    categories: Readonly<Record<SlashCategory, string>>;
+    /** 접힌 색상 그룹 줄의 글(글자색·배경색 항목의 수). */
+    colorGroup: (count: number) => string;
   };
   completion: { label: string; kinds: Readonly<Record<WordKind, string>> };
   callout: {
@@ -124,6 +129,10 @@ export interface EditorStrings {
     actions: Readonly<Record<"addRowBefore" | "addRowAfter" | "addColumnBefore" | "addColumnAfter" | "deleteRow" | "deleteColumn" | "mergeCells" | "splitCell" | "toggleHeaderRow" | "deleteTable" | "alignColumnLeft" | "alignColumnCenter" | "alignColumnRight" | "caption", { label: string; title: string }>>;
     /** 표 아래 설명(캡션) 입력 칸의 안내 글. */
     captionPlaceholder: string;
+    /** 막대의 묶음 이름(스크린 리더용). */
+    groups: Readonly<Record<"rows" | "columns" | "cells" | "align" | "table", string>>;
+    /** 표 삭제를 한 번 더 확인하는 단추의 글. */
+    confirmDelete: string;
   };
   /** 블록 왼쪽에 뜨는 끌기 핸들. */
   blockHandle: { label: string };
@@ -142,8 +151,14 @@ export interface EditorStrings {
     linkPlaceholder: string;
     apply: string;
     remove: string;
+    /** 선택한 글의 서식(굵게·색·링크 …)을 모두 지우는 단추. */
+    clearFormatting: string;
+    /** 링크 주소를 새 탭에서 여는 단추. */
+    openLink: string;
+    /** 링크 주소가 쓸 수 없는 모양일 때의 안내. */
+    linkInvalid: string;
   };
   /** 에디터 위에 늘 보이는 서식 막대(`FixedToolbar`). 단추 이름은 `selection.marks`·`slash.items`의 글을 다시 쓴다. */
-  fixed: { toolbar: string; undo: string; redo: string; blockType: string; insert: string; insertMenu: string };
+  fixed: { toolbar: string; undo: string; redo: string; blockType: string; insert: string; insertMenu: string; filterLabel: string; filterPlaceholder: string; noMatch: string; align: string };
   toggle: { expandLabel: string; collapseLabel: string; expandTitle: string; collapseTitle: string };
 }

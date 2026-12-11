@@ -8,6 +8,31 @@ export interface SlashItem {
   keywords: string[];
 }
 
+/** 메뉴·삽입 목록에서 항목을 묶는 분류. 소비자가 더한 항목(분류를 모르는 것)은 `other`다. */
+export type SlashCategory = "basic" | "structure" | "math" | "format" | "other";
+
+/** 분류의 표시 순서. */
+export const SLASH_CATEGORIES: readonly SlashCategory[] = ["basic", "structure", "math", "format", "other"];
+
+const BASIC = new Set(["paragraph", "heading1", "heading2", "heading3", "heading4", "heading5", "heading6", "bulletList", "orderedList", "taskList", "blockquote", "horizontalRule", "alignLeft", "alignCenter", "alignRight", "alignJustify"]);
+const STRUCTURE = new Set(["codeBlock", "table", "toggle", "image", "embed", "footnote", "toc", "definitionList", "bibliography"]);
+const MATH = new Set(["mathBlock", "mathInline"]);
+const FORMAT = new Set(["highlight", "superscript", "subscript", "insert", "kbd", "comment", "citation", "color-reset"]);
+
+/** 항목 id가 속한 분류. 콜아웃은 구조, 글자색·배경색(`color-*`·`bg-*`)은 서식이다. */
+export function slashCategoryOf(id: string): SlashCategory {
+  if (BASIC.has(id)) return "basic";
+  if (STRUCTURE.has(id) || id.startsWith("callout-")) return "structure";
+  if (MATH.has(id)) return "math";
+  if (FORMAT.has(id) || id.startsWith("color-") || id.startsWith("bg-")) return "format";
+  return "other";
+}
+
+/** 글자색·배경색 항목인가(`color-reset` 포함). 빈 검색어의 메뉴에서 한 줄 그룹으로 접힌다. */
+export function isColorSlashItem(id: string): boolean {
+  return id === "color-reset" || (id.startsWith("color-") || id.startsWith("bg-"));
+}
+
 /** 위키(페이지·동기화 블록)와 무관한 기본 항목. 앱이 자기 항목을 끼워 넣는 방법은 `createEditorExtensions`의 `slashItems`. */
 export const CORE_SLASH_ITEMS: readonly SlashItem[] = [
   { id: "paragraph", label: "본문", description: "일반 텍스트", keywords: ["text", "paragraph", "p", "문단", "텍스트"] },

@@ -5,6 +5,8 @@ export const enStrings: EditorStrings = {
   slash: {
     menuLabel: "Command menu",
     noMatch: "No matching command",
+    categories: { basic: "Basic blocks", structure: "Structure & media", math: "Math & diagrams", format: "Formatting & colors", other: "Other" },
+    colorGroup: (count) => `Text & background colors (${count})`,
     items: {
       paragraph: { label: "Text", description: "Plain text" },
       heading1: { label: "Heading 1", description: "Large heading" },
@@ -234,8 +236,11 @@ export const enStrings: EditorStrings = {
     linkPlaceholder: "Address (empty = remove link)",
     apply: "Apply",
     remove: "Remove",
+    clearFormatting: "Clear formatting",
+    openLink: "Open link",
+    linkInvalid: "Not a valid address (e.g. https://example.com)",
   },
-  fixed: { toolbar: "Formatting bar", undo: "Undo", redo: "Redo", blockType: "Block type", insert: "Insert", insertMenu: "Block to insert" },
+  fixed: { toolbar: "Formatting bar", undo: "Undo", redo: "Redo", blockType: "Block type", insert: "Insert", insertMenu: "Block to insert", filterLabel: "Find an item to insert", filterPlaceholder: "Search…", noMatch: "No matching item", align: "Align" },
   table: {
     toolbar: "Edit table",
     actions: {
@@ -255,6 +260,8 @@ export const enStrings: EditorStrings = {
       caption: { label: "Caption", title: "Add a caption below the table" },
     },
     captionPlaceholder: "Add a caption…",
+    groups: { rows: "Rows", columns: "Columns", cells: "Cells", align: "Column alignment", table: "Table" },
+    confirmDelete: "Delete table?",
   },
   blockHandle: { label: "Drag to move block (click to select it; Alt+Shift+↑/↓ also moves)" },
   toggle: { expandLabel: "Expand toggle", collapseLabel: "Collapse toggle", expandTitle: "Expand", collapseTitle: "Collapse" },

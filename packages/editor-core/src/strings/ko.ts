@@ -2,7 +2,13 @@ import type { EditorStrings } from "./types";
 
 export const koStrings: EditorStrings = {
   placeholder: { heading: "제목", empty: "'/'를 눌러 명령을 입력하세요" },
-  slash: { menuLabel: "명령 메뉴", noMatch: "일치하는 항목이 없어요", items: {} },
+  slash: {
+    menuLabel: "명령 메뉴",
+    noMatch: "일치하는 항목이 없어요",
+    items: {},
+    categories: { basic: "기본 블록", structure: "구조·미디어", math: "수식·다이어그램", format: "서식·색상", other: "기타" },
+    colorGroup: (count) => `글자색·배경색 (${count}종)`,
+  },
   completion: {
     label: "자동완성",
     kinds: { keyword: "예약어", literal: "상수", builtin: "내장", type: "타입", word: "코드 안", diagram: "다이어그램" },
@@ -201,8 +207,11 @@ export const koStrings: EditorStrings = {
     linkPlaceholder: "주소 (비우면 링크 해제)",
     apply: "적용",
     remove: "해제",
+    clearFormatting: "서식 지우기",
+    openLink: "링크 열기",
+    linkInvalid: "올바른 주소가 아니에요 (예: https://example.com)",
   },
-  fixed: { toolbar: "서식 막대", undo: "실행 취소", redo: "다시 실행", blockType: "블록 종류", insert: "삽입", insertMenu: "삽입할 블록" },
+  fixed: { toolbar: "서식 막대", undo: "실행 취소", redo: "다시 실행", blockType: "블록 종류", insert: "삽입", insertMenu: "삽입할 블록", filterLabel: "삽입 항목 찾기", filterPlaceholder: "찾기…", noMatch: "일치하는 항목이 없어요", align: "정렬" },
   table: {
     toolbar: "표 편집",
     actions: {
@@ -222,6 +231,8 @@ export const koStrings: EditorStrings = {
       caption: { label: "표 설명", title: "표 아래에 설명 달기" },
     },
     captionPlaceholder: "표 설명 추가…",
+    groups: { rows: "행", columns: "열", cells: "셀", align: "열 정렬", table: "표" },
+    confirmDelete: "정말 삭제?",
   },
   blockHandle: { label: "끌어서 블록 옮기기 (누르면 블록 선택, Alt+Shift+↑/↓로도 이동)" },
   toggle: { expandLabel: "토글 펼치기", collapseLabel: "토글 접기", expandTitle: "펼치기", collapseTitle: "접기" },
