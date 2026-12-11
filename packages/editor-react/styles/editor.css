@@ -235,9 +235,13 @@
   align-items: flex-start;
   gap: 0.5em;
 }
+/* 체크 상자는 첫 줄의 한가운데에 맞춘다: 라벨을 첫 줄 높이(1lh)로 잡고 상자를 그 안에서 가운데 정렬한다. */
 .md-editor ul[data-type="taskList"] li > label {
+  display: flex;
   flex: none;
-  margin-top: 0.38em;
+  align-items: center;
+  height: 1lh;
+  margin-top: 0;
   user-select: none;
 }
 /* 체크 상자: 일반·상태 모두 같은 18×18px 둥근 모서리 컨트롤로 그린다(색은 다크 모드 토큰을 거친다). 상태 항목은 아래에서 상태 색을 입힌다. */
@@ -248,7 +252,8 @@
 .md-editor ul[data-type="taskList"] li > label input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
-  display: inline-grid;
+  display: grid;
+  flex: none;
   place-items: center;
   box-sizing: border-box;
   width: 18px;
@@ -310,7 +315,7 @@
 /* 상태 빠른 선택: 항목에 마우스를 올리면(안쪽 목록의 항목이면 그 항목만) 오른쪽에 단추가 뜨고, 누르면 목록이 열린다. */
 .md-editor .task-status-btn {
   position: absolute;
-  top: 0.3em;
+  top: calc((1lh - 22px) / 2);
   right: 0;
   width: 22px;
   height: 22px;
@@ -730,7 +735,7 @@
 .md-editor .code-block pre {
   /* 줄 번호·강조 띠가 줄 높이(글꼴 크기 × 줄 간격)로 자리를 정한다. */
   --md-code-pad: 0.3rem;
-  --md-code-line: calc(0.875rem * 1.6);
+  --md-code-line: calc(0.875rem * 0.9 * 1.6);
   position: relative;
   margin: 0;
   padding: var(--md-code-pad) 1rem 0.9rem;
@@ -763,6 +768,8 @@
   grid-template-columns: auto minmax(0, 1fr);
 }
 .md-editor .code-block pre .code-lines {
+  /* 코드 글자(`code`는 0.9em)와 같은 크기여야 줄이 어긋나지 않는다. */
+  font-size: 0.9em;
   padding-right: 1em;
   text-align: right;
   white-space: pre;
@@ -826,6 +833,13 @@
 .md-editor .code-block:hover .code-block-meta::placeholder,
 .md-editor .code-block-meta:focus::placeholder {
   opacity: 0.6;
+}
+/* 배지가 이미 보여 주는 값이라, 값이 있으면 막대에 마우스를 올리거나 눌러 고칠 때만 원문을 보인다. */
+.md-editor .code-block-meta[data-filled]:not(:focus) {
+  opacity: 0;
+}
+.md-editor .code-block-bar:hover .code-block-meta[data-filled]:not(:focus) {
+  opacity: 0.45;
 }
 .md-editor .code-block-meta:hover,
 .md-editor .code-block-meta:focus {

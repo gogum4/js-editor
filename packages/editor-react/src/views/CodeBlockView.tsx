@@ -76,6 +76,7 @@ export function CodeBlockView({ node, updateAttributes }: NodeViewProps) {
         {bands.length > 0 && <span className="code-block-badge">{strings.codeBlock.highlighted(bands.length)}</span>}
         <input
           className="code-block-meta"
+          data-filled={(metaDraft ?? meta) !== "" ? "" : undefined}
           type="text"
           value={metaDraft ?? meta}
           placeholder={strings.codeBlock.metaPlaceholder}
