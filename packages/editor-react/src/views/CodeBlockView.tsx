@@ -163,7 +163,7 @@ export function CodeBlockView({ node, updateAttributes }: NodeViewProps) {
         )}
         <NodeViewContent<"code"> as="code" style={{ whiteSpace: wrap ? "pre-wrap" : "pre" }} />
       </pre>
-      {isMermaid && <MermaidPreview source={node.textContent} />}
+      {isMermaid && <MermaidPreview source={node.textContent} codeHidden={codeHidden} onToggleCode={() => setCodeHidden((hidden) => !hidden)} />}
       {isPlot && <PlotPreview source={node.textContent} />}
     </NodeViewWrapper>
   );

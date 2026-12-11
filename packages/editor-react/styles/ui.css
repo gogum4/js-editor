@@ -622,7 +622,133 @@
   transform-origin: 0 0;
   border-radius: 0.5rem;
   background-color: #fff;
+  color: #262626;
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+/* 배경 전환: 어두움은 밝은 테마의 그림을 뒤집어 보여 주고, 투명은 체크무늬 위에 그림만 얹는다. */
+.md-mermaid-viewer[data-bg="dark"] .md-mermaid-content {
+  background-color: #1c1c1c;
+  color: #f5f5f5;
+}
+.md-mermaid-viewer[data-bg="dark"] .md-mermaid-content svg {
+  filter: invert(0.92) hue-rotate(180deg);
+}
+.md-mermaid-viewer[data-bg="transparent"] .md-mermaid-content {
+  background-color: #fff;
+  background-image: conic-gradient(#d4d4d4 25%, #fff 25% 50%, #d4d4d4 50% 75%, #fff 75%);
+  background-size: 16px 16px;
+}
+.md-mermaid-seg {
+  display: inline-flex;
+  margin: 0 0.5rem;
+  padding: 2px;
+  border-radius: 0.375rem;
+  background-color: color-mix(in oklab, #fff 12%, transparent);
+}
+.md-mermaid-seg button {
+  margin: 0;
+  cursor: pointer;
+  border: 0;
+  border-radius: 0.25rem;
+  background-color: transparent;
+  padding: 0.125rem 0.5rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: inherit;
+}
+.md-mermaid-seg button[aria-pressed="true"] {
+  background-color: color-mix(in oklab, #fff 28%, transparent);
+  font-weight: 600;
+}
+
+/* ---------- 표 가장자리 + 행 / + 열 ---------- */
+.table-edge-add {
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 1px dashed var(--md-border-strong);
+  border-radius: 0.375rem;
+  background: var(--md-surface);
+  color: var(--md-fg-faint);
+  cursor: pointer;
+}
+.table-edge-add.is-row {
+  height: 1.25rem;
+}
+.table-edge-add.is-column {
+  width: 1.25rem;
+}
+.table-edge-add:hover,
+.table-edge-add:focus-visible {
+  border-style: solid;
+  border-color: var(--md-accent);
+  background: var(--md-accent-soft);
+  color: var(--md-accent);
+}
+
+/* ---------- 다이어그램·그래프 미리보기 위 동작 알약 ---------- */
+.preview-frame {
+  position: relative;
+}
+.preview-actions {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.5rem;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--md-border);
+  border-radius: 999px;
+  background-color: var(--md-surface);
+  box-shadow: var(--md-shadow-sm);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.preview-frame:hover .preview-actions,
+.preview-frame:focus-within .preview-actions {
+  opacity: 1;
+}
+.preview-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--md-fg-muted);
+  cursor: pointer;
+}
+.preview-actions button:hover,
+.preview-actions button:focus-visible,
+.preview-actions button[aria-pressed="true"] {
+  background-color: var(--md-surface-hover);
+  color: var(--md-fg);
+}
+.preview-actions button[data-state="done"] {
+  color: var(--md-c-22c55e, #22c55e);
+}
+.preview-actions button[data-state="failed"] {
+  color: var(--md-danger);
+}
+.plot-badge {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.4rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--md-surface-2);
+  font-size: 0.6875rem;
+  color: var(--md-fg-faint);
+  pointer-events: none;
 }
 
 /* 블록 핸들: 블록 왼쪽에 마우스를 올리면 `[+] [⋮⋮]` 두 단추가 뜬다. 본문 DOM 밖(body)에 fixed로 두므로 본문 클래스(.md-editor) 밖의 규칙이다.

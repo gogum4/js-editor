@@ -12,11 +12,16 @@ import {
   zoomAt,
 } from "@gogum4/editor-core";
 import { useEditorStrings } from "../context";
+import { type SvgBackground, savePngFile, saveSvgFile } from "../lib/svgExport";
 
 /** 그림을 이 값만큼 곱해 키우고 줄이는 한 단계(버튼·키보드). */
 const STEP = 1.25;
 /** 이 거리(px) 안에서 끝난 누르기는 드래그가 아니라 클릭으로 본다. */
 const CLICK_SLOP = 4;
+/** 방향키로 옮기는 거리(px). Shift를 함께 누르면 크게. */
+const PAN_STEP = 60;
+const PAN_STEP_BIG = 240;
+const BACKGROUNDS: SvgBackground[] = ["dark", "light", "transparent"];
 /** 드래그를 시작한 곳이 그림 위였는지, 빈 배경이었는지와 지금까지 움직인 거리. */
 interface DragState {
   startX: number;
@@ -29,9 +34,10 @@ interface DragState {
 /**
  * mermaid 그림을 화면 전체에 크게 보여 주는 창. 처음엔 창에 맞춰 보여 주고,
  * 드래그로 옮기고, 휠(또는 버튼·+/-)로 확대·축소하고, 더블클릭으로 맞춤 ↔ 원래 크기를 오간다.
- * Esc, 닫기 버튼, 빈 배경을 누르면 닫힌다.
+ * 방향키로도 옮기고(Shift는 크게), 배경을 어둡게·밝게·투명(체크무늬)으로 바꾸고, SVG·PNG로 저장한다. Tab은 창 안에서만 돈다.
+ * Esc, 닫기 버튼, 빈 배경을 누르면 닫힌다. 다이어그램과 수식 그래프가 함께 쓴다(`name`은 저장 파일 이름).
  */
-export function MermaidViewer({ svg, onClose }: { svg: string; onClose: () => void }) {
+export function MermaidViewer({ svg, onClose, name = "diagram" }: { svg: string; onClose: () => void; name?: string }) {
   const strings = useEditorStrings().mermaid.viewer;
   const rootRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -43,6 +49,8 @@ export function MermaidViewer({ svg, onClose }: { svg: string; onClose: () => vo
   const size = useMemo<Size>(() => svgSize(svg) ?? { width: 800, height: 600 }, [svg]);
   const [view, setView] = useState<View | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [background, setBackground] = useState<SvgBackground>("light");
+  const [notice, setNotice] = useState<string | null>(null);
 
   const viewportSize = useCallback((): Size => {
     const rect = viewportRef.current?.getBoundingClientRect();
@@ -181,6 +189,29 @@ export function MermaidViewer({ svg, onClose }: { svg: string; onClose: () => vo
         event.preventDefault();
         zoomFromCenter(1 / STEP);
         break;
+      case "ArrowLeft":
+      case "ArrowRight":
+      case "ArrowUp":
+      case "ArrowDown": {
+        if (!view) break;
+        event.preventDefault();
+        untouched.current = false;
+        const step = event.shiftKey ? PAN_STEP_BIG : PAN_STEP;
+        const dx = event.key === "ArrowLeft" ? step : event.key === "ArrowRight" ? -step : 0;
+        const dy = event.key === "ArrowUp" ? step : event.key === "ArrowDown" ? -step : 0;
+        apply({ ...view, x: view.x + dx, y: view.y + dy });
+        break;
+      }
+      case "Tab": {
+        // 초점이 창 밖으로 나가지 않게 창 안의 단추들만 돈다.
+        const items = [...(rootRef.current?.querySelectorAll<HTMLElement>("button:not([disabled])") ?? [])];
+        if (items.length === 0) break;
+        const index = items.indexOf(document.activeElement as HTMLElement);
+        const next = event.shiftKey ? (index <= 0 ? items.length - 1 : index - 1) : index === items.length - 1 ? 0 : index + 1;
+        event.preventDefault();
+        items[next]?.focus();
+        break;
+      }
       case "0":
         event.preventDefault();
         fit();
@@ -204,9 +235,12 @@ export function MermaidViewer({ svg, onClose }: { svg: string; onClose: () => vo
       tabIndex={-1}
       onKeyDown={onKeyDown}
       className="md-mermaid-viewer"
+      data-bg={background}
     >
       <div className="md-mermaid-bar">
-        <span className="md-mermaid-hint">{strings.hint}</span>
+        <span className="md-mermaid-hint" role={notice ? "alert" : undefined}>
+          {notice ?? strings.hint}
+        </span>
         <div className="md-mermaid-tools" data-mermaid-viewer-toolbar>
           <ToolButton label={strings.zoomOut} onClick={() => zoomFromCenter(1 / STEP)}>
             −
@@ -222,6 +256,35 @@ export function MermaidViewer({ svg, onClose }: { svg: string; onClose: () => vo
           </ToolButton>
           <ToolButton label={strings.actualSize} onClick={actualSize}>
             100%
+          </ToolButton>
+          <div className="md-mermaid-seg" role="group" aria-label={strings.bgLabel}>
+            {BACKGROUNDS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                data-viewer-bg={value}
+                aria-pressed={background === value}
+                title={value === "dark" ? strings.bgDark : value === "light" ? strings.bgLight : strings.bgTransparent}
+                onClick={() => setBackground(value)}
+              >
+                {value === "dark" ? strings.bgDark : value === "light" ? strings.bgLight : strings.bgTransparent}
+              </button>
+            ))}
+          </div>
+          <ToolButton label={strings.saveSvg} onClick={() => saveSvgFile(svg, name, background)}>
+            SVG
+          </ToolButton>
+          <ToolButton
+            label={strings.savePng}
+            onClick={() =>
+              void savePngFile(svg, name, background).catch((error) => {
+                console.warn("PNG로 저장하지 못했어요", error);
+                setNotice(strings.saveFailed);
+                window.setTimeout(() => setNotice(null), 2500);
+              })
+            }
+          >
+            PNG
           </ToolButton>
           <ToolButton label={strings.close} onClick={onClose}>
             ✕

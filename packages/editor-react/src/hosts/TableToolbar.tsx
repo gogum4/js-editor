@@ -53,6 +53,109 @@ const MARGIN = 8;
  * 눌러도 에디터의 선택이 풀리지 않게 mousedown을 막는다.
  */
 export function TableToolbar({ editor }: { editor: Editor | null }) {
+  return (
+    <>
+      <TableBar editor={editor} />
+      <TableEdges editor={editor} />
+    </>
+  );
+}
+
+/** 표 위에 마우스를 올리면 아래쪽 가장자리에 `+ 행`, 오른쪽 가장자리에 `+ 열` 단추가 떠서 끝에 한 줄·한 열을 바로 더한다. */
+function TableEdges({ editor }: { editor: Editor | null }) {
+  const strings = useEditorStrings().table.edge;
+  const [, refresh] = useReducer((n: number) => n + 1, 0);
+  const tableRef = useRef<HTMLTableElement | null>(null);
+  const hideTimer = useRef<number | undefined>(undefined);
+  /** 표와 단추 어느 쪽에도 마우스가 없으면 잠시 뒤 숨긴다. */
+  const scheduleHide = () => {
+    window.clearTimeout(hideTimer.current);
+    hideTimer.current = window.setTimeout(() => {
+      tableRef.current = null;
+      refresh();
+    }, 250);
+  };
+
+  useEffect(() => {
+    if (!editor) return;
+    const dom = editor.view.dom;
+    const show = (event: MouseEvent) => {
+      if (!editor.isEditable || !(event.target instanceof Element)) return;
+      const table = event.target.closest("table");
+      if (!table || !dom.contains(table)) return;
+      window.clearTimeout(hideTimer.current);
+      if (tableRef.current !== table) {
+        tableRef.current = table as HTMLTableElement;
+        refresh();
+      }
+    };
+    const hide = () => scheduleHide();
+    dom.addEventListener("mousemove", show);
+    dom.addEventListener("mouseleave", hide);
+    editor.on("transaction", refresh);
+    window.addEventListener("scroll", refresh, true);
+    window.addEventListener("resize", refresh);
+    return () => {
+      window.clearTimeout(hideTimer.current);
+      dom.removeEventListener("mousemove", show);
+      dom.removeEventListener("mouseleave", hide);
+      editor.off("transaction", refresh);
+      window.removeEventListener("scroll", refresh, true);
+      window.removeEventListener("resize", refresh);
+    };
+  }, [editor]);
+
+  const table = tableRef.current;
+  if (!editor || !table || !table.isConnected) return null;
+  const rect = table.getBoundingClientRect();
+  if (rect.bottom < 0 || rect.top > window.innerHeight) return null;
+
+  /** 표의 끝 칸에 커서를 두고 `command`로 한 줄·한 열을 더한다. */
+  const addAt = (row: number, column: number, command: "addRowAfter" | "addColumnAfter") => {
+    const cell = table.rows[row]?.cells[column];
+    if (!cell) return;
+    const pos = editor.view.posAtDOM(cell, 0);
+    editor.chain().focus().setTextSelection(pos)[command]().run();
+    refresh();
+  };
+  const keepHover = () => window.clearTimeout(hideTimer.current);
+  const lastRow = table.rows.length - 1;
+  const lastColumn = (table.rows[0]?.cells.length ?? 1) - 1;
+  return (
+    <>
+      <button
+        type="button"
+        className="table-edge-add is-row"
+        data-table-edge="row"
+        style={{ position: "fixed", left: rect.left, top: rect.bottom + 2, width: rect.width }}
+        aria-label={strings.addRow}
+        title={strings.addRow}
+        onMouseEnter={keepHover}
+        onMouseLeave={scheduleHide}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => addAt(lastRow, 0, "addRowAfter")}
+      >
+        <Icon name="plus" size={14} />
+      </button>
+      <button
+        type="button"
+        className="table-edge-add is-column"
+        data-table-edge="column"
+        style={{ position: "fixed", left: rect.right + 2, top: rect.top, height: rect.height }}
+        aria-label={strings.addColumn}
+        title={strings.addColumn}
+        onMouseEnter={keepHover}
+        onMouseLeave={scheduleHide}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => addAt(0, lastColumn, "addColumnAfter")}
+      >
+        <Icon name="plus" size={14} />
+      </button>
+    </>
+  );
+}
+
+function TableBar({ editor }: { editor: Editor | null }) {
   const strings = useEditorStrings().table;
   const [, refresh] = useReducer((n: number) => n + 1, 0);
   const rootRef = useRef<HTMLDivElement>(null);

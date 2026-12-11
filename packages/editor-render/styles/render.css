@@ -33,6 +33,7 @@
   --md-gray-bg: #f5f5f5;
   --md-gray-border: #e5e5e5;
   --md-gray-accent: #a3a3a3;
+  --md-slate-accent: #64748b;
   color: var(--md-fg);
   line-height: 1.75;
   overflow-wrap: anywhere;
@@ -67,6 +68,7 @@
     --md-gray-bg: #262626;
     --md-gray-border: #404040;
     --md-gray-accent: #a3a3a3;
+    --md-slate-accent: #94a3b8;
   }
 }
 .md-doc[data-theme="dark"] {
@@ -97,6 +99,7 @@
   --md-gray-bg: #262626;
   --md-gray-border: #404040;
   --md-gray-accent: #a3a3a3;
+  --md-slate-accent: #94a3b8;
 }
 
 .md-doc > :first-child {
@@ -132,6 +135,21 @@
 }
 .md-doc h3 {
   font-size: 1.25em;
+}
+.md-doc h4 {
+  font-size: 1.0625em;
+  font-weight: 600;
+}
+.md-doc h5 {
+  font-size: 0.95em;
+  font-weight: 600;
+  color: var(--md-muted);
+}
+.md-doc h6 {
+  font-size: 0.875em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--md-muted);
 }
 .md-doc a {
   color: var(--md-accent);
@@ -409,21 +427,44 @@
   text-decoration: line-through;
 }
 
-/* 할 일 상태(진행 중 / 취소 / 미룸 / 질문 / 중요): 체크 상자 자리에 상태 글자를 그린다. */
-.md-doc .task-item[data-status] input[type="checkbox"] {
+/* 체크 상자와 상태: 에디터(`editor.css`)와 같은 18×18px 둥근 컨트롤, 상태마다 색을 입힌다. */
+.md-doc .task-item {
+  --task-accent: var(--md-note-accent);
+}
+.md-doc .task-item > input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
-  width: 1em;
-  height: 1em;
-  margin: 0.4em 0 0;
   display: inline-grid;
   place-items: center;
-  border: 1px solid currentColor;
-  border-radius: 3px;
-  font-size: 0.8em;
+  box-sizing: border-box;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0.35em 0 0;
+  border: 1.5px solid var(--md-gray-accent);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--md-subtle);
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
-  opacity: 0.75;
+}
+.md-doc .task-item > input[type="checkbox"]:checked {
+  border-color: var(--task-accent);
+  background: var(--task-accent);
+}
+.md-doc .task-item > input[type="checkbox"]:checked::before {
+  content: "✓";
+}
+.md-doc .task-item[data-status="progress"] { --task-accent: var(--md-note-accent); }
+.md-doc .task-item[data-status="important"] { --task-accent: var(--md-warning-accent); }
+.md-doc .task-item[data-status="question"] { --task-accent: var(--md-important-accent); }
+.md-doc .task-item[data-status="deferred"] { --task-accent: var(--md-slate-accent); }
+.md-doc .task-item[data-status="cancelled"] { --task-accent: var(--md-gray-accent); }
+.md-doc .task-item[data-status] > input[type="checkbox"] {
+  border-color: var(--task-accent);
+  background: color-mix(in srgb, var(--task-accent) 16%, transparent);
+  color: var(--task-accent);
 }
 .md-doc .task-item[data-status="progress"] input[type="checkbox"]::before { content: "/"; }
 .md-doc .task-item[data-status="cancelled"] input[type="checkbox"]::before { content: "–"; }
@@ -433,19 +474,34 @@
 .md-doc .task-item[data-status="cancelled"] > div { text-decoration: line-through; color: var(--md-muted, #9ca3af); }
 
 /* 토글(<details>) */
+/* 에디터의 토글과 같은 모양: 왼쪽 화살표, 열린 본문 왼쪽의 2px 세로 가이드선 */
 .md-doc details.toggle {
-  border: 1px solid var(--md-border);
-  border-radius: 8px;
-  padding: 0.2em 1em;
+  margin: 0.4em 0;
 }
 .md-doc details.toggle > summary {
   cursor: pointer;
-  font-weight: 600;
-  padding: 0.4em 0;
+  list-style: none;
+  padding: 0.1em 0 0.1em 1.5rem;
+  position: relative;
 }
-.md-doc details.toggle[open] > summary {
-  border-bottom: 1px solid var(--md-border);
-  margin-bottom: 0.5em;
+.md-doc details.toggle > summary::-webkit-details-marker {
+  display: none;
+}
+.md-doc details.toggle > summary::before {
+  content: "▸";
+  position: absolute;
+  left: 0.3rem;
+  color: var(--md-muted);
+  font-size: 0.8rem;
+  transition: transform 0.15s ease;
+}
+.md-doc details.toggle[open] > summary::before {
+  transform: rotate(90deg);
+}
+.md-doc details.toggle[open] > :not(summary) {
+  margin-left: 0.7rem;
+  padding-left: calc(0.8rem - 1px);
+  border-left: 2px solid var(--md-border);
 }
 
 /* 이미지 */

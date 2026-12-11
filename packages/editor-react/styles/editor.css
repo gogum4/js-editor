@@ -1422,6 +1422,7 @@
   content: "";
   pointer-events: none;
 }
+/* 열 너비 가이드: 경계에 마우스를 올리면(끄는 동안에도) 둥근 끝의 세로 강조선이 선다 */
 .md-editor .column-resize-handle {
   position: absolute;
   top: 0;
@@ -1429,7 +1430,9 @@
   bottom: 0;
   z-index: 3;
   width: 4px;
+  border-radius: 2px;
   background: var(--md-c-60a5fa, #60a5fa);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-c-60a5fa, #60a5fa) 25%, transparent);
   pointer-events: none;
 }
 .md-editor.resize-cursor {
@@ -1485,7 +1488,7 @@
 }
 .md-editor .toggle-arrow {
   position: absolute;
-  top: 0.1em;
+  top: var(--toggle-arrow-top, 0.1em);
   left: 0;
   width: 1.4rem;
   height: 1.4rem;
@@ -1509,6 +1512,30 @@
 /* 에디터에서는 NodeViewContent가 .toggle-body 안에 래퍼 div를 한 겹 더 만든다(제목 줄은 그 안의 첫 문단). */
 .md-editor .toggle-block[data-open="false"] > .toggle-body > [data-node-view-content-react] > :not(:first-child) {
   display: none;
+}
+/* 열린 본문의 왼쪽 2px 가이드선(화살표 아래에서 본문 끝까지) */
+.md-editor .toggle-block[data-open="true"][data-has-body]::before {
+  content: "";
+  position: absolute;
+  left: calc(0.7rem - 1px);
+  top: calc(var(--toggle-arrow-top, 0.1em) + 1.4rem + 2px);
+  bottom: 0.15em;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--md-border);
+}
+/* 닫힌 토글에 숨은 블록 개수 */
+.md-editor .toggle-count {
+  position: absolute;
+  top: calc(var(--toggle-arrow-top, 0.1em) + 0.1rem);
+  right: 0;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--md-surface-2);
+  font-size: 0.6875rem;
+  line-height: 1.2rem;
+  color: var(--md-fg-faint);
+  user-select: none;
 }
 .md-editor .toggle-block[data-readonly="true"] > .toggle-arrow {
   pointer-events: none;
