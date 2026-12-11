@@ -13,7 +13,7 @@ export { blockIdPlugin, blockIdTransaction, transactionIntroducesBlocks } from "
 export { placeMenu } from "./menuPlace";
 
 // 슬래시 메뉴
-export { CORE_SLASH_ITEMS, filterSlashItems, isColorSlashItem, localizeSlashItems, SLASH_CATEGORIES, slashCategoryOf, type SlashCategory, type SlashItem } from "./lib/slashItems";
+export { CORE_SLASH_ITEMS, filterSlashItems, isColorSlashItem, localizeSlashItems, SLASH_CATEGORIES, slashCategoriesOf, slashCategoryOf, slashItemCategory, type SlashCategory, type SlashItem } from "./lib/slashItems";
 export { runSlashCommand, type SlashHandlers } from "./slash/runSlashCommand";
 
 // 포트(앱이 에디터에 연결해 주는 것)

@@ -33,28 +33,32 @@ export function normalizeCalloutFold(value: unknown): CalloutFold | null {
 export interface CalloutMeta {
   label: string;
   icon: string;
+  /** 종류가 정한 기본 색(개별 `color`가 없을 때). 모르는 이름은 없다. */
+  color?: CalloutColor;
+  /** 종류가 정한 기본 내장 아이콘(개별 `icon`·소비자 `calloutIcons`가 없을 때). 모르는 이름은 없다. */
+  svg?: CalloutSvgIcon;
 }
 
 export const CALLOUT_META: Readonly<Record<(typeof CALLOUT_TYPES)[number], CalloutMeta>> = {
-  note: { label: "정보", icon: "ℹ️" },
-  tip: { label: "팁", icon: "💡" },
-  important: { label: "중요", icon: "❗" },
-  warning: { label: "경고", icon: "⚠️" },
-  caution: { label: "주의", icon: "🚫" },
+  note: { label: "정보", icon: "ℹ️", color: "blue", svg: "info" },
+  tip: { label: "팁", icon: "💡", color: "emerald", svg: "tip" },
+  important: { label: "중요", icon: "❗", color: "purple", svg: "important" },
+  warning: { label: "경고", icon: "⚠️", color: "amber", svg: "warn" },
+  caution: { label: "주의", icon: "🚫", color: "rose", svg: "caution" },
 };
 
 /** 기본 5종 밖에서, Obsidian이 기본으로 주는 이름들. 이름을 그대로 보존하고 모양만 정한다. */
 export const CALLOUT_PRESET_META: Readonly<Record<string, CalloutMeta>> = {
-  info: { label: "정보", icon: "ℹ️" },
-  abstract: { label: "요약", icon: "📋" },
-  todo: { label: "할 일", icon: "☑️" },
-  success: { label: "성공", icon: "✅" },
-  question: { label: "질문", icon: "❓" },
-  failure: { label: "실패", icon: "❌" },
-  danger: { label: "위험", icon: "⚡" },
-  bug: { label: "버그", icon: "🐛" },
-  example: { label: "예시", icon: "📑" },
-  quote: { label: "인용", icon: "💬" },
+  info: { label: "정보", icon: "ℹ️", color: "blue", svg: "info" },
+  abstract: { label: "요약", icon: "📋", color: "cyan", svg: "bookmark" },
+  todo: { label: "할 일", icon: "☑️", color: "blue", svg: "checkCirc" },
+  success: { label: "성공", icon: "✅", color: "emerald", svg: "checkCirc" },
+  question: { label: "질문", icon: "❓", color: "purple", svg: "info" },
+  failure: { label: "실패", icon: "❌", color: "rose", svg: "caution" },
+  danger: { label: "위험", icon: "⚡", color: "rose", svg: "bolt" },
+  bug: { label: "버그", icon: "🐛", color: "rose", svg: "warn" },
+  example: { label: "예시", icon: "📑", color: "purple", svg: "term" },
+  quote: { label: "인용", icon: "💬", color: "slate", svg: "bookmark" },
 };
 
 /** 아이콘을 모르는 이름이 쓰는 기본 아이콘. */
@@ -88,14 +92,14 @@ export function calloutTypeFromName(name: string): CalloutType | null {
 export function calloutMeta(type: CalloutType, icons?: CalloutIcons): CalloutMeta {
   const known = isBuiltinCalloutType(type) ? CALLOUT_META[type] : CALLOUT_PRESET_META[type];
   const icon = icons?.[type] ?? known?.icon ?? DEFAULT_CALLOUT_ICON;
-  return { label: known?.label ?? type, icon };
+  return { label: known?.label ?? type, icon, ...(known?.color ? { color: known.color } : {}), ...(known?.svg ? { svg: known.svg } : {}) };
 }
 
 /**
- * 개별 콜아웃의 테마 색(선택 속성 `color`). 기본 5종의 색(파랑·초록·보라·호박·빨강)에 청록·회색을 더한 7종이다.
+ * 개별 콜아웃의 테마 색(선택 속성 `color`). 기본 5종의 색(파랑·초록·보라·호박·장미)에 청록·슬레이트를 더한 7종이다.
  * 없으면(null) 종류가 정한 색을 쓴다.
  */
-export const CALLOUT_COLORS = ["blue", "green", "purple", "amber", "red", "cyan", "gray"] as const;
+export const CALLOUT_COLORS = ["blue", "emerald", "purple", "amber", "rose", "cyan", "slate"] as const;
 export type CalloutColor = (typeof CALLOUT_COLORS)[number];
 
 /** 저장된 값이나 HTML 속성이 이상하면 null(= 종류의 기본 색). 대소문자·앞뒤 공백은 무시한다. */
@@ -110,20 +114,15 @@ export function normalizeCalloutColor(value: unknown): CalloutColor | null {
  */
 export const CALLOUT_SVG_ICONS = {
   info: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 16v-4", "M12 8h.01"],
-  lightbulb: ["M9 18h6", "M10 22h4", "M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2z"],
-  alert: ["M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z", "M12 9v4", "M12 17h.01"],
-  ban: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M4.9 4.9l14.2 14.2"],
-  check: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M8 12l3 3 5-6"],
-  help: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3", "M12 17h.01"],
-  bug: ["M12 20a6 6 0 0 0 6-6v-3a6 6 0 0 0-12 0v3a6 6 0 0 0 6 6z", "M12 20v-9", "M6.5 8.5 4 7", "M17.5 8.5 20 7", "M6 14H3", "M18 14h3", "M6.5 19 4 21", "M17.5 19l2.5 2"],
-  rocket: [
-    "M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z",
-    "M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z",
-    "M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0",
-    "M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5",
-  ],
+  tip: ["M9 18h6", "M10 22h4", "M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2z"],
+  important: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 8v5", "M12 16.5h.01"],
+  warn: ["M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z", "M12 9v4", "M12 17h.01"],
+  caution: ["M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z", "M12 8v4", "M12 16h.01"],
   star: ["M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"],
   bookmark: ["M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"],
+  checkCirc: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M8 12l3 3 5-6"],
+  bolt: ["M13 2 3 14h9l-1 8 10-12h-9l1-8z"],
+  term: ["M4 17l6-6-6-6", "M12 19h8"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type CalloutSvgIcon = keyof typeof CALLOUT_SVG_ICONS;
@@ -167,7 +166,11 @@ export function resolveCalloutIcon(icon: unknown, type: CalloutType, icons?: Cal
     }
     return { kind: "text", text: own };
   }
-  return { kind: "text", text: calloutMeta(type, icons).icon };
+  const meta = calloutMeta(type, icons);
+  // 우선순위: 개별 `icon` > 소비자의 `calloutIcons[type]` > 내장 기본 SVG. 모르는 이름은 `info`.
+  if (icons?.[type] !== undefined) return { kind: "text", text: icons[type]! };
+  const name = meta.svg ?? "info";
+  return { kind: "svg", name, paths: CALLOUT_SVG_ICONS[name] };
 }
 
 /** `> <!-- callout: color=cyan icon=🚀 -->` 한 줄에 쓰는 메타 이름. */

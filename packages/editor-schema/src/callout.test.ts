@@ -115,21 +115,24 @@ describe("callout icon", () => {
   });
 
   it("accepts svg:<known name> and a single emoji", () => {
-    expect(normalizeCalloutIcon("svg:rocket")).toBe("svg:rocket");
+    expect(normalizeCalloutIcon("svg:bolt")).toBe("svg:bolt");
     for (const emoji of ["🚀", "⚠️", "👨‍👩‍👧", "🇰🇷", "1️⃣", "👍🏽"]) expect(normalizeCalloutIcon(emoji), emoji).toBe(emoji);
     expect(normalizeCalloutIcon("  🚀 ")).toBe("🚀");
   });
 
   it("rejects unknown names, plain text, several emoji and markup", () => {
-    for (const value of [undefined, 1, "", "svg:", "svg:nope", "svg:__proto__", "svg:Rocket", "a", "ab", "🚀🚀", "🚀 x", "<b>", "\"🚀\"", "svg:rocket\"onload=1"]) {
+    for (const value of [undefined, 1, "", "svg:", "svg:nope", "svg:__proto__", "svg:Bolt", "a", "ab", "🚀🚀", "🚀 x", "<b>", "\"🚀\"", "svg:bolt\"onload=1"]) {
       expect(normalizeCalloutIcon(value), String(value)).toBeNull();
     }
   });
 
   it("resolves to the own icon, or falls back to the kind's icon", () => {
-    expect(resolveCalloutIcon("svg:bug", "note")).toMatchObject({ kind: "svg", name: "bug" });
+    expect(resolveCalloutIcon("svg:bolt", "note")).toMatchObject({ kind: "svg", name: "bolt" });
     expect(resolveCalloutIcon("🚀", "note")).toEqual({ kind: "text", text: "🚀" });
-    expect(resolveCalloutIcon(null, "tip")).toEqual({ kind: "text", text: "💡" });
+    // 우선순위: 개별 icon > 소비자 표 > 종류의 내장 SVG(모르는 이름은 info)
+    expect(resolveCalloutIcon(null, "tip")).toMatchObject({ kind: "svg", name: "tip" });
+    expect(resolveCalloutIcon(null, "danger")).toMatchObject({ kind: "svg", name: "bolt" });
+    expect(resolveCalloutIcon(null, "rocket")).toMatchObject({ kind: "svg", name: "info" });
     expect(resolveCalloutIcon("junk", "tip", { tip: "✨" })).toEqual({ kind: "text", text: "✨" });
   });
 });
@@ -148,5 +151,27 @@ describe("callout meta comment", () => {
     expect(parseCalloutMetaComment("<!-- callout: color=teal icon=nope -->")).toEqual({ color: null, icon: null });
     expect(parseCalloutMetaComment("<!-- something else -->")).toBeNull();
     expect(parseCalloutMetaComment("text")).toBeNull();
+  });
+});
+
+describe("callout palette and preset defaults", () => {
+  it("has the 7 semantic colors and drops the old names", () => {
+    expect([...CALLOUT_COLORS]).toEqual(["blue", "emerald", "purple", "amber", "rose", "cyan", "slate"]);
+    for (const old of ["green", "red", "gray"]) expect(normalizeCalloutColor(old), old).toBeNull();
+    expect(normalizeCalloutColor(" Rose ")).toBe("rose");
+  });
+
+  it("has the 10 documented icon keys", () => {
+    expect([...CALLOUT_SVG_ICON_NAMES].sort()).toEqual(["bolt", "bookmark", "caution", "checkCirc", "important", "info", "star", "term", "tip", "warn"]);
+  });
+
+  it("gives every built-in kind and Obsidian preset a default color and icon", () => {
+    const expected: Record<string, [string, string]> = {
+      note: ["blue", "info"], tip: ["emerald", "tip"], important: ["purple", "important"], warning: ["amber", "warn"], caution: ["rose", "caution"],
+      info: ["blue", "info"], abstract: ["cyan", "bookmark"], todo: ["blue", "checkCirc"], success: ["emerald", "checkCirc"], question: ["purple", "info"],
+      failure: ["rose", "caution"], danger: ["rose", "bolt"], bug: ["rose", "warn"], example: ["purple", "term"], quote: ["slate", "bookmark"],
+    };
+    for (const [type, [color, svg]] of Object.entries(expected)) expect(calloutMeta(type), type).toMatchObject({ color, svg });
+    expect(calloutMeta("rocket").color).toBeUndefined();
   });
 });
