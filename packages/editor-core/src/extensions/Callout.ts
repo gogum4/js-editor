@@ -4,7 +4,9 @@ import {
   type CalloutType,
   calloutTypeFromName,
   DEFAULT_CALLOUT_TYPE,
+  normalizeCalloutColor,
   normalizeCalloutFold,
+  normalizeCalloutIcon,
   normalizeCalloutTitle,
   normalizeCalloutType,
 } from "@gogum4/editor-schema/callout";
@@ -51,6 +53,23 @@ export const Callout = Node.create<NodeViewOptions>({
         renderHTML: (attributes) => {
           const fold = normalizeCalloutFold(attributes.fold);
           return fold === null ? {} : { "data-callout-fold": fold };
+        },
+      },
+      // 개별 색(7종 팔레트 키)과 아이콘(`svg:<이름>` 또는 이모지 한 개). 없으면 종류의 기본 색·아이콘이고, 이때는 HTML 속성도 내보내지 않는다.
+      color: {
+        default: null,
+        parseHTML: (element) => normalizeCalloutColor(element.getAttribute("data-callout-color")),
+        renderHTML: (attributes) => {
+          const color = normalizeCalloutColor(attributes.color);
+          return color === null ? {} : { "data-callout-color": color };
+        },
+      },
+      icon: {
+        default: null,
+        parseHTML: (element) => normalizeCalloutIcon(element.getAttribute("data-callout-icon")),
+        renderHTML: (attributes) => {
+          const icon = normalizeCalloutIcon(attributes.icon);
+          return icon === null ? {} : { "data-callout-icon": icon };
         },
       },
     };

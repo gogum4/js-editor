@@ -111,6 +111,12 @@ describe("블록", () => {
     expect(blocks("> [!faq]+\n> 내용")[0]).toEqual({ type: "callout", attrs: { type: "faq", fold: "+" }, content: [para(text("내용"))] });
     expect(blocks("> [!rocket] 출시\n> 내용")[0]).toMatchObject({ type: "callout", attrs: { type: "rocket" } });
     expect(blocks("> [!tip]")[0]).toEqual({ type: "callout", attrs: { type: "tip" }, content: [{ type: "paragraph" }] });
+    // 머리글 아래 주석은 개별 색·아이콘이다(본문에는 남지 않는다)
+    expect(blocks("> [!NOTE]\n> <!-- callout: color=cyan icon=🚀 -->\n> 내용")[0]).toEqual({ type: "callout", attrs: { type: "note", color: "cyan", icon: "🚀" }, content: [para(text("내용"))] });
+    expect(blocks("> [!tip] 제목\n> <!-- callout: icon=svg:star -->\n> 내용")[0]).toEqual({ type: "callout", attrs: { type: "tip", title: "제목", icon: "svg:star" }, content: [para(text("내용"))] });
+    expect(blocks("> [!tip]\n> <!-- callout: color=teal icon=nope -->\n> 내용")[0]).toEqual({ type: "callout", attrs: { type: "tip" }, content: [para(text("내용"))] });
+    // 본문 중간의 같은 모양 주석은 메타가 아니다
+    expect(JSON.stringify(blocks("> [!tip]\n> 내용\n>\n> <!-- callout: color=cyan -->")[0])).not.toContain("cyan\"}");
   });
 
   it("코드 블록(언어)과 구분선", () => {

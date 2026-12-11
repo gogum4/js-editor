@@ -15,7 +15,7 @@ import { normalizeTextAlign } from "@gogum4/editor-schema/textAlign";
 
 import { normalizeReferenceProps, type ReferenceProps } from "@gogum4/editor-schema/reference";
 import { formatReference } from "./referenceDirective.ts";
-import { isBuiltinCalloutType, normalizeCalloutFold, normalizeCalloutTitle, normalizeCalloutType } from "@gogum4/editor-schema/callout";
+import { calloutMetaComment, isBuiltinCalloutType, normalizeCalloutFold, normalizeCalloutTitle, normalizeCalloutType } from "@gogum4/editor-schema/callout";
 import { normalizeEmbedSize, normalizeEmbedTarget } from "@gogum4/editor-schema/embed";
 import { emojiFromShortcode, type ExtraSyntax, isAbbrTerm, citationFlags, isSkippedTag, NARRATIVE_CITATION_IN_TEXT_SOURCE, normalizeAbbrTitle, normalizeTaskStatus, normalizeCitationSource, normalizeColor, normalizeCommentText, normalizeTag, TAG_IN_TEXT_SOURCE } from "@gogum4/editor-schema/extras";
 import { indentPrefix } from "@gogum4/editor-schema/indent";
@@ -457,7 +457,10 @@ class Renderer {
         const body = this.blocks(node.content);
         const title = normalizeCalloutTitle(node.attrs?.title);
         const head = `[!${label}]${normalizeCalloutFold(node.attrs?.fold) ?? ""}${title !== null ? ` ${title}` : ""}`;
-        return prefixLines(body === "" ? head : `${head}\n${body}`, "> ");
+        // 개별 색·아이콘은 머리글 바로 아래 한 줄의 주석(`<!-- callout: color=cyan icon=🚀 -->`)으로 둔다. 기본값이면 쓰지 않는다.
+        const meta = calloutMetaComment(node.attrs?.color, node.attrs?.icon);
+        const lines = [head, ...(meta !== null ? [meta] : []), ...(body === "" ? [] : [body])];
+        return prefixLines(lines.join("\n"), "> ");
       }
       case "codeBlock":
         return this.codeBlock(node);

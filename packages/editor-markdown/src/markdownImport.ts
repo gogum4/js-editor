@@ -14,7 +14,7 @@ import { Lexer, type Token, type Tokens } from "marked";
 
 import { blockIdFromForeign, isBlockIdType } from "@gogum4/editor-schema/blockId";
 import type { ReferenceTarget } from "@gogum4/editor-schema/reference";
-import { calloutTypeFromName, normalizeCalloutTitle, normalizeCalloutType } from "@gogum4/editor-schema/callout";
+import { type CalloutColor, calloutTypeFromName, normalizeCalloutTitle, normalizeCalloutType, parseCalloutMetaComment } from "@gogum4/editor-schema/callout";
 import { detectEmbed, normalizeEmbedSize } from "@gogum4/editor-schema/embed";
 import {
   citationFlags,
@@ -1030,7 +1030,23 @@ function blockquoteBlocks(token: Tokens.Blockquote, state: State): PmNode[] {
   // 표식 줄의 나머지는 제목이다(종류 이름과 같은 글자면 기본 제목이라 생략). 제목은 서식 없는 한 줄 글로 둔다.
   const title = normalizeCalloutTitle(header[3] ?? "");
   const customTitle = title !== null && title.toLowerCase() !== header[1]!.toLowerCase() ? title : null;
-  const bodyText = header[4] ?? "";
+  let bodyText = header[4] ?? "";
+  let rest = token.tokens.slice(1);
+  // 머리글 바로 아래의 `<!-- callout: color=… icon=… -->` 한 줄은 개별 색·아이콘이다(별도 HTML 조각이거나 머리글 문단에 이어진 줄).
+  let color: CalloutColor | null = null;
+  let icon: string | null = null;
+  const inBody = /^(<!--[^\n]*?-->)[ \t]*(?:\n|$)/.exec(bodyText);
+  const inBodyMeta = inBody ? parseCalloutMetaComment(inBody[1]!) : null;
+  if (inBody && inBodyMeta) {
+    ({ color, icon } = inBodyMeta);
+    bodyText = bodyText.slice(inBody[0].length);
+  } else if (bodyText.trim() === "" && rest[0]?.type === "html") {
+    const separate = parseCalloutMetaComment((rest[0] as Tokens.HTML).raw);
+    if (separate) {
+      ({ color, icon } = separate);
+      rest = rest.slice(1);
+    }
+  }
   if (bodyText.trim() !== "") {
     state.foundId = null;
     const bodyBlocks = paragraphsAround(inlineNodes(Lexer.lexInline(bodyText), [], state));
@@ -1038,8 +1054,8 @@ function blockquoteBlocks(token: Tokens.Blockquote, state: State): PmNode[] {
     state.foundId = null;
     content.push(...bodyBlocks);
   }
-  content.push(...convertBlocks(token.tokens.slice(1), state));
-  return [{ type: "callout", attrs: { type: calloutType(header[1]!), ...(customTitle !== null ? { title: customTitle } : {}), ...(header[2] ? { fold: header[2] } : {}) }, content: content.length > 0 ? content : [{ type: "paragraph" }] }];
+  content.push(...convertBlocks(rest, state));
+  return [{ type: "callout", attrs: { type: calloutType(header[1]!), ...(customTitle !== null ? { title: customTitle } : {}), ...(header[2] ? { fold: header[2] } : {}), ...(color !== null ? { color } : {}), ...(icon !== null ? { icon } : {}) }, content: content.length > 0 ? content : [{ type: "paragraph" }] }];
 }
 
 /** 목록 항목 하나의 안쪽(`paragraph block*`)을 만든다. 글로 시작하지 않으면 빈 문단을 앞에 둔다. */

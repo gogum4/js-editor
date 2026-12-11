@@ -81,3 +81,72 @@ describe("calloutMeta", () => {
     expect(calloutMeta("tip", { tip: "✨" }).label).toBe(CALLOUT_META.tip.label);
   });
 });
+
+import {
+  CALLOUT_COLORS,
+  CALLOUT_SVG_ICON_NAMES,
+  CALLOUT_SVG_ICONS,
+  calloutMetaComment,
+  normalizeCalloutColor,
+  normalizeCalloutIcon,
+  parseCalloutMetaComment,
+  resolveCalloutIcon,
+} from "./callout.ts";
+
+describe("callout color", () => {
+  it("accepts the seven palette keys and ignores case and spaces", () => {
+    expect(CALLOUT_COLORS).toHaveLength(7);
+    for (const color of CALLOUT_COLORS) expect(normalizeCalloutColor(color)).toBe(color);
+    expect(normalizeCalloutColor("  Cyan ")).toBe("cyan");
+  });
+
+  it("returns null for anything else", () => {
+    for (const value of [undefined, null, 3, "", "teal", "#fff", "red; background:url(x)"]) expect(normalizeCalloutColor(value)).toBeNull();
+  });
+});
+
+describe("callout icon", () => {
+  it("has ten built-in vector icons made only of path data", () => {
+    expect(CALLOUT_SVG_ICON_NAMES).toHaveLength(10);
+    for (const paths of Object.values(CALLOUT_SVG_ICONS)) {
+      expect(paths.length).toBeGreaterThan(0);
+      for (const d of paths) expect(d).toMatch(/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s-]+$/);
+    }
+  });
+
+  it("accepts svg:<known name> and a single emoji", () => {
+    expect(normalizeCalloutIcon("svg:rocket")).toBe("svg:rocket");
+    for (const emoji of ["🚀", "⚠️", "👨‍👩‍👧", "🇰🇷", "1️⃣", "👍🏽"]) expect(normalizeCalloutIcon(emoji), emoji).toBe(emoji);
+    expect(normalizeCalloutIcon("  🚀 ")).toBe("🚀");
+  });
+
+  it("rejects unknown names, plain text, several emoji and markup", () => {
+    for (const value of [undefined, 1, "", "svg:", "svg:nope", "svg:__proto__", "svg:Rocket", "a", "ab", "🚀🚀", "🚀 x", "<b>", "\"🚀\"", "svg:rocket\"onload=1"]) {
+      expect(normalizeCalloutIcon(value), String(value)).toBeNull();
+    }
+  });
+
+  it("resolves to the own icon, or falls back to the kind's icon", () => {
+    expect(resolveCalloutIcon("svg:bug", "note")).toMatchObject({ kind: "svg", name: "bug" });
+    expect(resolveCalloutIcon("🚀", "note")).toEqual({ kind: "text", text: "🚀" });
+    expect(resolveCalloutIcon(null, "tip")).toEqual({ kind: "text", text: "💡" });
+    expect(resolveCalloutIcon("junk", "tip", { tip: "✨" })).toEqual({ kind: "text", text: "✨" });
+  });
+});
+
+describe("callout meta comment", () => {
+  it("writes nothing for defaults and a comment for custom values", () => {
+    expect(calloutMetaComment(null, null)).toBeNull();
+    expect(calloutMetaComment("teal", "junk")).toBeNull();
+    expect(calloutMetaComment("cyan", "🚀")).toBe("<!-- callout: color=cyan icon=🚀 -->");
+    expect(calloutMetaComment(null, "svg:star")).toBe("<!-- callout: icon=svg:star -->");
+  });
+
+  it("reads it back and ignores unknown keys and bad values", () => {
+    expect(parseCalloutMetaComment("<!-- callout: color=cyan icon=🚀 -->")).toEqual({ color: "cyan", icon: "🚀" });
+    expect(parseCalloutMetaComment("<!--callout:icon=svg:star future=1-->")).toEqual({ color: null, icon: "svg:star" });
+    expect(parseCalloutMetaComment("<!-- callout: color=teal icon=nope -->")).toEqual({ color: null, icon: null });
+    expect(parseCalloutMetaComment("<!-- something else -->")).toBeNull();
+    expect(parseCalloutMetaComment("text")).toBeNull();
+  });
+});

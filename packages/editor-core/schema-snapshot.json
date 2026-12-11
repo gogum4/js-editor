@@ -31,7 +31,9 @@
       "inline": false,
       "atom": false,
       "attrs": {
+        "color": "(필수)",
         "fold": "(필수)",
+        "icon": "(필수)",
         "id": "(필수)",
         "title": "(필수)",
         "type": "(필수)"

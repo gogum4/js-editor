@@ -80,7 +80,9 @@ function build(seed: number): PmNode {
     if (roll < 0.66 && depth < 2) {
       const title = r() < 0.4 ? pick(["제목", "두 단어 제목", "Title 1"]) : null;
       const fold = r() < 0.3 ? pick(["+", "-"]) : null;
-      return { type: "callout", attrs: { type: pick(CALLOUTS), ...(title !== null ? { title } : {}), ...(fold !== null ? { fold } : {}) }, content: [paragraph({ indent: null }), ...(r() < 0.3 ? [paragraph({ indent: null })] : [])].map(stripIndent) };
+      const color = r() < 0.3 ? pick(["blue", "cyan", "gray", "amber"]) : null;
+      const icon = r() < 0.3 ? pick(["svg:rocket", "svg:star", "🚀", "💡", "🇰🇷"]) : null;
+      return { type: "callout", attrs: { type: pick(CALLOUTS), ...(title !== null ? { title } : {}), ...(fold !== null ? { fold } : {}), ...(color !== null ? { color } : {}), ...(icon !== null ? { icon } : {}) }, content: [paragraph({ indent: null }), ...(r() < 0.3 ? [paragraph({ indent: null })] : [])].map(stripIndent) };
     }
     if (roll < 0.76 && depth < 2) return { type: "blockquote", content: [stripIndent(paragraph())] };
     if (roll < 0.86) {
