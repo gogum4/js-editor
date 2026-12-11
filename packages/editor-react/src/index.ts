@@ -19,3 +19,4 @@ export { TableToolbar } from "./hosts/TableToolbar";
 export { SelectionToolbar } from "./hosts/SelectionToolbar";
 export { FixedToolbar } from "./hosts/FixedToolbar";
 export { useMathHtml } from "./hooks/useMathHtml";
+export { Icon, ICON_NAMES, type IconName, type IconProps } from "./icons/Icon";
