@@ -17,7 +17,7 @@ const baselinePath = `${root}scripts/css-rules-baseline.json`;
  */
 const GROUPS = {
   app: ["src/index.css"],
-  packages: ["packages/editor-react/styles/ui.css", "packages/editor-react/styles/editor.css"],
+  packages: ["packages/editor-react/styles/tokens.css", "packages/editor-react/styles/ui.css", "packages/editor-react/styles/editor.css"],
 };
 
 /** 주석을 지운다. */

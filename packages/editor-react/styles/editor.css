@@ -104,9 +104,30 @@
   line-height: 1.4;
   margin-top: calc(0.9em * var(--md-heading-gap, 1));
 }
+.md-editor h4 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-top: calc(0.8em * var(--md-heading-gap, 1));
+}
+.md-editor h5 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--md-fg-muted);
+  margin-top: calc(0.8em * var(--md-heading-gap, 1));
+}
+.md-editor h6 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  color: var(--md-fg-muted);
+  margin-top: calc(0.8em * var(--md-heading-gap, 1));
+}
 /* 제목 위 간격은 앞에 아무 내용이 없는 첫 제목에는 두지 않는다(문서 맨 위에서 괜히 밀리지 않게).
    나머지 제목의 간격은 `--md-heading-gap`(배율, 기본 1)으로 소비자가 좁히거나 넓힌다. */
-.md-editor > :is(h1, h2, h3):first-child {
+.md-editor > :is(h1, h2, h3, h4, h5, h6):first-child {
   margin-top: 0;
 }
 .md-editor ul {
@@ -254,7 +275,7 @@
   cursor: pointer;
 }
 .md-editor .callout-icon > button:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--md-surface-hover);
 }
 .md-editor .callout-main {
   flex: 1;
@@ -275,7 +296,7 @@
   cursor: pointer;
 }
 .md-editor .callout-fold-toggle:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--md-surface-hover);
 }
 .md-editor .callout-title-input {
   flex: 1;
@@ -289,7 +310,7 @@
   color: inherit;
 }
 .md-editor .callout-title-input:focus {
-  outline: 2px solid rgba(37, 99, 235, 0.4);
+  outline: 2px solid var(--md-ring);
 }
 .md-editor .callout[data-collapsed="true"] .callout-content {
   display: none;
@@ -318,7 +339,7 @@
   background: var(--md-c-fff, #fff);
   border: 1px solid var(--md-c-e5e5e5, #e5e5e5);
   border-radius: 8px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--md-shadow-lg);
 }
 .md-editor .callout-menu button {
   display: flex;
@@ -374,7 +395,7 @@
 .md-editor .image-caption:hover,
 .md-editor .image-caption:focus {
   outline: none;
-  border-color: var(--md-border, rgba(0, 0, 0, 0.15));
+  border-color: var(--md-border-strong);
 }
 
 /* 코드 블록 막대(언어 선택·복사) */
@@ -427,7 +448,7 @@
 .md-editor .code-block-meta:focus {
   opacity: 1;
   outline: none;
-  border-color: var(--md-border, rgba(0, 0, 0, 0.15));
+  border-color: var(--md-border-strong);
 }
 .md-editor .code-block-actions {
   display: flex;
@@ -440,7 +461,7 @@
   cursor: pointer;
 }
 .md-editor .code-block-bar button:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--md-surface-hover);
 }
 /* 수식 그래프(plot) 그림 */
 .md-editor .plot-preview {
@@ -516,7 +537,7 @@
   background: var(--md-c-fff, #fff);
   border: 1px solid var(--md-c-e5e5e5, #e5e5e5);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--md-shadow-lg);
   color: var(--md-c-262626, #262626);
 }
 .md-editor .language-picker-popup input {
@@ -685,7 +706,7 @@
   border: 1px solid var(--md-c-e5e5e5, #e5e5e5);
   border-radius: 6px;
   background: var(--md-c-fff, #fff);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+  box-shadow: var(--md-shadow-md);
   font-size: 0.75rem;
   line-height: 1.2;
   white-space: nowrap;
@@ -904,7 +925,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: rgb(147 197 253 / 35%);
+  background: color-mix(in srgb, var(--md-ring) 35%, transparent);
   content: "";
   pointer-events: none;
 }
@@ -933,7 +954,7 @@
   border: 1px solid var(--md-c-e5e5e5, #e5e5e5);
   border-radius: 6px;
   background: var(--md-c-fff, #fff);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+  box-shadow: var(--md-shadow-md);
   font-size: 0.75rem;
   line-height: 1.2;
 }
@@ -1179,8 +1200,8 @@
   padding: 0.1em 0.4em;
   font: 0.85em ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
   color: inherit;
-  background: var(--md-subtle, rgba(0, 0, 0, 0.04));
-  border: 1px solid var(--md-border, rgba(0, 0, 0, 0.18));
+  background: var(--md-surface-2);
+  border: 1px solid var(--md-border-strong);
   border-bottom-width: 2px;
   border-radius: 5px;
   white-space: nowrap;
@@ -1303,7 +1324,7 @@
   border: 1px solid var(--md-c-e5e5e5, #e5e5e5);
   border-radius: 6px;
   background: var(--md-c-fff, #fff);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+  box-shadow: var(--md-shadow-md);
   font-size: 0.8rem;
   line-height: 1.2;
 }
@@ -1357,7 +1378,7 @@
   min-width: 20px;
   height: 20px;
   padding: 0;
-  border: 1px solid rgb(0 0 0 / 15%);
+  border: 1px solid var(--md-border-strong);
   border-radius: 50%;
 }
 .selection-toolbar button.selection-toolbar-clear {
@@ -1394,7 +1415,7 @@
   border: 1px solid var(--md-c-e5e5e5, #e5e5e5);
   border-radius: 10px;
   background: var(--md-c-f5f5f5, #f5f5f5);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--md-shadow-sm);
   font-size: 0.8rem;
   line-height: 1.2;
 }
@@ -1450,7 +1471,7 @@
   border: 1px solid var(--md-c-e5e5e5, #e5e5e5);
   border-radius: 6px;
   background: var(--md-c-fff, #fff);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+  box-shadow: var(--md-shadow-md);
 }
 .fixed-toolbar-menu button {
   display: block;

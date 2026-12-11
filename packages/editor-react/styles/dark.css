@@ -63,16 +63,11 @@
   --md-c-f0fff4: #0f2a17;
   --md-c-735c0f: #f0d58c;
 
-  /* 메뉴·편집 창(`ui.css`)의 색 */
-  --md-c-oklch-98-5-0-none: oklch(22% 0 none);
-  --md-c-oklch-97-0-none: oklch(26% 0 none);
-  --md-c-oklch-92-2-0-none: oklch(32% 0 none);
-  --md-c-oklch-70-8-0-none: oklch(60% 0 none);
-  --md-c-oklch-55-6-0-none: oklch(70% 0 none);
-  --md-c-oklch-43-9-0-none: oklch(80% 0 none);
-  --md-c-oklch-37-1-0-none: oklch(86% 0 none);
-  --md-c-oklch-26-9-0-none: oklch(96% 0 none);
-  --md-c-oklch-57-7-0-245-27-325: oklch(70% 0.19 22);
+
+  /* 그림자는 어두운 바탕에서 더 짙어야 떠 보인다(시맨틱 토큰, `tokens.css`) */
+  --md-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.4);
+  --md-shadow-md: 0 2px 8px rgb(0 0 0 / 0.5);
+  --md-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
 }
 
 /* mermaid가 그린 그림은 밝은 테마의 SVG라서 어두운 바탕에서는 색을 뒤집는다(색상은 되돌려 파랑이 주황이 되지 않게). */

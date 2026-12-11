@@ -1,0 +1,68 @@
+/* 시맨틱 토큰 — 본문(`editor.css`)·메뉴·편집 창(`ui.css`)이 읽는 단일 색·모양 체계.
+   값은 기존 `--md-c-<밝은 값>` 토큰을 한 번 거쳐 정해진다(`--md-surface: var(--md-c-fff, #fff)`).
+   그래서 ① 다크 모드(`dark.css`가 `--md-c-*`를 뒤집는다)와 ② 이미 `--md-c-*`로 색을 입힌 소비자(노트 앱의 스킨)가 아무것도 고치지 않아도 그대로 따라온다.
+   소비자가 새로 맞추려면 `--md-c-*` 대신 아래 이름을 직접 덮어써도 된다(`:root { --md-accent: #7c3aed; }`).
+   메뉴·편집 창은 body에 뜨므로 `:root`에서 정한다. 다크 모드를 조상 한 곳(`.dark` 등)에만 켠 경우를 위해 그 선택자에서도 다시 정한다(값이 그 자리에서 다시 풀린다).
+   편집기 본문이 아닌 읽기 전용 렌더러(`editor-render`, `.md-doc`)는 자기 변수(`--md-fg`·`--md-border` 등)를 그 안에서 따로 두므로 서로 영향을 주지 않는다. */
+:root,
+[data-md-theme="dark"],
+.dark {
+  /* 표면·경계 */
+  --md-bg: var(--md-c-fff, #fff);
+  --md-surface: var(--md-c-fff, #fff);
+  --md-surface-2: var(--md-c-fafafa, #fafafa);
+  /* 글자색 위에 옅게 깔리는 호버 바탕: 밝은 모드에서는 어두운 막, 어두운 모드에서는 밝은 막이 되어 어느 쪽에서도 보인다. */
+  --md-surface-hover: color-mix(in srgb, currentColor 7%, transparent);
+  --md-border: var(--md-c-e5e5e5, #e5e5e5);
+  --md-border-strong: var(--md-c-d4d4d4, #d4d4d4);
+
+  /* 글자 */
+  --md-fg: var(--md-c-262626, #262626);
+  --md-fg-muted: var(--md-c-737373, #737373);
+  --md-fg-faint: var(--md-c-a3a3a3, #a3a3a3);
+
+  /* 강조·상태 */
+  --md-accent: var(--md-c-2563eb, #2563eb);
+  --md-accent-soft: var(--md-c-dbeafe, #dbeafe);
+  --md-accent-fg: var(--md-c-fff, #fff);
+  --md-danger: var(--md-c-dc2626, #dc2626);
+  --md-danger-soft: var(--md-c-fef2f2, #fef2f2);
+  --md-ring: var(--md-c-93c5fd, #93c5fd);
+
+  /* 형태·고도 */
+  --md-radius-sm: 0.25rem;
+  --md-radius-md: 0.375rem;
+  --md-radius-lg: 0.5rem;
+  --md-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.08);
+  --md-shadow-md: 0 2px 8px rgb(0 0 0 / 0.12);
+  --md-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+/* 키보드 초점 링. 마우스로 누를 때는 나타나지 않는다(`:focus-visible`). 본문 안 부품과 body에 뜨는 메뉴·편집 창이 같은 모양을 쓴다.
+   구체적인 규칙이 이미 자기 초점 모양을 정한 곳(캡션 입력칸 등)은 선택자가 더 세서 그대로 이긴다. */
+:where(.md-editor, .md-card, .md-menu, .md-latex, .selection-toolbar, .fixed-toolbar, .md-block-handle)
+  :is(button, input, textarea, select, summary, [role="button"], a[href]):focus-visible,
+:where(.md-block-handle):focus-visible {
+  outline: 2px solid var(--md-ring);
+  outline-offset: 1px;
+}
+
+/* 움직임을 줄이도록 설정한 사용자에게는 전환·애니메이션을 끈다.
+   `transition-duration: 0.01ms`로 줄이는 흔한 방식은 전환이 없던 요소에도 아주 짧은 전환을 만들어(기본 `transition-property: all`)
+   스타일이 바뀐 직후의 계산값이 옛 값으로 읽히므로, 아예 `none`으로 끈다. */
+@media (prefers-reduced-motion: reduce) {
+  .md-editor *,
+  .md-editor *::before,
+  .md-editor *::after,
+  .md-card,
+  .md-card *,
+  .md-menu,
+  .md-menu *,
+  .md-latex,
+  .md-latex *,
+  .md-block-handle {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
