@@ -324,11 +324,30 @@
   line-height: 1.5;
   color: var(--md-fg-muted);
 }
-.md-menu-badge.is-keyword,
-.md-menu-badge.is-type,
+.md-menu-badge.is-keyword {
+  background: var(--md-note-bg);
+  color: var(--md-note-fg);
+  box-shadow: inset 0 0 0 1px var(--md-note-bd);
+}
+.md-menu-badge.is-builtin {
+  background: var(--md-imp-bg);
+  color: var(--md-imp-fg);
+  box-shadow: inset 0 0 0 1px var(--md-imp-bd);
+}
+.md-menu-badge.is-type {
+  background: var(--md-tip-bg);
+  color: var(--md-tip-fg);
+  box-shadow: inset 0 0 0 1px var(--md-tip-bd);
+}
+.md-menu-badge.is-literal {
+  background: var(--md-warn-bg);
+  color: var(--md-warn-fg);
+  box-shadow: inset 0 0 0 1px var(--md-warn-bd);
+}
 .md-menu-badge.is-diagram {
-  background: var(--md-accent-soft);
-  color: var(--md-accent);
+  background: var(--md-cyan-bg);
+  color: var(--md-cyan-fg);
+  box-shadow: inset 0 0 0 1px var(--md-cyan-bd);
 }
 .md-menu-completion .md-menu-item {
   align-items: baseline;

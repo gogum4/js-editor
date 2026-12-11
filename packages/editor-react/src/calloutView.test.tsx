@@ -7,6 +7,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { memoryPorts } from "@gogum4/editor-core";
+import { CALLOUT_SVG_ICONS } from "@gogum4/editor-schema/callout";
 import { EditorPortsProvider } from "./context";
 import { createReactExtensions } from "./createReactExtensions";
 
@@ -63,16 +64,18 @@ describe("콜아웃 꾸미기 패널", () => {
     expect(document.querySelector(".callout")!.hasAttribute("data-callout-color")).toBe(false);
   });
 
-  it("벡터 아이콘을 고르면 배지가 SVG로 바뀌고, 기본으로 되돌리면 종류의 이모지다", async () => {
+  it("벡터 아이콘을 고르면 배지 SVG가 바뀌고, 기본으로 되돌리면 종류의 기본 SVG다", async () => {
     const e = await mount({ type: "tip" });
-    expect(document.querySelector("[data-callout-badge]")!.textContent).toBe("💡");
+    // 기본 아이콘은 종류의 내장 SVG(`tip` → 전구)다.
+    const tipPath = document.querySelector("[data-callout-badge] svg.callout-svg path")!.getAttribute("d");
+    expect(tipPath).toBe(CALLOUT_SVG_ICONS.tip[0]);
     await openPanel();
-    await click('[data-icon="svg:rocket"]');
-    expect(calloutAttrs(e).icon).toBe("svg:rocket");
+    await click('[data-icon="svg:bolt"]');
+    expect(calloutAttrs(e).icon).toBe("svg:bolt");
     expect(document.querySelector("[data-callout-badge] svg.callout-svg")).not.toBeNull();
     await click('[data-icon="default"]');
     expect(calloutAttrs(e).icon).toBeNull();
-    expect(document.querySelector("[data-callout-badge]")!.textContent).toBe("💡");
+    expect(document.querySelector("[data-callout-badge] svg.callout-svg path")!.getAttribute("d")).toBe(tipPath);
   });
 
   it("이모지는 빠른 선택이나 직접 입력으로 정하고, 이모지가 아닌 글은 안내만 보인다", async () => {
@@ -131,12 +134,12 @@ describe("콜아웃 HTML 속성", () => {
     const e = await mount({ type: "note" });
     expect(e.getHTML()).not.toContain("data-callout-color");
     expect(e.getHTML()).not.toContain("data-callout-icon");
-    act(() => void e.commands.updateAttributes("callout", { color: "gray", icon: "svg:bug" }));
+    act(() => void e.commands.updateAttributes("callout", { color: "slate", icon: "svg:bolt" }));
     const html = e.getHTML();
-    expect(html).toContain('data-callout-color="gray"');
-    expect(html).toContain('data-callout-icon="svg:bug"');
+    expect(html).toContain('data-callout-color="slate"');
+    expect(html).toContain('data-callout-icon="svg:bolt"');
     e.commands.setContent(html);
-    expect(calloutAttrs(e)).toMatchObject({ color: "gray", icon: "svg:bug" });
+    expect(calloutAttrs(e)).toMatchObject({ color: "slate", icon: "svg:bolt" });
     // 이상한 값은 읽을 때 걸러진다
     e.commands.setContent('<div data-callout="note" data-callout-color="teal" data-callout-icon="x&quot;"><p>a</p></div>');
     expect(calloutAttrs(e)).toMatchObject({ color: null, icon: null });

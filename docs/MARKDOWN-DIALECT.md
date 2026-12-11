@@ -142,7 +142,7 @@ GFM 표는 병합 셀, 머리글 없는 표, 셀 안의 여러 블록을 표현�
   > <!-- callout: color=cyan icon=🚀 -->
   > 본문
   ```
-  - `color`는 `blue`·`green`·`purple`·`amber`·`red`·`cyan`·`gray` 7종, `icon`은 `svg:<내장 이름>`(`info`·`lightbulb`·`alert`·`ban`·`check`·`help`·`bug`·`rocket`·`star`·`bookmark`)이나 **이모지 한 개**다. 그 밖의 값·모르는 키는 읽을 때 무시한다(`parseCalloutMetaComment`).
+  - `color`는 `blue`·`emerald`·`purple`·`amber`·`rose`·`cyan`·`slate` 7종, `icon`은 `svg:<내장 이름>`(`info`·`tip`·`important`·`warn`·`caution`·`star`·`bookmark`·`checkCirc`·`bolt`·`term`)이나 **이모지 한 개**다. 그 밖의 값·모르는 키는 읽을 때 무시한다(`parseCalloutMetaComment`).
   - 다른 Markdown 앱에서는 주석이 보이지 않아 색·아이콘만 기본 모양이 된다(내용은 그대로). 본문 중간의 같은 모양 주석은 메타가 아니라 일반 HTML 주석이다.
   - 같은 값이 HTML에서는 `data-callout-color`·`data-callout-icon` 속성이다(기본값이면 내보내지 않는다).
 - Obsidian에서 정의하지 않은 이름은 기본 노트 모양으로 보이지만 내용은 그대로 읽힌다.

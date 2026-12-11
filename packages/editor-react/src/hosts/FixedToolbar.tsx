@@ -5,9 +5,8 @@ import {
   filterSlashItems,
   isColorSlashItem,
   runSlashCommand,
-  SLASH_CATEGORIES,
-  slashCategoryOf,
-  type SlashCategory,
+  slashCategoriesOf,
+  slashItemCategory,
   type SlashItem,
 } from "@gogum4/editor-core";
 import type { AnchorRect } from "@gogum4/editor-schema/menuPosition";
@@ -411,7 +410,7 @@ function InsertMenu({
   items: readonly SlashItem[];
   labelOf: (item: SlashItem) => string;
   descriptionOf: (item: SlashItem) => string;
-  categories: Readonly<Record<SlashCategory, string>>;
+  categories: Readonly<Record<string, string>>;
   label: string;
   filterLabel: string;
   filterPlaceholder: string;
@@ -425,10 +424,10 @@ function InsertMenu({
   const listRef = useRef<HTMLUListElement>(null);
 
   // 검색어가 없으면 분류 구역으로 묶고(색상 항목은 뺀다), 있으면 점수순 한 줄 목록.
-  const sections: Array<{ category: SlashCategory | null; items: SlashItem[] }> = [];
+  const sections: Array<{ category: string | null; items: SlashItem[] }> = [];
   if (query.trim() === "") {
-    for (const category of SLASH_CATEGORIES) {
-      const inCategory = items.filter((item) => slashCategoryOf(item.id) === category && !isColorSlashItem(item.id));
+    for (const category of slashCategoriesOf(items)) {
+      const inCategory = items.filter((item) => slashItemCategory(item) === category && !isColorSlashItem(item.id));
       if (inCategory.length > 0) sections.push({ category, items: inCategory });
     }
   } else {
@@ -470,8 +469,8 @@ function InsertMenu({
         <ul id="md-insert-list" ref={listRef} role="menu" aria-label={label}>
           {sections.map((section) => (
             <li key={section.category ?? "found"} role="none">
-              {section.category && <div className="md-menu-heading">{categories[section.category]}</div>}
-              <ul role="group" aria-label={section.category ? categories[section.category] : undefined}>
+              {section.category && <div className="md-menu-heading">{categories[section.category] ?? section.category}</div>}
+              <ul role="group" aria-label={section.category ? (categories[section.category] ?? section.category) : undefined}>
                 {section.items.map((item) => {
                   index += 1;
                   const at = index;

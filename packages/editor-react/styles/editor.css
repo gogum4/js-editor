@@ -404,7 +404,6 @@
 
 /* 콜아웃: 왼쪽 4px 강조 바와 틴트 아이콘 배지. 종류가 기본 색을 정하고, `data-callout-color`가 있으면 그 색이 이긴다. */
 .md-editor .callout {
-  --callout-accent: var(--md-c-a3a3a3, #a3a3a3);
   display: flex;
   gap: 0.6rem;
   margin: 0.7em 0;
@@ -481,76 +480,103 @@
 .md-editor .callout-content > :first-child {
   margin-top: 0;
 }
-.md-editor .callout-note {
-  --callout-accent: var(--md-c-3b82f6, #3b82f6);
-  background: var(--md-c-eff6ff, #eff6ff);
-  border-color: var(--md-c-bfdbfe, #bfdbfe);
+/* 종류가 정하는 색(Obsidian 이름 포함). 개별 `data-callout-color`가 아래에서 이긴다. 모르는 이름은 슬레이트. */
+.md-editor .callout {
+  --callout-accent: var(--md-slate-fg);
+  background: var(--md-slate-bg);
+  border-color: var(--md-slate-bd);
   border-left-color: var(--callout-accent);
 }
-.md-editor .callout-tip {
-  --callout-accent: var(--md-c-22c55e, #22c55e);
-  background: var(--md-c-f0fdf4, #f0fdf4);
-  border-color: var(--md-c-bbf7d0, #bbf7d0);
+.md-editor .callout-note,
+.md-editor .callout-info,
+.md-editor .callout-todo {
+  --callout-accent: var(--md-note-fg);
+  background: var(--md-note-bg);
+  border-color: var(--md-note-bd);
   border-left-color: var(--callout-accent);
 }
-.md-editor .callout-important {
-  --callout-accent: var(--md-c-a855f7, #a855f7);
-  background: var(--md-c-faf5ff, #faf5ff);
-  border-color: var(--md-c-e9d5ff, #e9d5ff);
+.md-editor .callout-tip,
+.md-editor .callout-success {
+  --callout-accent: var(--md-tip-fg);
+  background: var(--md-tip-bg);
+  border-color: var(--md-tip-bd);
+  border-left-color: var(--callout-accent);
+}
+.md-editor .callout-important,
+.md-editor .callout-question,
+.md-editor .callout-example {
+  --callout-accent: var(--md-imp-fg);
+  background: var(--md-imp-bg);
+  border-color: var(--md-imp-bd);
   border-left-color: var(--callout-accent);
 }
 .md-editor .callout-warning {
-  --callout-accent: var(--md-c-f59e0b, #f59e0b);
-  background: var(--md-c-fffbeb, #fffbeb);
-  border-color: var(--md-c-fde68a, #fde68a);
+  --callout-accent: var(--md-warn-fg);
+  background: var(--md-warn-bg);
+  border-color: var(--md-warn-bd);
   border-left-color: var(--callout-accent);
 }
-.md-editor .callout-caution {
-  --callout-accent: var(--md-c-ef4444, #ef4444);
-  background: var(--md-c-fef2f2, #fef2f2);
-  border-color: var(--md-c-fecaca, #fecaca);
+.md-editor .callout-caution,
+.md-editor .callout-failure,
+.md-editor .callout-danger,
+.md-editor .callout-bug {
+  --callout-accent: var(--md-err-fg);
+  background: var(--md-err-bg);
+  border-color: var(--md-err-bd);
+  border-left-color: var(--callout-accent);
+}
+.md-editor .callout-abstract {
+  --callout-accent: var(--md-cyan-fg);
+  background: var(--md-cyan-bg);
+  border-color: var(--md-cyan-bd);
+  border-left-color: var(--callout-accent);
+}
+.md-editor .callout-quote {
+  --callout-accent: var(--md-slate-fg);
+  background: var(--md-slate-bg);
+  border-color: var(--md-slate-bd);
   border-left-color: var(--callout-accent);
 }
 .md-editor .callout[data-callout-color="blue"] {
-  --callout-accent: var(--md-c-3b82f6, #3b82f6);
-  background: var(--md-c-eff6ff, #eff6ff);
-  border-color: var(--md-c-bfdbfe, #bfdbfe);
+  --callout-accent: var(--md-note-fg);
+  background: var(--md-note-bg);
+  border-color: var(--md-note-bd);
   border-left-color: var(--callout-accent);
 }
-.md-editor .callout[data-callout-color="green"] {
-  --callout-accent: var(--md-c-22c55e, #22c55e);
-  background: var(--md-c-f0fdf4, #f0fdf4);
-  border-color: var(--md-c-bbf7d0, #bbf7d0);
+.md-editor .callout[data-callout-color="emerald"] {
+  --callout-accent: var(--md-tip-fg);
+  background: var(--md-tip-bg);
+  border-color: var(--md-tip-bd);
   border-left-color: var(--callout-accent);
 }
 .md-editor .callout[data-callout-color="purple"] {
-  --callout-accent: var(--md-c-a855f7, #a855f7);
-  background: var(--md-c-faf5ff, #faf5ff);
-  border-color: var(--md-c-e9d5ff, #e9d5ff);
+  --callout-accent: var(--md-imp-fg);
+  background: var(--md-imp-bg);
+  border-color: var(--md-imp-bd);
   border-left-color: var(--callout-accent);
 }
 .md-editor .callout[data-callout-color="amber"] {
-  --callout-accent: var(--md-c-f59e0b, #f59e0b);
-  background: var(--md-c-fffbeb, #fffbeb);
-  border-color: var(--md-c-fde68a, #fde68a);
+  --callout-accent: var(--md-warn-fg);
+  background: var(--md-warn-bg);
+  border-color: var(--md-warn-bd);
   border-left-color: var(--callout-accent);
 }
-.md-editor .callout[data-callout-color="red"] {
-  --callout-accent: var(--md-c-ef4444, #ef4444);
-  background: var(--md-c-fef2f2, #fef2f2);
-  border-color: var(--md-c-fecaca, #fecaca);
+.md-editor .callout[data-callout-color="rose"] {
+  --callout-accent: var(--md-err-fg);
+  background: var(--md-err-bg);
+  border-color: var(--md-err-bd);
   border-left-color: var(--callout-accent);
 }
 .md-editor .callout[data-callout-color="cyan"] {
-  --callout-accent: var(--md-c-06b6d4, #06b6d4);
-  background: var(--md-c-ecfeff, #ecfeff);
-  border-color: var(--md-c-a5f3fc, #a5f3fc);
+  --callout-accent: var(--md-cyan-fg);
+  background: var(--md-cyan-bg);
+  border-color: var(--md-cyan-bd);
   border-left-color: var(--callout-accent);
 }
-.md-editor .callout[data-callout-color="gray"] {
-  --callout-accent: var(--md-c-a3a3a3, #a3a3a3);
-  background: var(--md-c-f5f5f5, #f5f5f5);
-  border-color: var(--md-c-e5e5e5, #e5e5e5);
+.md-editor .callout[data-callout-color="slate"] {
+  --callout-accent: var(--md-slate-fg);
+  background: var(--md-slate-bg);
+  border-color: var(--md-slate-bd);
   border-left-color: var(--callout-accent);
 }
 
@@ -642,25 +668,25 @@
   border-color: var(--md-danger);
 }
 .callout-picker button.callout-swatch[data-color="blue"] {
-  --callout-accent: var(--md-c-3b82f6, #3b82f6);
+  --callout-accent: var(--md-note-fg);
 }
-.callout-picker button.callout-swatch[data-color="green"] {
-  --callout-accent: var(--md-c-22c55e, #22c55e);
+.callout-picker button.callout-swatch[data-color="emerald"] {
+  --callout-accent: var(--md-tip-fg);
 }
 .callout-picker button.callout-swatch[data-color="purple"] {
-  --callout-accent: var(--md-c-a855f7, #a855f7);
+  --callout-accent: var(--md-imp-fg);
 }
 .callout-picker button.callout-swatch[data-color="amber"] {
-  --callout-accent: var(--md-c-f59e0b, #f59e0b);
+  --callout-accent: var(--md-warn-fg);
 }
-.callout-picker button.callout-swatch[data-color="red"] {
-  --callout-accent: var(--md-c-ef4444, #ef4444);
+.callout-picker button.callout-swatch[data-color="rose"] {
+  --callout-accent: var(--md-err-fg);
 }
 .callout-picker button.callout-swatch[data-color="cyan"] {
-  --callout-accent: var(--md-c-06b6d4, #06b6d4);
+  --callout-accent: var(--md-cyan-fg);
 }
-.callout-picker button.callout-swatch[data-color="gray"] {
-  --callout-accent: var(--md-c-a3a3a3, #a3a3a3);
+.callout-picker button.callout-swatch[data-color="slate"] {
+  --callout-accent: var(--md-slate-fg);
 }
 .callout-picker-hint {
   margin: 0;

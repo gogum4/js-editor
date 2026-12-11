@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 
-import { isColorSlashItem, SLASH_CATEGORIES, slashCategoryOf } from "@gogum4/editor-core";
-import type { SlashCategory, SlashItem } from "@gogum4/editor-core";
+import { isColorSlashItem, slashCategoriesOf, slashItemCategory } from "@gogum4/editor-core";
+import type { SlashItem } from "@gogum4/editor-core";
 import { useEditorStrings } from "../context";
 import { Icon } from "../icons/Icon";
 import { slashHint, slashIcon } from "../icons/slashIcons";
@@ -20,14 +20,14 @@ export interface SlashMenuHandle {
 }
 
 /** 메뉴의 한 줄: 항목, 분류 머리글, 접힌 색상 그룹. 키보드로 움직이는 것(`navigable`)은 머리글을 뺀 줄이다. */
-type Row = { kind: "heading"; category: SlashCategory } | { kind: "item"; item: SlashItem } | { kind: "colors"; count: number };
+type Row = { kind: "heading"; category: string } | { kind: "item"; item: SlashItem } | { kind: "colors"; count: number };
 
 /** 빈 검색어: 분류별 구역, 글자색·배경색 항목은 한 줄로 접는다(펼치면 그 분류 안에 나온다). 검색어가 있으면 머리글 없이 그대로. */
 function buildRows(items: readonly SlashItem[], query: string, colorsOpen: boolean): Row[] {
   if (query.trim() !== "") return items.map((item) => ({ kind: "item", item }));
   const rows: Row[] = [];
-  for (const category of SLASH_CATEGORIES) {
-    const inCategory = items.filter((item) => slashCategoryOf(item.id) === category);
+  for (const category of slashCategoriesOf(items)) {
+    const inCategory = items.filter((item) => slashItemCategory(item) === category);
     if (inCategory.length === 0) continue;
     rows.push({ kind: "heading", category });
     const colors = inCategory.filter((item) => isColorSlashItem(item.id));
@@ -127,7 +127,7 @@ export const SlashMenuList = forwardRef<SlashMenuHandle, SlashMenuListProps>(fun
           if (row.kind === "heading") {
             return (
               <li key={`h-${row.category}`} role="presentation" className="md-menu-heading">
-                {strings.slash.categories[row.category]}
+                {(strings.slash.categories as Readonly<Record<string, string>>)[row.category] ?? row.category}
               </li>
             );
           }

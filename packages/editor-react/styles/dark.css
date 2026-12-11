@@ -38,27 +38,16 @@
 
   /* 콜아웃(바탕·테두리): 정보 · 팁 · 중요 · 경고 · 주의 */
   --md-c-eff6ff: #172554;
-  --md-c-bfdbfe: #1e3a8a;
   --md-c-f0fdf4: #052e16;
   --md-c-fef08a: #713f12;
   --md-c-166534: #86efac;
-  --md-c-bbf7d0: #166534;
-  --md-c-faf5ff: #3b0764;
-  --md-c-e9d5ff: #6b21a8;
-  --md-c-fffbeb: #451a03;
-  --md-c-fde68a: #92400e;
   --md-c-fef2f2: #450a0a;
   /* 콜아웃 색(개별 `color`)의 강조·청록 */
   --md-c-22c55e: #4ade80;
   --md-c-a855f7: #c084fc;
   --md-c-f59e0b: #fbbf24;
-  --md-c-ef4444: #f87171;
-  --md-c-06b6d4: #22d3ee;
   /* 할 일 상태 색: 미룸(슬레이트) */
   --md-c-64748b: #94a3b8;
-  --md-c-ecfeff: #083344;
-  --md-c-a5f3fc: #155e75;
-  --md-c-fecaca: #991b1b;
 
   /* 코드 구문 강조(GitHub 어두운 테마) */
   --md-c-d73a49: #f97583;

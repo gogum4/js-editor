@@ -130,9 +130,9 @@ describe("내용", () => {
 
   it("개별 색·아이콘을 속성으로 내보내고, 벡터 아이콘은 path로 그린다", () => {
     const callout = (attrs: Record<string, unknown>) => doc({ type: "callout", attrs: { type: "note", ...attrs }, content: [p(t("내용"))] });
-    const custom = html(callout({ color: "cyan", icon: "svg:rocket" }));
+    const custom = html(callout({ color: "cyan", icon: "svg:star" }));
     expect(custom).toContain('data-callout-color="cyan"');
-    expect(custom).toContain('data-callout-icon="svg:rocket"');
+    expect(custom).toContain('data-callout-icon="svg:star"');
     expect(custom).toContain("<svg");
     expect(custom).toContain("<path");
     const emoji = html(callout({ icon: "🚀" }));
