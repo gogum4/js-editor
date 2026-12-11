@@ -91,6 +91,13 @@ export const enStrings: EditorStrings = {
     syntaxError: "Check the plot expressions",
     empty: "Type an expression to see the plot. Example: y = sin(x)",
     dragHint: "Drag to rotate · double-click to reset the view",
+    rotateBadge: "Drag to rotate",
+    actions: "Plot actions",
+    resetView: "Reset view",
+    enlarge: "Enlarge",
+    copySvg: "Copy SVG",
+    copied: "Copied",
+    copyFailed: "Copy failed",
     error: ({ code, line, name }) => {
       const where = line > 0 ? `Line ${line}: ` : "";
       switch (code) {
@@ -205,7 +212,15 @@ export const enStrings: EditorStrings = {
       actualSize: "Actual size",
       close: "Close",
       diagram: "Diagram",
+      bgLabel: "Background",
+      bgDark: "Dark",
+      bgLight: "Light",
+      bgTransparent: "Transparent",
+      saveSvg: "Save SVG",
+      savePng: "Save PNG",
+      saveFailed: "Couldn't save",
     },
+    preview: { actions: "Diagram actions", enlarge: "Enlarge", copySvg: "Copy SVG", copied: "Copied", copyFailed: "Copy failed", hideCode: "Hide code", showCode: "Show code" },
   },
   footnote: {
     heading: "Footnotes",
@@ -319,11 +334,12 @@ export const enStrings: EditorStrings = {
     captionPlaceholder: "Add a caption…",
     groups: { rows: "Rows", columns: "Columns", cells: "Cells", align: "Column alignment", table: "Table" },
     confirmDelete: "Delete table?",
+    edge: { addRow: "Add row", addColumn: "Add column" },
   },
   blockHandle: {
     label: "Drag to move block · click for block menu (Alt+Shift+↑/↓ also moves)",
     add: "Add block below",
     menu: { label: "Block menu", duplicate: "Duplicate", turnInto: "Turn into", moveUp: "Move up", moveDown: "Move down", delete: "Delete", back: "Back" },
   },
-  toggle: { expandLabel: "Expand toggle", collapseLabel: "Collapse toggle", expandTitle: "Expand", collapseTitle: "Collapse" },
+  toggle: { expandLabel: "Expand toggle", collapseLabel: "Collapse toggle", expandTitle: "Expand", collapseTitle: "Collapse", hiddenCount: (count) => (count === 1 ? "1 block" : `${count} blocks`) },
 };

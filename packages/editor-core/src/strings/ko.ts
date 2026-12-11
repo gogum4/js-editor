@@ -62,6 +62,13 @@ export const koStrings: EditorStrings = {
     syntaxError: "그래프 식을 확인해 주세요",
     empty: "식을 입력하면 그래프가 표시됩니다. 예: y = sin(x)",
     dragHint: "끌어서 돌리고, 더블클릭하면 처음 시점으로",
+    rotateBadge: "드래그로 회전",
+    actions: "그래프 동작",
+    resetView: "시점 초기화",
+    enlarge: "크게 보기",
+    copySvg: "SVG 복사",
+    copied: "복사됨",
+    copyFailed: "복사 실패",
     error: ({ code, line, name }) => {
       const where = line > 0 ? `${line}번째 줄: ` : "";
       switch (code) {
@@ -176,7 +183,15 @@ export const koStrings: EditorStrings = {
       actualSize: "원래 크기",
       close: "닫기",
       diagram: "다이어그램",
+      bgLabel: "배경",
+      bgDark: "어둡게",
+      bgLight: "밝게",
+      bgTransparent: "투명",
+      saveSvg: "SVG 저장",
+      savePng: "PNG 저장",
+      saveFailed: "저장하지 못했어요",
     },
+    preview: { actions: "다이어그램 동작", enlarge: "크게 보기", copySvg: "SVG 복사", copied: "복사됨", copyFailed: "복사 실패", hideCode: "코드 접기", showCode: "코드 보기" },
   },
   footnote: {
     heading: "각주",
@@ -290,11 +305,12 @@ export const koStrings: EditorStrings = {
     captionPlaceholder: "표 설명 추가…",
     groups: { rows: "행", columns: "열", cells: "셀", align: "열 정렬", table: "표" },
     confirmDelete: "정말 삭제?",
+    edge: { addRow: "행 추가", addColumn: "열 추가" },
   },
   blockHandle: {
     label: "끌어서 블록 옮기기 · 누르면 블록 메뉴 (Alt+Shift+↑/↓로도 이동)",
     add: "아래에 블록 추가",
     menu: { label: "블록 메뉴", duplicate: "복제", turnInto: "블록 종류 바꾸기", moveUp: "위로 이동", moveDown: "아래로 이동", delete: "삭제", back: "뒤로" },
   },
-  toggle: { expandLabel: "토글 펼치기", collapseLabel: "토글 접기", expandTitle: "펼치기", collapseTitle: "접기" },
+  toggle: { expandLabel: "토글 펼치기", collapseLabel: "토글 접기", expandTitle: "펼치기", collapseTitle: "접기", hiddenCount: (count) => `블록 ${count}개` },
 };

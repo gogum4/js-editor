@@ -105,13 +105,41 @@ export interface EditorStrings {
     emptyError: string;
     empty: string;
     loading: string;
-    viewer: { fitShort: string; label: string; hint: string; zoomOut: string; zoomIn: string; fit: string; actualSize: string; close: string; diagram: string };
+    viewer: {
+      fitShort: string;
+      label: string;
+      hint: string;
+      zoomOut: string;
+      zoomIn: string;
+      fit: string;
+      actualSize: string;
+      close: string;
+      diagram: string;
+      /** 배경 전환(어두움·밝음·투명)과 내보내기. */
+      bgLabel: string;
+      bgDark: string;
+      bgLight: string;
+      bgTransparent: string;
+      saveSvg: string;
+      savePng: string;
+      saveFailed: string;
+    };
+    /** 그림 위에 마우스를 올리면 뜨는 동작 알약. */
+    preview: { actions: string; enlarge: string; copySvg: string; copied: string; copyFailed: string; hideCode: string; showCode: string };
   };
   /** 수식 그래프(` ```plot ` 코드 블록)의 화면 글. `error`는 식·줄 오류를 사람이 읽는 문장으로. */
   plot: {
     syntaxError: string;
     empty: string;
     dragHint: string;
+    /** 3D 그래프의 안내 배지와 동작 알약. */
+    rotateBadge: string;
+    actions: string;
+    resetView: string;
+    enlarge: string;
+    copySvg: string;
+    copied: string;
+    copyFailed: string;
     error: (error: { code: string; line: number; name?: string }) => string;
   };
   /** 추가 문법(`createCoreExtensions({ extras })`)의 화면 글. `items`는 슬래시 메뉴 항목의 이름·설명이다. */
@@ -217,6 +245,8 @@ export interface EditorStrings {
     groups: Readonly<Record<"rows" | "columns" | "cells" | "align" | "table", string>>;
     /** 표 삭제를 한 번 더 확인하는 단추의 글. */
     confirmDelete: string;
+    /** 표 가장자리에 마우스를 올리면 뜨는 `+ 행`·`+ 열` 단추. */
+    edge: { addRow: string; addColumn: string };
   };
   /** 블록 왼쪽에 뜨는 끌기 핸들. */
   blockHandle: {
@@ -259,5 +289,5 @@ export interface EditorStrings {
   };
   /** 에디터 위에 늘 보이는 서식 막대(`FixedToolbar`). 단추 이름은 `selection.marks`·`slash.items`의 글을 다시 쓴다. */
   fixed: { toolbar: string; undo: string; redo: string; blockType: string; insert: string; insertMenu: string; filterLabel: string; filterPlaceholder: string; noMatch: string; align: string };
-  toggle: { expandLabel: string; collapseLabel: string; expandTitle: string; collapseTitle: string };
+  toggle: { expandLabel: string; collapseLabel: string; expandTitle: string; collapseTitle: string; hiddenCount: (count: number) => string };
 }
