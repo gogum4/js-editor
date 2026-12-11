@@ -38,7 +38,8 @@
   --md-slate-border: #d4d4d8;
   --md-slate-fg: #3f3f46;
   color: var(--md-fg);
-  line-height: 1.75;
+  --md-line: 1.75;
+  line-height: var(--md-line);
   overflow-wrap: anywhere;
 }
 
@@ -454,12 +455,16 @@
   gap: 0.5em;
   align-items: flex-start;
 }
-.md-doc .task-item > input {
-  margin-top: 0.45em;
-}
 .md-doc .task-item > div {
   flex: 1;
   min-width: 0;
+}
+/* 항목 안 문단의 위·아래 여백은 항목 줄 높이를 늘리지 않는다(체크 상자가 첫 줄 한가운데에 놓인다). */
+.md-doc .task-item > div > :first-child {
+  margin-top: 0;
+}
+.md-doc .task-item > div > :last-child {
+  margin-bottom: 0;
 }
 .md-doc .task-item[data-checked="true"] > div {
   color: var(--md-muted);
@@ -479,14 +484,18 @@
   flex: none;
   width: 18px;
   height: 18px;
-  margin: 0.35em 0 0;
+  /* 체크 상자를 첫 줄 한가운데에: 줄 높이(본문 글자 크기 × --md-line)에서 상자 높이를 뺀 절반. 글자 크기는 상자 안의 기호(::before)에만 따로 준다. */
+  margin: calc((var(--md-line) * 1em - 18px) / 2) 0 0;
   border: 1.5px solid var(--md-gray-accent);
   border-radius: 5px;
   background: transparent;
   color: var(--md-subtle);
-  font-size: 12px;
+  font-size: inherit;
   font-weight: 700;
   line-height: 1;
+}
+.md-doc .task-item > input[type="checkbox"]::before {
+  font-size: 12px;
 }
 .md-doc .task-item > input[type="checkbox"]:checked {
   border-color: var(--task-accent);
