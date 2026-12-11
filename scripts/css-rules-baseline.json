@@ -537,7 +537,7 @@
   ".md-editor ul[data-type=\"taskList\"] li > div | flex: 1; min-width: 0",
   ".md-editor ul[data-type=\"taskList\"] li > label input[type=\"checkbox\"] | -webkit-appearance: none; appearance: none; background: transparent; border-radius: 5px; border: 1.5px solid var(--md-c-a3a3a3, #a3a3a3); box-sizing: border-box; color: var(--md-c-fff, #fff); cursor: pointer; display: grid; flex: none; font-size: 12px; font-weight: 700; height: 18px; line-height: 1; margin: 0; place-items: center; width: 18px",
   ".md-editor ul[data-type=\"taskList\"] li > label input[type=\"checkbox\"]:checked | background: var(--task-accent); border-color: var(--task-accent)",
-  ".md-editor ul[data-type=\"taskList\"] li > label input[type=\"checkbox\"]:checked::before | content: \"✓\"",
+  ".md-editor ul[data-type=\"taskList\"] li > label input[type=\"checkbox\"]:checked::before | content: \"✓\"; display: block; text-align: center; width: 1em",
   ".md-editor ul[data-type=\"taskList\"] li > label input[type=\"checkbox\"]:focus-visible | outline-offset: 2px; outline: 2px solid var(--task-accent)",
   ".md-editor ul[data-type=\"taskList\"] li > label input[type=\"checkbox\"]:hover | border-color: var(--task-accent)",
   ".md-editor ul[data-type=\"taskList\"] li > label | align-items: center; display: flex; flex: none; height: 1lh; margin-top: 0; user-select: none",

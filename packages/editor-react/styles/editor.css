@@ -281,6 +281,10 @@
 }
 .md-editor ul[data-type="taskList"] li > label input[type="checkbox"]:checked::before {
   content: "✓";
+  /* ✓ 글리프의 너비는 글꼴(Windows/Linux 대체 글꼴)마다 달라서 상자 너비로 고정한다. */
+  display: block;
+  width: 1em;
+  text-align: center;
 }
 .md-editor ul[data-type="taskList"] li > div {
   flex: 1;

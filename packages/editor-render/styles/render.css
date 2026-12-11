@@ -503,6 +503,9 @@
 }
 .md-doc .task-item > input[type="checkbox"]:checked::before {
   content: "✓";
+  display: block;
+  width: 1em;
+  text-align: center;
 }
 .md-doc .task-item[data-status="progress"] { --task-accent: var(--md-note-accent); }
 .md-doc .task-item[data-status="important"] { --task-accent: var(--md-warning-accent); }
