@@ -66,6 +66,10 @@ const PATHS = {
   arrowUp: <path d="M12 19V5M5 12l7-7 7 7" />,
   arrowDown: <path d="M12 5v14M19 12l-7 7-7-7" />,
   duplicate: <path d="M9 9h10v10H9zM5 15V5h10" />,
+  zoom: <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3M11 8v6M8 11h6" />,
+  download: <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />,
+  refresh: <path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" />,
+  imageOff: <path d="M3 3l18 18M10.5 5H18a3 3 0 0 1 3 3v7.5M19 19H6a3 3 0 0 1-3-3V8a3 3 0 0 1 1.5-2.6M8 14l3-3 2 2" />,
   search: <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" />,
   more: <path d="M5 12h.01M12 12h.01M19 12h.01" />,
   // 표

@@ -838,7 +838,8 @@
   outline: 2px dashed var(--md-c-3b82f6, #3b82f6);
   outline-offset: 2px;
 }
-/* 선택한 이미지 위의 정렬·크기 막대와 크기 손잡이 */
+/* 선택한 이미지 위의 막대(정렬·너비·확대·Alt·복사·저장·삭제)와 크기 손잡이.
+   위쪽 자리가 모자라면(`data-placement="inside"`) 이미지 안쪽 위로 들어가 잘리지 않는다. */
 .md-editor .image-toolbar {
   position: absolute;
   bottom: calc(100% + 6px);
@@ -847,20 +848,31 @@
   display: flex;
   align-items: center;
   gap: 2px;
+  max-width: 100%;
   padding: 2px;
   border: 1px solid var(--md-c-e5e5e5, #e5e5e5);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--md-c-fff, #fff);
   box-shadow: var(--md-shadow-md);
   font-size: 0.75rem;
   line-height: 1.2;
   white-space: nowrap;
 }
+.md-editor .image-toolbar[data-placement="inside"] {
+  top: 8px;
+  bottom: auto;
+  left: 8px;
+}
 .md-editor .image-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 5px;
   background: none;
-  padding: 2px 6px;
+  padding: 0 6px;
   color: var(--md-c-525252, #525252);
   cursor: pointer;
 }
@@ -871,35 +883,56 @@
   background: var(--md-c-dbeafe, #dbeafe);
   color: var(--md-c-1d4ed8, #1d4ed8);
 }
+.md-editor .image-toolbar button[data-image-action="remove"]:hover {
+  background: var(--md-danger-soft);
+  color: var(--md-danger);
+}
+.md-editor .image-alt-button {
+  font-weight: 600;
+}
 .md-editor .image-toolbar-sep {
   width: 1px;
   align-self: stretch;
   margin: 2px 3px;
   background: var(--md-c-e5e5e5, #e5e5e5);
 }
-.md-editor .image-toolbar-size {
-  padding: 0 6px;
-  color: var(--md-c-737373, #737373);
-}
+/* 크기 손잡이: 양쪽 가장자리 세로 가운데의 알약 */
 .md-editor .image-resize-handle {
   position: absolute;
-  bottom: -6px;
+  top: 50%;
   z-index: 5;
-  width: 12px;
-  height: 12px;
+  width: 8px;
+  height: min(44px, 40%);
   border: 2px solid var(--md-c-fff, #fff);
-  border-radius: 50%;
+  border-radius: 999px;
   background: var(--md-c-3b82f6, #3b82f6);
   box-shadow: 0 0 0 1px var(--md-c-3b82f6, #3b82f6);
+  transform: translateY(-50%);
+  cursor: ew-resize;
   touch-action: none;
 }
 .md-editor .image-resize-handle[data-side="left"] {
   left: -6px;
-  cursor: nesw-resize;
 }
 .md-editor .image-resize-handle[data-side="right"] {
   right: -6px;
-  cursor: nwse-resize;
+}
+/* 끄는 동안 이미지 위 가운데에 보이는 너비 배지 */
+.md-editor .image-size-badge {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 6;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--md-c-3b82f6, #3b82f6);
+  color: var(--md-c-fff, #fff);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1.4;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 .md-editor .image-block.is-selected img,
 .md-editor .image-block.ProseMirror-selectednode img {
@@ -907,14 +940,98 @@
   outline-offset: 2px;
 }
 .md-editor .image-placeholder {
+  display: flex;
+  min-height: 7rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   padding: 1.5em;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--md-c-f5f5f5, #f5f5f5);
   color: var(--md-c-737373, #737373);
   font-size: 0.85rem;
   line-height: 1.4;
   text-align: center;
 }
+/* 읽는 동안: 반짝이는 뼈대 */
+.md-editor .image-placeholder[data-asset-state="loading"] {
+  background-image: linear-gradient(90deg, transparent 0%, var(--md-c-e5e5e5, #e5e5e5) 50%, transparent 100%);
+  background-repeat: no-repeat;
+  background-size: 50% 100%;
+  animation: md-image-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes md-image-shimmer {
+  from {
+    background-position: -100% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-editor .image-placeholder[data-asset-state="loading"] {
+    animation: none;
+  }
+}
+.md-editor .image-placeholder[data-asset-state="error"] {
+  border: 1px dashed var(--md-c-d4d4d4, #d4d4d4);
+}
+.md-editor .image-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border: 1px solid var(--md-c-d4d4d4, #d4d4d4);
+  border-radius: 6px;
+  background: var(--md-c-fff, #fff);
+  color: var(--md-c-525252, #525252);
+  font: inherit;
+  cursor: pointer;
+}
+.md-editor .image-retry:hover {
+  background: var(--md-c-f5f5f5, #f5f5f5);
+}
+/* Alt 편집 창 */
+.image-alt-panel {
+  width: min(22rem, calc(100vw - 16px));
+  padding: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.image-alt-panel form {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.image-alt-panel label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--md-fg-muted);
+}
+.image-alt-panel input {
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--md-border);
+  border-radius: var(--md-radius-sm);
+  background: transparent;
+  color: var(--md-fg);
+  font: inherit;
+}
+.image-alt-panel button {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--md-accent);
+  border-radius: var(--md-radius-sm);
+  background: var(--md-accent-soft);
+  color: var(--md-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
 
 /* 각주: 번호는 문서 순서대로 CSS 카운터가 붙이고, 페이지 끝에 목록이 모인다 */
 .md-editor {

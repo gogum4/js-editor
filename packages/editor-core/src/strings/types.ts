@@ -122,6 +122,20 @@ export interface EditorStrings {
     originalShort: string;
     resizeLeft: string;
     resizeRight: string;
+    /** 오류 안내의 "다시 시도" 단추. */
+    retry: string;
+    /** 막대의 동작 단추 이름. */
+    actions: { zoom: string; editAlt: string; copy: string; save: string; remove: string };
+    /** 확대 보기 창의 이름과 닫기 단추. */
+    lightbox: string;
+    closeLightbox: string;
+    /** 대체 텍스트(Alt) 입력 창. */
+    altLabel: string;
+    altPlaceholder: string;
+    altSave: string;
+    copied: string;
+    copyFailed: string;
+    saveFailed: string;
     rejected: (fileName: string, reason: string) => string;
     /** 파일 이름이 없을 때 안내에 쓰는 말. */
     fallbackName: string;
