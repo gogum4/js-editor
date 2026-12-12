@@ -290,6 +290,10 @@ export interface EditorStrings {
     openLink: string;
     /** 링크 주소가 쓸 수 없는 모양일 때의 안내. */
     linkInvalid: string;
+    /** 지금 링크 주소를 클립보드에 복사하는 단추와 그 결과. */
+    copyLink: string;
+    linkCopied: string;
+    linkCopyFailed: string;
   };
   /** 에디터 위에 늘 보이는 서식 막대(`FixedToolbar`). 단추 이름은 `selection.marks`·`slash.items`의 글을 다시 쓴다. */
   fixed: { toolbar: string; undo: string; redo: string; blockType: string; insert: string; insertMenu: string; filterLabel: string; filterPlaceholder: string; noMatch: string; align: string };

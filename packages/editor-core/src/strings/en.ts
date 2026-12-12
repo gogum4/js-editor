@@ -319,6 +319,9 @@ export const enStrings: EditorStrings = {
     clearFormatting: "Clear formatting",
     openLink: "Open link",
     linkInvalid: "Not a valid address (e.g. https://example.com)",
+    copyLink: "Copy link",
+    linkCopied: "Copied",
+    linkCopyFailed: "Couldn't copy",
   },
   fixed: { toolbar: "Formatting bar", undo: "Undo", redo: "Redo", blockType: "Block type", insert: "Insert", insertMenu: "Block to insert", filterLabel: "Find an item to insert", filterPlaceholder: "Search…", noMatch: "No matching item", align: "Align" },
   table: {
