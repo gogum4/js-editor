@@ -388,7 +388,10 @@ function renderBlock(node: PmNode, ctx: Context, key: number): ReactNode {
       );
     case "toc": {
       // 목차: 이 문서의 제목들로 만든 중첩 목록(앵커는 제목의 id와 같다).
-      const headings = collectHeadings(ctx.doc);
+      // 제목 안의 페이지 링크는 본문의 링크와 같은 글자(가리킨 글의 제목)로 넣는다 — 글자를 저장하지 않는 atom이라 그냥 두면 빠진다.
+      const headings = collectHeadings(ctx.doc, (inline) =>
+        inline.type === "pageLink" ? (ctx.options.pageLink?.(typeof inline.attrs?.pageId === "string" ? inline.attrs.pageId : "")?.title ?? "") : undefined,
+      ).filter((heading) => heading.text !== "");
       if (headings.length === 0) return null;
       const top = Math.min(...headings.map((heading) => heading.level));
       return (

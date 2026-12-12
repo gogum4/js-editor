@@ -1,3 +1,5 @@
+import type { Node as PmNode } from "@tiptap/pm/model";
+
 import type { CalloutIcons } from "@gogum4/editor-schema/callout";
 import type { ReferenceProps, ReferenceTarget } from "@gogum4/editor-schema/reference";
 
@@ -103,5 +105,14 @@ export interface EditorPorts {
     open?(key: string): void | Promise<void>;
     /** 참고문헌 목록(`[bibliography]`)의 한 줄 글. 키마다 하나(모르는 키는 null이라 키가 그대로 보인다). */
     entries?(keys: readonly string[]): Promise<Array<string | null>>;
+  };
+  /**
+   * 글자가 아닌 인라인 요소(atom)가 **읽는 사람에게 보이는 글자**. 목차처럼 제목을 글자로 옮기는 곳이 쓴다(`node.textContent`는 atom을 건너뛴다).
+   * 소비자의 노드(예: 노트 앱의 페이지 링크 — 글자는 저장하지 않고 id만 저장한다)의 글자를 `text`가 돌려준다. `undefined`를 돌려주면 코어의 기본 글자
+   * (태그 `#이름`, 인용 `[@키]`, 인라인 수식의 LaTeX, 줄바꿈은 공백)를 쓴다. 글자가 바뀌면(예: 페이지 이름 바꾸기) `subscribe`의 `listener`를 불러 목차가 다시 그려지게 한다.
+   */
+  inlineText?: {
+    text(node: PmNode): string | undefined;
+    subscribe?(listener: () => void): () => void;
   };
 }

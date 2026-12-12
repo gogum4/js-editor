@@ -78,6 +78,21 @@ describe("제목 앵커와 목차", () => {
     expect(out).toContain('id="뒤"');
   });
 
+  it("목차는 제목 안의 페이지 링크를 링크 글자(글 제목)로 넣고, 앵커 id는 바꾸지 않는다", () => {
+    const link = (pageId: string) => ({ type: "pageLink", attrs: { pageId } }) as PmNode;
+    const d = doc(
+      { type: "toc" },
+      { type: "heading", attrs: { level: 2 }, content: [link("a"), t(", "), link("b"), t(", Hexadecimal")] },
+      { type: "heading", attrs: { level: 2 }, content: [link("a")] },
+    );
+    const titles: Record<string, string> = { a: "Binary", b: "Decimal" };
+    const out = html(d, { pageLink: (id) => (titles[id] ? { href: `/p/${id}`, title: titles[id] } : null) });
+    expect(out).toContain('<a href="#hexadecimal">Binary, Decimal, Hexadecimal</a>');
+    expect(out).toContain('<a href="#section">Binary</a>');
+    // 링크 대상이 없으면(공유하지 않은 글) 본문처럼 빠진다.
+    expect(html(d, { pageLink: () => null })).toContain('<a href="#hexadecimal">, , Hexadecimal</a>');
+  });
+
   it("headingIds를 끄면 id를 달지 않는다", () => {
     expect(html(doc(h(1, "제목")), { headingIds: false })).not.toContain("id=");
   });
