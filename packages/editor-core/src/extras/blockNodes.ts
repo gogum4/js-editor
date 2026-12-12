@@ -129,6 +129,18 @@ interface HeadingInfo {
   pos: number;
 }
 
+/**
+ * 문서 위치의 블록이 보이도록 부드럽게 스크롤한다(목차 클릭). 운영체제의 "움직임 줄이기"를 켠 사람에게는 바로 옮긴다.
+ * 위쪽 여백은 CSS의 `scroll-margin-top`(제목)이 정하므로 고정 도구 막대에 가리지 않는다.
+ */
+function smoothScrollToBlock(editor: Editor, pos: number): void {
+  const dom = editor.view.nodeDOM(pos);
+  const element = dom instanceof Element ? dom : dom?.parentElement;
+  if (!element || typeof element.scrollIntoView !== "function") return;
+  const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  element.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+}
+
 function headingsOf(doc: PmNode): HeadingInfo[] {
   const list: HeadingInfo[] = [];
   doc.descendants((node, pos) => {
@@ -210,7 +222,9 @@ export const Toc = Node.create({
             // 글자로 찾으면 같은 제목이 여럿일 때 늘 첫 번째로 간다. 목록은 문서가 바뀔 때마다 다시 그려지므로 순서(index)가 곧 위치다.
             const found = headingsOf(editor.state.doc)[index];
             if (!found || found.level !== heading.level) return;
-            editor.chain().focus().setTextSelection(found.pos + 1).scrollIntoView().run();
+            // 선택은 옮기되 스크롤은 직접(부드럽게) 한다 — `focus()`의 기본 scrollIntoView와 ProseMirror의 scrollIntoView는 바로 뛰어 부드러운 이동을 끊는다.
+            editor.chain().focus(null, { scrollIntoView: false }).setTextSelection(found.pos + 1).run();
+            smoothScrollToBlock(editor, found.pos);
           });
           item.append(button);
           list.append(item);

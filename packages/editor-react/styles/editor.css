@@ -83,6 +83,10 @@
 .md-editor > * + * {
   margin-top: 0.4em;
 }
+/* 목차로 옮길 때 제목이 위의 고정 도구 막대에 가리지 않게 여백을 둔다. */
+.md-editor :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: 4.5rem;
+}
 .md-editor h1 {
   font-size: 1.875rem;
   font-weight: 700;
