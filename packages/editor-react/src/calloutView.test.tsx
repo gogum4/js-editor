@@ -129,6 +129,37 @@ describe("콜아웃 꾸미기 패널", () => {
   });
 });
 
+describe("콜아웃 프리셋과 키보드", () => {
+  it("프리셋 단추는 본문 배지처럼 SVG 아이콘을 그리고 이모지 글자를 쓰지 않는다", async () => {
+    await mount();
+    await openPanel();
+    const presets = [...document.querySelectorAll<HTMLButtonElement>(".callout-picker [data-preset]")];
+    expect(presets).toHaveLength(5);
+    for (const button of presets) {
+      expect(button.querySelector(".callout-preset-glyph svg.callout-svg"), button.dataset.preset).not.toBeNull();
+      expect(button.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
+    }
+  });
+
+  it("키보드로 열면 지금 프리셋에 포커스하고, 화살표로 단추 사이를 돈다", async () => {
+    await mount({ type: "tip" });
+    await openPanel(); // .click()은 detail 0 — 키보드(Enter·Space)로 누른 것과 같다
+    const focused = () => document.activeElement as HTMLElement;
+    expect(focused().dataset.preset).toBe("tip");
+    const press = (key: string) => act(() => void focused().dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })));
+    press("ArrowDown");
+    expect(focused().dataset.preset).toBe("important");
+    press("ArrowUp");
+    press("ArrowLeft");
+    expect(focused().dataset.preset).toBe("note");
+    press("ArrowUp"); // 처음에서 뒤로 가면 마지막 단추
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>(".callout-picker button")];
+    expect(focused()).toBe(buttons.at(-1));
+    press("Home");
+    expect(focused()).toBe(buttons[0]);
+  });
+});
+
 describe("콜아웃 HTML 속성", () => {
   it("기본값이면 data-callout-color·icon을 내보내지 않고, 값이 있으면 내보내며 다시 읽는다", async () => {
     const e = await mount({ type: "note" });

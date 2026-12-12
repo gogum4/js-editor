@@ -709,6 +709,26 @@
 .callout-picker .callout-svg {
   flex: none;
 }
+/* 프리셋 단추의 아이콘은 본문 배지처럼 그 종류의 색으로 그린다. */
+.callout-picker .callout-preset-glyph {
+  display: inline-flex;
+  color: var(--callout-accent, currentColor);
+}
+.callout-picker [data-preset="note"] {
+  --callout-accent: var(--md-note-fg);
+}
+.callout-picker [data-preset="tip"] {
+  --callout-accent: var(--md-tip-fg);
+}
+.callout-picker [data-preset="important"] {
+  --callout-accent: var(--md-imp-fg);
+}
+.callout-picker [data-preset="warning"] {
+  --callout-accent: var(--md-warn-fg);
+}
+.callout-picker [data-preset="caution"] {
+  --callout-accent: var(--md-err-fg);
+}
 
 /* 이미지 캡션 입력: 비어 있으면 이미지를 선택했을 때만 보인다. */
 .md-editor .image-caption {
