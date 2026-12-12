@@ -456,7 +456,8 @@
   padding: 0.25rem 0.5rem;
 }
 .md-latex-item[data-active="true"] {
-  background-color: var(--md-surface-hover);
+  background-color: var(--md-accent-soft);
+  box-shadow: inset 2px 0 0 var(--md-accent);
 }
 .md-latex-name {
   width: 8rem;
@@ -479,10 +480,15 @@
   line-height: var(--md-leading-xs);
   color: var(--md-fg-muted);
 }
+/* 종류(기호·함수·환경 …) 배지. */
 .md-latex-kind {
   flex-shrink: 0;
-  font-size: 10px;
-  color: var(--md-fg-faint);
+  border-radius: 999px;
+  background-color: var(--md-surface-2);
+  padding: 0 0.45rem;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--md-fg-muted);
 }
 .md-latex-hint {
   margin: 0;
@@ -532,6 +538,9 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   font-size: 11px;
   color: var(--md-fg-muted);
+}
+.md-latex-caret {
+  color: var(--md-accent);
 }
 
 /* ---------- 각주 호버 미리보기 ---------- */

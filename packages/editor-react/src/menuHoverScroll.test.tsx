@@ -73,3 +73,17 @@ describe("LaTeX 자동완성 목록 스크롤", () => {
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("LaTeX 자동완성 자세히 보기", () => {
+  it("넣을 글의 커서 자리(▮)만 강조 span으로 감싼다", () => {
+    const frac: LatexCommand = { name: "frac", kind: "구조", desc: "분수", insert: "\\frac{$0}{}", example: "\\frac{a}{b}", keys: "frac" };
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root!.render(<LatexCompletionMenu items={[frac]} active={0} above={false} onPick={() => {}} onHover={() => {}} />));
+    const insert = document.querySelector(".md-latex-insert")!;
+    expect(insert.textContent).toBe("\\frac{▮}{}");
+    expect(insert.querySelector(".md-latex-caret")?.textContent).toBe("▮");
+    expect(document.querySelector(".md-latex-kind")?.textContent).toBe("구조");
+  });
+});
