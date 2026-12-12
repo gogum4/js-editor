@@ -2,6 +2,7 @@ import { mergeAttributes, Node } from "@tiptap/core";
 import type { Editor } from "@tiptap/core";
 import type { Node as PmNode } from "@tiptap/pm/model";
 
+import { inputSizeFor } from "../lib/inputWidth";
 import { stringsOf } from "../ports/editorPorts";
 
 /**
@@ -54,9 +55,23 @@ export const Raw = Node.create({
       dom.className = "md-raw";
       dom.setAttribute("data-raw", "");
       dom.contentEditable = "false";
+      const head = document.createElement("div");
+      head.className = "md-raw-head";
       const label = document.createElement("div");
       label.className = "md-raw-label";
       label.textContent = strings.blockLabel;
+      const tools = document.createElement("div");
+      tools.className = "md-raw-tools";
+      const tool = (text: string, run: (button: HTMLButtonElement) => void) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "md-raw-tool";
+        button.textContent = text;
+        button.addEventListener("mousedown", (event) => event.preventDefault());
+        button.addEventListener("click", () => run(button));
+        tools.append(button);
+        return button;
+      };
       const area = document.createElement("textarea");
       area.className = "md-raw-source";
       area.spellcheck = false;
@@ -66,7 +81,30 @@ export const Raw = Node.create({
         area.rows = Math.max(1, area.value.split("\n").length);
       };
       fit();
-      dom.append(label, area);
+      let collapsed = false;
+      const collapseButton = tool(strings.collapse, () => {
+        collapsed = !collapsed;
+        area.hidden = collapsed;
+        dom.dataset.collapsed = String(collapsed);
+        collapseButton.textContent = collapsed ? strings.expand : strings.collapse;
+      });
+      tool(strings.copy, (button) => {
+        void navigator.clipboard
+          .writeText(area.value)
+          .then(() => {
+            button.textContent = strings.copied;
+            window.setTimeout(() => (button.textContent = strings.copy), 1500);
+          })
+          .catch(() => {});
+      });
+      tool(strings.remove, () => {
+        const pos = getPos();
+        if (typeof pos !== "number") return;
+        editor.view.dispatch(editor.state.tr.delete(pos, pos + node.nodeSize));
+        editor.view.focus();
+      });
+      head.append(label, tools);
+      dom.append(head, area);
 
       let timer: ReturnType<typeof setTimeout> | null = null;
       const flush = () => {
@@ -94,7 +132,7 @@ export const Raw = Node.create({
           return true;
         },
         // 칸 안의 키 입력·마우스는 에디터가 처리하지 않는다.
-        stopEvent: (event) => event.target === area,
+        stopEvent: (event) => event.target === area || (event.target instanceof HTMLElement && event.target.closest(".md-raw-tools") !== null),
         ignoreMutation: () => true,
         destroy: () => {
           if (timer !== null) {
@@ -178,8 +216,15 @@ export const RawInline = Node.create({
         input.spellcheck = false;
         input.setAttribute("aria-label", strings.sourceLabel);
         input.value = String(node.attrs.text ?? "");
-        input.size = Math.max(4, input.value.length);
+        const fitInput = input;
+        const fit = () => {
+          fitInput.size = inputSizeFor(fitInput.value, 4, 1);
+        };
+        fit();
+        input.addEventListener("input", fit);
         input.addEventListener("keydown", (event) => {
+          // 한글 조합 중의 Enter·Esc는 입력기의 키다(조합 확정이 저장·닫기로 새지 않게 한다).
+          if (event.isComposing || event.keyCode === 229) return;
           if (event.key === "Enter") finish(true);
           else if (event.key === "Escape") finish(false);
         });

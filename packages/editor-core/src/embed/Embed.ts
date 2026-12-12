@@ -108,6 +108,11 @@ export function applyEmbedInput(editor: Editor, pos: number, input: string): boo
   return false;
 }
 
+/** 입력 상자 밑에 보여 주는 지원 서비스 이름(고유 이름이라 번역하지 않는다). */
+const PROVIDER_NAMES: Readonly<Record<string, string>> = { youtube: "YouTube", x: "X", instagram: "Instagram", pinterest: "Pinterest", soundcloud: "SoundCloud", bluesky: "Bluesky" };
+/** 너비 프리셋(본문 폭 대비). */
+const WIDTH_PRESETS = [50, 75, 100] as const;
+
 /** 기본 DOM 화면: 주소가 있으면 iframe과 작은 줄(원본 열기·주소 바꾸기), 없거나 바꾸는 중이면 주소 입력 상자. */
 function embedDomView({ node: initial, editor, getPos }: { node: PmNode; editor: Editor; getPos: () => number | undefined }) {
   let node = initial;
@@ -160,6 +165,7 @@ function embedDomView({ node: initial, editor, getPos }: { node: PmNode; editor:
     frame.style.maxWidth = "100%";
     // 아직 그릴 수 없는 임베드(DID를 알아내는 중인 Bluesky)는 틀 없이 원본 링크만 보인다.
     if (src === null) frame.style.display = "none";
+    frame.dataset.loading = src === null ? "false" : "true";
     if (height === null && defaults.aspect) frame.style.aspectRatio = `${defaults.width} / ${defaults.height}`;
     else frame.style.height = `${height ?? defaults.height}px`;
     if (src !== null) {
@@ -171,6 +177,9 @@ function embedDomView({ node: initial, editor, getPos }: { node: PmNode; editor:
       iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-presentation");
       iframe.setAttribute("allow", EMBED_IFRAME_ALLOW[target.provider]);
       iframe.allowFullscreen = target.provider === "youtube";
+      // 불러오는 동안은 틀에 반짝이는 바탕이 깔린다.
+      iframe.addEventListener("load", () => (frame.dataset.loading = "false"));
+      frame.setAttribute("aria-busy", "true");
       frame.append(iframe);
     }
     const bar = document.createElement("div");
@@ -187,7 +196,27 @@ function embedDomView({ node: initial, editor, getPos }: { node: PmNode; editor:
       editing = true;
       render();
     });
-    bar.append(open, change);
+    const presets = document.createElement("span");
+    presets.className = "md-embed-widths";
+    presets.setAttribute("role", "group");
+    presets.setAttribute("aria-label", strings.widthLabel);
+    const full = dom.clientWidth;
+    WIDTH_PRESETS.forEach((percent) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `${percent}%`;
+      button.dataset.widthPreset = String(percent);
+      const pressed = full > 0 && Math.abs(width / full - percent / 100) < 0.03;
+      button.setAttribute("aria-pressed", String(pressed));
+      button.addEventListener("click", () => {
+        const pos = getPos();
+        const available = dom.clientWidth;
+        if (pos === undefined || available <= 0) return;
+        editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, width: Math.round((available * percent) / 100) }));
+      });
+      presets.append(button);
+    });
+    bar.append(open, change, presets);
     dom.append(frame, bar);
   };
 
@@ -235,7 +264,29 @@ function embedDomView({ node: initial, editor, getPos }: { node: PmNode; editor:
     input.addEventListener("input", () => {
       message.textContent = "";
     });
-    dom.append(input, message);
+    const chips = document.createElement("div");
+    chips.className = "md-embed-chips";
+    chips.setAttribute("aria-label", strings.supported);
+    for (const name of Object.values(PROVIDER_NAMES)) {
+      const chip = document.createElement("span");
+      chip.className = "md-embed-chip";
+      chip.textContent = name;
+      chips.append(chip);
+    }
+    const row = document.createElement("div");
+    row.className = "md-embed-row";
+    const apply = document.createElement("button");
+    apply.type = "button";
+    apply.className = "md-embed-apply";
+    apply.textContent = strings.apply;
+    apply.addEventListener("click", commit);
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.className = "md-embed-cancel";
+    cancelButton.textContent = strings.cancel;
+    cancelButton.addEventListener("click", cancel);
+    row.append(input, apply, cancelButton);
+    dom.append(row, message, chips);
     // 방금 끼운 빈 카드는 바로 적을 수 있게 포커스를 준다.
     queueMicrotask(() => {
       if (dom.isConnected) input.focus();

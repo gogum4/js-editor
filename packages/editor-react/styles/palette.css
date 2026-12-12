@@ -1,0 +1,53 @@
+/* 색 팔레트 7종 — 콜아웃의 색(`data-callout-color`)과 종류 이름표(자동완성 배지 등)가 함께 읽는다. 값은 docs의 "콜아웃 7종 시맨틱 팔레트" 표 그대로다.
+   각 색은 바탕(`-bg`)·테두리(`-bd`)·글자·아이콘(`-fg`) 세 값이다. 짝은 아래와 같다.
+   blue=note · emerald=tip · purple=imp · amber=warn · rose=err · cyan · slate
+   밝은 값과 어두운 값을 한 파일에 나란히 둔다(`--md-c-<hex>` 이름이 이미 다른 어두운 값으로 쓰이는 색이 섞여 있어, 거기에 얹지 않는다).
+   어두운 모드는 `dark.css`와 같은 조건(`data-md-theme="dark"`나 `.dark`)에서 켜진다. */
+:root {
+  --md-note-bg: #f0f6ff;
+  --md-note-bd: #cfe2ff;
+  --md-note-fg: #1d4ed8;
+  --md-tip-bg: #eefbf3;
+  --md-tip-bd: #c2edd3;
+  --md-tip-fg: #15803d;
+  --md-imp-bg: #f6f2ff;
+  --md-imp-bd: #ddd0ff;
+  --md-imp-fg: #6d28d9;
+  --md-warn-bg: #fffbeb;
+  --md-warn-bd: #fde49b;
+  --md-warn-fg: #b45309;
+  --md-err-bg: #fef2f2;
+  --md-err-bd: #fecaca;
+  --md-err-fg: #b91c1c;
+  --md-cyan-bg: #ecfeff;
+  --md-cyan-bd: #a5f3fc;
+  --md-cyan-fg: #0e7490;
+  --md-slate-bg: #f4f4f6;
+  --md-slate-bd: #d4d4d8;
+  --md-slate-fg: #3f3f46;
+}
+
+[data-md-theme="dark"],
+.dark {
+  --md-note-bg: #142240;
+  --md-note-bd: #1e3a73;
+  --md-note-fg: #93c5fd;
+  --md-tip-bg: #0c291b;
+  --md-tip-bd: #155136;
+  --md-tip-fg: #86efac;
+  --md-imp-bg: #251545;
+  --md-imp-bd: #4c278a;
+  --md-imp-fg: #c4b5fd;
+  --md-warn-bg: #36220c;
+  --md-warn-bd: #6b4114;
+  --md-warn-fg: #fcd34d;
+  --md-err-bg: #381416;
+  --md-err-bd: #732327;
+  --md-err-fg: #fca5a5;
+  --md-cyan-bg: #0d2a33;
+  --md-cyan-bd: #155e75;
+  --md-cyan-fg: #67e8f9;
+  --md-slate-bg: #202024;
+  --md-slate-bd: #3f3f46;
+  --md-slate-fg: #d4d4d8;
+}

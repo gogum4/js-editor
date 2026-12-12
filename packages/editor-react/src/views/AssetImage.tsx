@@ -2,6 +2,7 @@ import { type CSSProperties, type RefObject, useCallback, useEffect, useLayoutEf
 
 import { isAssetHash, SVG_IMAGE_TYPE } from "@gogum4/editor-schema/assets";
 import { useEditorPorts, useEditorStrings } from "../context";
+import { Icon } from "../icons/Icon";
 import { assetCacheFor, type Backdrop, backdropFor, type ImageBackdropSetting, imageBackdropFromStyle, imageBackdropKey, type SvgDisplayTheme, svgThemeFromStyle, svgThemeKey } from "@gogum4/editor-core";
 import { onThemeChange } from "./themeWatch";
 
@@ -84,7 +85,7 @@ export function AssetImage({ hash, mime, alt, className, style }: AssetImageProp
   const { assets } = useEditorPorts();
   const strings = useEditorStrings().image;
   const [state, setState] = useState<{ status: "loading" } | { status: "ready"; url: string; backdrop: Backdrop } | { status: "error" }>({ status: "loading" });
-  /** 동기화가 이미지를 받았다는 알림이 올 때마다 늘려 다시 읽는다. */
+  /** 동기화가 이미지를 받았다는 알림이나 "다시 시도"를 누를 때마다 늘려 다시 읽는다. */
   const [arrivals, setArrivals] = useState(0);
   /** 테마를 읽을 자리(자리표시든 이미지든 지금 그려진 요소). */
   const holder = useRef<HTMLElement | null>(null);
@@ -142,9 +143,23 @@ export function AssetImage({ hash, mime, alt, className, style }: AssetImageProp
     const filled = state.backdrop ? { ...style, background: `var(--md-image-backdrop-${state.backdrop}, ${BACKDROP_COLORS[state.backdrop]})` } : style;
     return <img ref={setHolder} src={state.url} alt={alt} draggable={false} className={className} style={filled} data-asset-hash={hash} data-md-image-backdrop={state.backdrop ?? undefined} />;
   }
+  if (state.status === "error") {
+    // 읽지 못한 이미지: 안내와 "다시 시도". 저장소에 없는 이미지는 다시 시도해도 같을 수 있지만, 일시적인 오류(동기화 지연 등)는 이것으로 풀린다.
+    return (
+      <div ref={setHolder} className="image-placeholder" data-asset-state="error" role="group" aria-label={alt || strings.alt}>
+        <Icon name="imageOff" size={20} />
+        <span>{strings.failed}</span>
+        <button type="button" className="image-retry" data-image-retry onMouseDown={(event) => event.preventDefault()} onClick={() => setArrivals((n) => n + 1)}>
+          <Icon name="refresh" size={14} />
+          {strings.retry}
+        </button>
+      </div>
+    );
+  }
+  // 읽는 동안: 반짝이는 뼈대(스켈레톤).
   return (
-    <div ref={setHolder} className="image-placeholder" data-asset-state={state.status} role="img" aria-label={alt || strings.alt}>
-      {state.status === "loading" ? strings.loading : strings.failed}
+    <div ref={setHolder} className="image-placeholder" data-asset-state="loading" role="img" aria-busy="true" aria-label={alt || strings.alt}>
+      <span className="image-skeleton-label">{strings.loading}</span>
     </div>
   );
 }

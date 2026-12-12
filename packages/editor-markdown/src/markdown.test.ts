@@ -91,6 +91,15 @@ describe("블록", () => {
     expect(md(doc(callout("info"))).markdown).toBe("> [!info]\n> 내용\n");
   });
 
+  it("개별 색·아이콘은 머리글 아래 주석 한 줄로 내보내고, 기본값이면 쓰지 않는다", () => {
+    const callout = (attrs: Record<string, unknown>): PmNode => ({ type: "callout", attrs: { type: "note", ...attrs }, content: [p(t("내용"))] });
+    expect(md(doc(callout({ color: "cyan", icon: "🚀" }))).markdown).toBe("> [!NOTE]\n> <!-- callout: color=cyan icon=🚀 -->\n> 내용\n");
+    expect(md(doc(callout({ title: "제목", fold: "-", icon: "svg:star" }))).markdown).toBe("> [!NOTE]- 제목\n> <!-- callout: icon=svg:star -->\n> 내용\n");
+    expect(md(doc(callout({ color: null, icon: null }))).markdown).toBe("> [!NOTE]\n> 내용\n");
+    // 올바르지 않은 값은 쓰지 않는다
+    expect(md(doc(callout({ color: "teal", icon: "<b>" }))).markdown).toBe("> [!NOTE]\n> 내용\n");
+  });
+
   it("코드 블록은 언어와 함께, 안에 ```가 있으면 더 긴 울타리", () => {
     const code = (text: string, language?: string): PmNode => ({ type: "codeBlock", attrs: { language: language ?? null }, content: [t(text)] });
     expect(md(doc(code("let a = 1;\n\nlet b = 2;", "ts"))).markdown).toBe("```ts\nlet a = 1;\n\nlet b = 2;\n```\n");

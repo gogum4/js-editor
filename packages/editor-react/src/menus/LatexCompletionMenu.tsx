@@ -24,8 +24,15 @@ export function LatexCompletionMenu({ items, active, above, onPick, onHover }: L
   const listRef = useRef<HTMLUListElement>(null);
   const current = items[active];
 
-  // 키보드로 옮겨도 활성 항목이 목록 안에 보이게 한다.
+  // 마우스를 올려 활성 항목이 바뀐 것인지(그때는 스크롤하지 않는다 — 목록이 밀리면 클릭이 빗나간다).
+  const fromHover = useRef(false);
+
+  // 키보드로 옮기거나 후보가 바뀌었을 때만 활성 항목이 목록 안에 보이게 한다.
   useEffect(() => {
+    if (fromHover.current) {
+      fromHover.current = false;
+      return;
+    }
     listRef.current?.querySelector("[data-active=true]")?.scrollIntoView({ block: "nearest" });
   }, [active, items]);
 
@@ -43,7 +50,11 @@ export function LatexCompletionMenu({ items, active, above, onPick, onHover }: L
             data-active={index === active}
             data-latex-command={item.name}
             onMouseDown={(event) => event.preventDefault()}
-            onMouseMove={() => onHover(index)}
+            onMouseMove={() => {
+              if (index === active) return;
+              fromHover.current = true;
+              onHover(index);
+            }}
             onClick={() => onPick(item)}
             className="md-latex-item"
           >

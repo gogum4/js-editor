@@ -88,7 +88,7 @@ export const Reference = Node.create<NodeViewOptions>({
 type State = "loading" | "ready" | "missing" | "unresolved" | "unknown";
 
 /** 기본 DOM 화면. */
-function referenceDomView({ node: initial, editor }: { node: PmNode; editor: Editor }) {
+function referenceDomView({ node: initial, editor, getPos }: { node: PmNode; editor: Editor; getPos: () => number | undefined }) {
   let node = initial;
   const strings = stringsOf(editor);
 
@@ -107,7 +107,22 @@ function referenceDomView({ node: initial, editor }: { node: PmNode; editor: Edi
   descEl.className = "md-reference-desc";
   const previewEl = document.createElement("div");
   previewEl.className = "md-reference-preview";
-  dom.append(head, descEl, previewEl);
+  // 못 불러왔거나 대상이 없을 때만 보이는 「다시 시도」·「카드 지우기」.
+  const actionsEl = document.createElement("div");
+  actionsEl.className = "md-reference-actions";
+  const actionButton = (label: string, run: () => void) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "md-reference-action";
+    button.textContent = label;
+    button.addEventListener("mousedown", (event) => event.preventDefault());
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      run();
+    });
+    return button;
+  };
+  dom.append(head, descEl, previewEl, actionsEl);
 
   let token = 0;
   let unsubscribe: (() => void) | null = null;
@@ -120,12 +135,34 @@ function referenceDomView({ node: initial, editor }: { node: PmNode; editor: Edi
     previewEl.replaceChildren();
   };
 
+  const removeCard = () => {
+    const pos = getPos();
+    if (pos === undefined) return;
+    editor.view.dispatch(editor.state.tr.delete(pos, pos + node.nodeSize));
+    editor.view.focus();
+  };
+
   const paint = (state: State, info: ReferenceInfo | null) => {
     const { kind, id } = node.attrs as { kind: string; id: string };
     dom.setAttribute("data-kind", kind);
     dom.setAttribute("data-id", id);
     dom.setAttribute("data-state", state);
-    dom.classList.toggle("md-reference-clickable", state === "ready" && typeof resolver?.open === "function");
+    const openable = state === "ready" && typeof resolver?.open === "function";
+    dom.classList.toggle("md-reference-clickable", openable);
+    // 열 수 있는 카드는 키보드로도 닿고(Tab) Enter·Space로 연다.
+    if (openable) {
+      dom.tabIndex = 0;
+      dom.setAttribute("role", "button");
+    } else {
+      dom.removeAttribute("tabindex");
+      dom.removeAttribute("role");
+    }
+    dom.setAttribute("aria-busy", String(state === "loading"));
+    actionsEl.replaceChildren();
+    if (state === "missing" || state === "unresolved" || state === "unknown") {
+      if (state !== "unknown") actionsEl.append(actionButton(strings.reference.retry, refresh));
+      actionsEl.append(actionButton(strings.reference.remove, removeCard));
+    }
     kindEl.textContent = kind;
     clearPreview();
     switch (state) {
@@ -190,9 +227,15 @@ function referenceDomView({ node: initial, editor }: { node: PmNode; editor: Edi
     refresh();
   };
 
-  dom.addEventListener("click", () => {
+  const openTarget = () => {
     const { id } = node.attrs as { id: string };
     if (dom.getAttribute("data-state") === "ready") void resolver?.open?.(id, propsOf());
+  };
+  dom.addEventListener("click", openTarget);
+  dom.addEventListener("keydown", (event) => {
+    if (event.target !== dom || (event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    openTarget();
   });
 
   load();
@@ -209,7 +252,7 @@ function referenceDomView({ node: initial, editor }: { node: PmNode; editor: Edi
       else if (propsChanged) refresh();
       return true;
     },
-    stopEvent: () => false,
+    stopEvent: (event: Event) => event.target instanceof HTMLElement && (event.target === dom || event.target.tagName === "BUTTON") && event.type === "keydown",
     ignoreMutation: () => true,
     destroy() {
       token += 1;

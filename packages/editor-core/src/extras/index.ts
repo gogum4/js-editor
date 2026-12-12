@@ -16,7 +16,7 @@ export function extraExtensions(extras: ExtraSyntax | undefined, menus: EditorMe
     ...(extras.kbd ? [Kbd] : []),
     ...(extras.abbr ? [Abbr] : []),
     ...(extras.comments ? [Comment] : []),
-    ...(extras.tags ? [Tag.configure({ skipHexColors: typeof extras.tags === "object" && extras.tags.skipHexColors === true })] : []),
+    ...(extras.tags ? [Tag.configure({ skipHexColors: typeof extras.tags === "object" && extras.tags.skipHexColors === true, clickable: typeof extras.tags === "object" && extras.tags.clickable === true })] : []),
     ...(extras.citations ? [Citation.configure({ narrative: citationFlags(extras).narrative })] : []),
     ...(citationFlags(extras).bibliography ? [Bibliography] : []),
     ...(extras.definitions ? [DefinitionList, DefinitionTerm, DefinitionDetail] : []),

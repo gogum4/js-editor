@@ -136,7 +136,7 @@ export function createCoreExtensions(ydoc: Y.Doc | null, options: CoreExtensions
     MarkdownCopy.configure({ markdown: options.copyAsMarkdown ?? null }),
     BlockId,
     BlockFlash,
-    ...(options.blockHandle === false ? [] : [BlockHandle.configure({ label: strings.blockHandle.label })]),
+    ...(options.blockHandle === false ? [] : [BlockHandle.configure({ label: strings.blockHandle.label, addLabel: strings.blockHandle.add, menu: options.menus?.blockActions ?? null })]),
     CodeBlock.configure({ nodeView: views.codeBlock ?? null }),
     CodeHighlight,
     CodeCompletion.configure({ render: options.menus?.codeCompletion ?? null }),
@@ -145,7 +145,7 @@ export function createCoreExtensions(ydoc: Y.Doc | null, options: CoreExtensions
     ...(options.indent ? [Indent] : []),
     Toggle.configure({ nodeView: views.toggle ?? null }),
     // 표: 열 너비 조절(`colwidth`)과 셀 병합(`colspan`·`rowspan`)은 셀 속성으로 저장한다. 셀 안에는 문단만 둔다(목록·표 중첩 없음).
-    createTable({ captionPlaceholder: strings.table.captionPlaceholder }),
+    createTable({ captionPlaceholder: strings.table.captionPlaceholder, captionRemove: strings.table.captionRemove }),
     TableRow,
     TableHeader.extend({ content: "paragraph+" }),
     TableCell.extend({ content: "paragraph+" }),
@@ -157,6 +157,9 @@ export function createCoreExtensions(ydoc: Y.Doc | null, options: CoreExtensions
       placeholder: ({ node }) => {
         if (node.type.name === "heading") return strings.placeholder.heading;
         if (node.type.name === "codeBlock") return "";
+        // 정의 목록의 빈 용어·설명 줄은 무엇을 쓰는 칸인지 알려 준다(HTML에는 새지 않게 장식으로만 붙는다).
+        if (node.type.name === "definitionTerm") return strings.extras.definition.termPlaceholder;
+        if (node.type.name === "definitionDetail") return strings.extras.definition.detailPlaceholder;
         return strings.placeholder.empty;
       },
       showOnlyCurrent: true,

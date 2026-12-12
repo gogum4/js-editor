@@ -268,7 +268,7 @@ export const BEHAVIORS = [
     async run({ page, open }) {
       await open();
       await page.click(".ProseMirror .callout-icon button");
-      await page.click('.callout-menu [role="menuitem"]:has-text("경고")');
+      await page.click(".callout-picker [data-preset='warning']");
       const type = await page.evaluate(() => {
         let value = null;
         window.__demo.editor.state.doc.descendants((node) => {
@@ -292,11 +292,11 @@ export const BEHAVIORS = [
           return value;
         });
       await page.click(".ProseMirror .callout-icon button");
-      await page.click('.callout-menu [role="menuitem"]:has-text("제목 넣기")');
+      await page.click(".callout-picker [data-action='toggle-title']");
       await page.fill(".ProseMirror .callout-title-input", "내 제목");
       eq((await attrs()).title, "내 제목", "입력한 제목");
       await page.click(".ProseMirror .callout-icon button");
-      await page.click('.callout-menu [role="menuitem"]:has-text("접힌 채로")');
+      await page.click(".callout-picker [data-fold='-']");
       eq((await attrs()).fold, "-", "접기 표식");
       const display = () => page.evaluate(() => getComputedStyle(document.querySelector(".ProseMirror .callout-content")).display);
       await page.waitForTimeout(100);
@@ -305,6 +305,53 @@ export const BEHAVIORS = [
       await page.waitForTimeout(100);
       assert((await display()) !== "none", "누르면 펼쳐진다");
       eq((await attrs()).fold, "-", "펴도 문서의 접기 표식은 그대로");
+    },
+  },
+  {
+    name: "블록 핸들: [+]로 아래에 / 메뉴를 열고, ⋮⋮ 메뉴로 복제하며, 끌어서 옮기면 가이드선이 보인다",
+    async run({ page, open }) {
+      await open();
+      const texts = () => page.evaluate(() => [...document.querySelectorAll(".ProseMirror > *")].map((n) => (n.textContent || "").slice(0, 6)));
+      const hover = async (index) => {
+        const target = page.locator(".ProseMirror > p").nth(index);
+        await target.scrollIntoViewIfNeeded();
+        const box = await target.boundingBox();
+        await page.mouse.move(box.x + 40, box.y + 8);
+        await page.waitForSelector(".md-block-handle:not([hidden])");
+        return box;
+      };
+      // ⋮⋮ 메뉴로 복제
+      await hover(0);
+      const before = (await texts()).length;
+      await page.click(".md-block-grip");
+      await page.waitForSelector(".block-actions-menu");
+      await page.click(".block-actions-menu [data-action='duplicate']");
+      await page.waitForTimeout(150);
+      eq((await texts()).length, before + 1, "복제로 블록이 하나 늘어난다");
+      assert((await page.locator(".block-actions-menu").count()) === 0, "동작을 실행하면 메뉴가 닫힌다");
+      // + 로 아래에 새 문단과 / 메뉴
+      await hover(0);
+      await page.click(".md-block-add");
+      await page.waitForSelector(".md-menu-slash");
+      eq((await texts()).length, before + 2, "아래에 빈 문단이 생긴다");
+      await page.keyboard.press("Escape");
+      // 끌기: 가이드선이 보이고 놓으면 순서가 바뀐다
+      const order = await texts();
+      const box = await hover(0);
+      const grip = await page.locator(".md-block-grip").boundingBox();
+      const target = await page.locator(".ProseMirror > p").nth(2).boundingBox();
+      await page.mouse.move(grip.x + 10, grip.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(grip.x + 30, grip.y + 40, { steps: 4 });
+      await page.mouse.move(target.x + 80, target.y + target.height - 4, { steps: 8 });
+      await page.waitForTimeout(120);
+      eq(await page.locator(".md-block-drop-guide:not([hidden])").count(), 1, "가이드선");
+      const guideHeight = await page.evaluate(() => document.querySelector(".md-block-drop-guide").getBoundingClientRect().height);
+      eq(guideHeight, 2, "가이드선은 2px");
+      await page.mouse.up();
+      await page.waitForTimeout(150);
+      assert(JSON.stringify(await texts()) !== JSON.stringify(order), "끌어 놓으면 순서가 바뀐다");
+      void box;
     },
   },
   {

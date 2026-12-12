@@ -6,6 +6,50 @@ export interface SlashItem {
   description: string;
   /** 검색에 쓰는 다른 이름들 (영문 이름, 줄임말, 한글 동의어). */
   keywords: string[];
+  /**
+   * 메뉴에서 묶는 구역 이름. 기본 분류(`basic`·`structure`·`math`·`format`)면 그 구역에, 다른 글이면 그 이름의 구역이 기본 구역들 뒤에 생긴다.
+   * 없으면 id로 정한다(기본 항목은 제 분류, 소비자가 더한 항목은 `other`). 항목의 순서는 바뀌지 않는다.
+   */
+  category?: string;
+}
+
+/** 메뉴·삽입 목록에서 항목을 묶는 분류. 소비자가 더한 항목(분류를 모르는 것)은 `other`다. */
+export type SlashCategory = "basic" | "structure" | "math" | "format" | "other";
+
+/** 분류의 표시 순서. */
+export const SLASH_CATEGORIES: readonly SlashCategory[] = ["basic", "structure", "math", "format", "other"];
+
+const BASIC = new Set(["paragraph", "heading1", "heading2", "heading3", "heading4", "heading5", "heading6", "bulletList", "orderedList", "taskList", "blockquote", "horizontalRule", "alignLeft", "alignCenter", "alignRight", "alignJustify"]);
+const STRUCTURE = new Set(["codeBlock", "table", "toggle", "image", "embed", "footnote", "toc", "definitionList", "bibliography"]);
+const MATH = new Set(["mathBlock", "mathInline"]);
+const FORMAT = new Set(["highlight", "superscript", "subscript", "insert", "kbd", "comment", "citation", "color-reset"]);
+
+/** 항목 id가 속한 분류. 콜아웃은 구조, 글자색·배경색(`color-*`·`bg-*`)은 서식이다. */
+export function slashCategoryOf(id: string): SlashCategory {
+  if (BASIC.has(id)) return "basic";
+  if (STRUCTURE.has(id) || id.startsWith("callout-")) return "structure";
+  if (MATH.has(id)) return "math";
+  if (FORMAT.has(id) || id.startsWith("color-") || id.startsWith("bg-")) return "format";
+  return "other";
+}
+
+/** 항목이 속한 구역 이름: `category`가 있으면 그것, 없으면 id로 정한 분류. */
+export function slashItemCategory(item: Pick<SlashItem, "id" | "category">): string {
+  const own = item.category?.trim();
+  return own ? own : slashCategoryOf(item.id);
+}
+
+/** 항목들이 쓰는 구역의 표시 순서: 기본 분류 순서대로, 그 뒤에 소비자가 정한 이름을 처음 나온 차례로, 맨 끝에 분류 없는 항목(`other`). */
+export function slashCategoriesOf(items: readonly Pick<SlashItem, "id" | "category">[]): string[] {
+  const used = new Set(items.map(slashItemCategory));
+  const known = SLASH_CATEGORIES.filter((c) => c !== "other" && used.has(c));
+  const custom = [...used].filter((c) => !(SLASH_CATEGORIES as readonly string[]).includes(c));
+  return [...known, ...custom, ...(used.has("other") ? ["other"] : [])];
+}
+
+/** 글자색·배경색 항목인가(`color-reset` 포함). 빈 검색어의 메뉴에서 한 줄 그룹으로 접힌다. */
+export function isColorSlashItem(id: string): boolean {
+  return id === "color-reset" || (id.startsWith("color-") || id.startsWith("bg-"));
 }
 
 /** 위키(페이지·동기화 블록)와 무관한 기본 항목. 앱이 자기 항목을 끼워 넣는 방법은 `createEditorExtensions`의 `slashItems`. */

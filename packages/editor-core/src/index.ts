@@ -13,12 +13,13 @@ export { blockIdPlugin, blockIdTransaction, transactionIntroducesBlocks } from "
 export { placeMenu } from "./menuPlace";
 
 // 슬래시 메뉴
-export { CORE_SLASH_ITEMS, filterSlashItems, localizeSlashItems, type SlashItem } from "./lib/slashItems";
+export { CORE_SLASH_ITEMS, filterSlashItems, isColorSlashItem, localizeSlashItems, SLASH_CATEGORIES, slashCategoriesOf, slashCategoryOf, slashItemCategory, type SlashCategory, type SlashItem } from "./lib/slashItems";
 export { runSlashCommand, type SlashHandlers } from "./slash/runSlashCommand";
 
 // 포트(앱이 에디터에 연결해 주는 것)
 export { EditorPortsExtension, portsOf, stringsOf, uiOf } from "./ports/editorPorts";
-export { type EditorMenus, type EditorUi, type EditorViews, type NodeViewOptions, noUi, type SuggestionRender } from "./ports/ui";
+export { addBlockBelow, deleteBlockAt, duplicateBlockAt, moveBlockAt, moveBlockTo, selectBlockAt } from "./extensions/blockActions";
+export { type BlockActionsMenu, type BlockActionsRender, type BlockActionsRequest, type EditorMenus, type EditorUi, type EditorViews, type NodeViewOptions, noUi, type SuggestionRender } from "./ports/ui";
 export { browserUrlOpener, consoleNotifier, memoryKeyValue, memoryPorts, noAssets } from "./ports/memory";
 export type { AssetStore, EditorPorts, KeyValueStore, Notifier, ReferenceInfo, ReferenceResolver, StoredAsset, UrlOpener } from "./ports/types";
 
@@ -33,6 +34,7 @@ export { applyEmbedInput, Embed } from "./embed/Embed";
 export { EmojiSuggest } from "./extras/EmojiSuggest";
 export type { EmojiSuggestion } from "./extras/EmojiSuggest";
 export { setFootnoteText } from "./footnote/footnoteEdit";
+export { jumpToFootnote } from "./footnote/Footnote";
 export type { FootnoteEditState } from "./footnote/footnoteEdit";
 export { FOOTNOTE_NODE, collectFootnotes } from "./footnote/footnotes";
 export { assetCacheFor } from "./image/assetCache";
@@ -44,10 +46,10 @@ export { MAX_AUTO_CANDIDATES, MAX_MANUAL_CANDIDATES, commandEdit, commandQuery, 
 export type { Edit } from "./lib/latexAssist";
 export type { LatexCommand } from "./lib/latexCommands";
 export { MAX_LATEX_CHARS, loadKatex, mathError, renderMathHtml } from "./lib/math";
-export { MATH_BLOCK_NODE, isMathNode, setMathLatex } from "./math/mathEdit";
-export type { MathEditState } from "./math/mathEdit";
+export { canConvertMath, convertMath, MATH_BLOCK_NODE, MATH_INLINE_NODE, MATH_SNIPPETS, isMathNode, setMathLatex } from "./math/mathEdit";
+export type { MathEditState, MathSnippetId } from "./math/mathEdit";
 export { hasUsedMermaid, isMermaidLanguage, peekMermaid, preloadMermaid, renderMermaid } from "./mermaid/renderer";
-export type { MermaidResult } from "./mermaid/renderer";
+export type { MermaidResult, MermaidTheme } from "./mermaid/renderer";
 export { centerAt, constrainView, fitView, percentLabel, svgSize, zoomAt } from "./mermaid/viewerMath";
 export type { Size, View } from "./mermaid/viewerMath";
 export { TABLE_ACTIONS } from "./table/tableActions";

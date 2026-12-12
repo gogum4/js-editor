@@ -1,15 +1,38 @@
-<div role="dialog" aria-label="인라인 수식" data-testid="math-editor" style="position: fixed; left: 8px; top: 8px; width: 420px; z-index: 70; visibility: visible;" class="md-card">
+<div role="dialog" aria-label="인라인 수식" data-testid="math-editor" style="position: fixed; left: 8px; top: 8px; z-index: 70; visibility: visible;" class="md-card">
+<div class="md-card-head">
 <p class="md-card-title">인라인 수식 (LaTeX)</p>
+<div class="md-card-seg" role="group" aria-label="수식 종류">
+<button type="button" data-math-kind="inline" aria-pressed="true">인라인</button>
+<button type="button" data-math-kind="block" aria-pressed="false">블록</button>
+</div>
+<button type="button" class="md-card-close" aria-label="닫기 (저장)" title="닫기 (저장)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="md-icon">
+<path d="m6 6 12 12M18 6 6 18">
+</path>
+</svg>
+</button>
+</div>
 <div class="md-card-anchor">
-<textarea rows="2" maxlength="5000" spellcheck="false" placeholder="x^2 + y^2" aria-label="LaTeX" aria-autocomplete="list" aria-expanded="false" class="md-card-textarea md-card-textarea-mono">x^2</textarea>
+<textarea rows="2" maxlength="5000" spellcheck="false" placeholder="x^2 + y^2" aria-label="LaTeX" aria-autocomplete="list" aria-expanded="false" class="md-card-textarea md-card-textarea-mono" style="height: 2px;">x^2</textarea>
+</div>
+<div class="md-card-chips" role="group" aria-label="자주 쓰는 식">
+<button type="button" data-math-snippet="frac" title="\frac{}{}">분수</button>
+<button type="button" data-math-snippet="sqrt" title="\sqrt{}">제곱근</button>
+<button type="button" data-math-snippet="sum" title="\sum_{i=1}^{n}">합</button>
+<button type="button" data-math-snippet="integral" title="\int_{a}^{b}">적분</button>
+<button type="button" data-math-snippet="matrix" title="\begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}">행렬</button>
 </div>
 <div data-testid="math-preview" class="md-math-preview">
 <span>
 <span class="katex">[KaTeX]</span>
 </span>
 </div>
+<p class="md-card-hint">Enter 저장 · Shift+Enter 줄바꿈 · Esc 취소 · \ 명령 자동완성 (Ctrl+Space)</p>
 <div class="md-card-footer">
-<span>Enter 저장 · Shift+Enter 줄바꿈 · Esc 취소 · \ 명령 자동완성 (Ctrl+Space)</span>
 <button type="button" class="md-card-delete">삭제</button>
+<div class="md-card-actions">
+<button type="button" class="md-card-btn">취소</button>
+<button type="button" class="md-card-btn is-primary" data-math-save="true">저장</button>
+</div>
 </div>
 </div>

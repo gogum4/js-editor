@@ -1,27 +1,34 @@
 import type { Editor } from "@tiptap/core";
-import { type ReactNode, useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 
-import { BACKGROUND_COLOR_PALETTE, TEXT_COLOR_PALETTE } from "@gogum4/editor-schema/extras";
+import { computeFloatingPosition } from "@gogum4/editor-schema/menuPosition";
 import { useEditorStrings } from "../context";
+import { Icon, type IconName } from "../icons/Icon";
+import { SHORTCUTS, withShortcut } from "../lib/shortcut";
+import { chainOf } from "../parts/chain";
+import { ColorPanel } from "../parts/ColorPanel";
+import { LinkForm } from "../parts/LinkForm";
 
 type Panel = "color" | "abbr" | "link" | null;
 
-/** 막대에 보이는 서식 단추: 스키마에 그 마크가 있어야 보인다. */
-const MARK_BUTTONS: ReadonlyArray<{ name: "bold" | "italic" | "strike" | "underline" | "code" | "highlight" | "superscript" | "subscript" | "insert"; face: ReactNode; toggle: string }> = [
-  { name: "bold", face: <b>B</b>, toggle: "toggleBold" },
-  { name: "italic", face: <i>I</i>, toggle: "toggleItalic" },
-  { name: "strike", face: <s>S</s>, toggle: "toggleStrike" },
-  { name: "underline", face: <u>U</u>, toggle: "toggleUnderline" },
-  { name: "code", face: <code>{"</>"}</code>, toggle: "toggleCode" },
-  { name: "highlight", face: <mark>H</mark>, toggle: "toggleHighlight" },
-  { name: "superscript", face: <span>x²</span>, toggle: "toggleSuperscript" },
-  { name: "subscript", face: <span>x₂</span>, toggle: "toggleSubscript" },
-  { name: "insert", face: <ins>+</ins>, toggle: "toggleInsert" },
-];
+type MarkName = "bold" | "italic" | "strike" | "underline" | "code" | "highlight" | "superscript" | "subscript" | "insert";
 
-/** 확장이 더한 명령(색·약어·링크 …)은 소비자 쪽 타입에 보이지 않을 수 있어서, 이름으로 부르는 느슨한 체인으로 다룬다. */
-type LooseChain = { [command: string]: (...args: unknown[]) => LooseChain } & { run: () => boolean };
-const chainOf = (editor: Editor): LooseChain => editor.chain().focus() as unknown as LooseChain;
+/** 막대에 보이는 서식 단추 묶음: 스키마에 그 마크가 있어야 보인다. 묶음 사이에는 구분선이 들어간다. */
+const MARK_GROUPS: ReadonlyArray<ReadonlyArray<{ name: MarkName; icon: IconName; toggle: string }>> = [
+  [
+    { name: "bold", icon: "bold", toggle: "toggleBold" },
+    { name: "italic", icon: "italic", toggle: "toggleItalic" },
+    { name: "strike", icon: "strike", toggle: "toggleStrike" },
+    { name: "underline", icon: "underline", toggle: "toggleUnderline" },
+  ],
+  [
+    { name: "code", icon: "code", toggle: "toggleCode" },
+    { name: "highlight", icon: "highlight", toggle: "toggleHighlight" },
+    { name: "superscript", icon: "superscript", toggle: "toggleSuperscript" },
+    { name: "subscript", icon: "subscript", toggle: "toggleSubscript" },
+    { name: "insert", icon: "insert", toggle: "toggleInsert" },
+  ],
+];
 
 function runToggle(editor: Editor, command: string): void {
   chainOf(editor)[command]?.().run();
@@ -43,8 +50,6 @@ function selectionAnchor(editor: Editor): { top: number; bottom: number; center:
   }
 }
 
-const hrefOf = (input: string): string => (/^[a-z][a-z0-9+.-]*:/i.test(input) || input.startsWith("/") || input.startsWith("#") ? input : `https://${input}`);
-
 /**
  * 글을 선택하면 그 위에 뜨는 서식 막대: 굵게·기울임·취소선·밑줄·코드, (켜 둔 추가 문법이 있으면) 하이라이트·위/아래 첨자·삽입, 글자색·배경색 팔레트, 약어 설명, 링크.
  * 스키마에 없는 서식의 단추는 보이지 않는다. 눌러도 에디터의 선택이 풀리지 않게 mousedown을 막고, 입력 칸(약어·링크)은 막대 안에서 포커스를 받는다.
@@ -57,6 +62,17 @@ export function SelectionToolbar({ editor }: { editor: Editor | null }) {
   const [text, setText] = useState("");
   const [inside, setInside] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  // 막대의 실제 크기(그려진 뒤 잰 값). 패널이 열리면 키가 커지므로 접힌 키(`base`)를 따로 기억해 위/아래 판단이 튀지 않게 한다.
+  const [size, setSize] = useState({ width: 320, height: 36, base: 36 });
+  useLayoutEffect(() => {
+    const element = rootRef.current;
+    if (!element) return;
+    const { width, height } = element.getBoundingClientRect();
+    setSize((previous) => {
+      const base = panel === null ? height : previous.base;
+      return previous.width === width && previous.height === height && previous.base === base ? previous : { width, height, base };
+    });
+  });
 
   useEffect(() => {
     if (!editor) return;
@@ -91,9 +107,7 @@ export function SelectionToolbar({ editor }: { editor: Editor | null }) {
 
   const marks = editor.schema.marks;
   const has = (name: string) => marks[name] !== undefined;
-  const TOOLBAR_HEIGHT = 36;
-  const top = anchor.top - TOOLBAR_HEIGHT - 8 >= 8 ? anchor.top - TOOLBAR_HEIGHT - 8 : Math.min(anchor.bottom + 8, window.innerHeight - TOOLBAR_HEIGHT - 8);
-  const left = Math.max(8, Math.min(anchor.center - 160, window.innerWidth - 340));
+  const { top, left } = computeFloatingPosition(anchor, { width: size.width, height: size.height }, { width: window.innerWidth, height: window.innerHeight }, { anchorHeight: size.base });
 
   const open = (next: Panel, initial = "") => {
     setPanel((current) => (current === next ? null : next));
@@ -103,11 +117,9 @@ export function SelectionToolbar({ editor }: { editor: Editor | null }) {
     setPanel(null);
     editor.chain().focus().run();
   };
-  const applyColor = (kind: "text" | "background", color: string | null) => {
-    const chain = chainOf(editor);
-    if (kind === "text") (color === null ? chain.unsetTextColor!() : chain.setTextColor!(color)).run();
-    else (color === null ? chain.unsetBackgroundColor!() : chain.setBackgroundColor!(color)).run();
-  };
+  const markGroups = MARK_GROUPS.map((group) => group.filter((button) => has(button.name))).filter((group) => group.length > 0);
+  const textColor = has("textColor") ? (editor.getAttributes("textColor").color as string | undefined) : undefined;
+  const hasInsertGroup = has("textColor") || has("abbr") || has("link");
 
   return (
     <div
@@ -127,87 +139,86 @@ export function SelectionToolbar({ editor }: { editor: Editor | null }) {
       }}
     >
       <div className="selection-toolbar-row">
-        {MARK_BUTTONS.filter((button) => has(button.name)).map((button) => (
-          <button
-            key={button.name}
-            type="button"
-            title={strings.marks[button.name]}
-            aria-label={strings.marks[button.name]}
-            aria-pressed={editor.isActive(button.name)}
-            data-mark={button.name}
-            onClick={() => runToggle(editor, button.toggle)}
-          >
-            {button.face}
-          </button>
-        ))}
-        {has("textColor") && (
-          <button type="button" title={strings.textColor} aria-label={strings.textColor} aria-expanded={panel === "color"} data-panel="color" onClick={() => open("color")}>
-            <span className="selection-toolbar-color" style={{ color: editor.getAttributes("textColor").color ?? undefined }}>A</span>
-          </button>
-        )}
-        {has("abbr") && (
-          <button type="button" title={strings.abbr} aria-label={strings.abbr} aria-pressed={editor.isActive("abbr")} data-panel="abbr" onClick={() => open("abbr", editor.getAttributes("abbr").title ?? "")}>
-            <abbr>Ab</abbr>
-          </button>
-        )}
-        {has("link") && (
-          <button type="button" title={strings.link} aria-label={strings.link} aria-pressed={editor.isActive("link")} data-panel="link" onClick={() => open("link", editor.getAttributes("link").href ?? "")}>
-            🔗
-          </button>
-        )}
-      </div>
-      {panel === "color" && (
-        <div className="selection-toolbar-panel" data-panel-body="color">
-          {(
-            [
-              ["text", strings.textColor, TEXT_COLOR_PALETTE],
-              ["background", strings.backgroundColor, BACKGROUND_COLOR_PALETTE],
-            ] as const
-          ).map(([kind, label, palette]) => (
-            <div key={kind} className="selection-toolbar-swatches" role="group" aria-label={label}>
-              <span className="selection-toolbar-label">{label}</span>
-              {Object.entries(palette).map(([name, value]) => (
-                <button key={name} type="button" className="selection-toolbar-swatch" title={`${label} · ${strings.colors[name] ?? name}`} aria-label={`${label} · ${strings.colors[name] ?? name}`} data-color={name} data-kind={kind} style={{ background: value }} onClick={() => applyColor(kind, value)} />
-              ))}
-              <button type="button" className="selection-toolbar-clear" title={`${label} · ${strings.clearColor}`} aria-label={`${label} · ${strings.clearColor}`} data-kind={kind} data-color="none" onClick={() => applyColor(kind, null)}>
-                ✕
+        {markGroups.map((group, index) => (
+          <div key={group[0]!.name} className="selection-toolbar-group" role="group">
+            {index > 0 && <span className="selection-toolbar-sep" aria-hidden />}
+            {group.map((button) => (
+              <button
+                key={button.name}
+                type="button"
+                title={withShortcut(strings.marks[button.name], SHORTCUTS[button.name])}
+                aria-label={strings.marks[button.name]}
+                aria-pressed={editor.isActive(button.name)}
+                data-mark={button.name}
+                onClick={() => runToggle(editor, button.toggle)}
+              >
+                <Icon name={button.icon} />
               </button>
-            </div>
-          ))}
+            ))}
+          </div>
+        ))}
+        {hasInsertGroup && (
+          <div className="selection-toolbar-group" role="group">
+            {markGroups.length > 0 && <span className="selection-toolbar-sep" aria-hidden />}
+            {has("textColor") && (
+              <button type="button" title={strings.textColor} aria-label={strings.textColor} aria-expanded={panel === "color"} data-panel="color" onClick={() => open("color")}>
+                <span className="selection-toolbar-color">
+                  <Icon name="textColor" />
+                  <span className="selection-toolbar-color-bar" style={textColor ? { background: textColor } : undefined} />
+                </span>
+              </button>
+            )}
+            {has("abbr") && (
+              <button type="button" title={strings.abbr} aria-label={strings.abbr} aria-pressed={editor.isActive("abbr")} data-panel="abbr" onClick={() => open("abbr", editor.getAttributes("abbr").title ?? "")}>
+                <abbr>Ab</abbr>
+              </button>
+            )}
+            {has("link") && (
+              <button type="button" title={strings.link} aria-label={strings.link} aria-pressed={editor.isActive("link")} data-panel="link" onClick={() => open("link")}>
+                <Icon name="link" />
+              </button>
+            )}
+          </div>
+        )}
+        <div className="selection-toolbar-group" role="group">
+          <span className="selection-toolbar-sep" aria-hidden />
+          <button type="button" title={strings.clearFormatting} aria-label={strings.clearFormatting} data-action="clear-formatting" onClick={() => chainOf(editor).unsetAllMarks?.().run()}>
+            <Icon name="clearFormat" />
+          </button>
         </div>
-      )}
-      {(panel === "abbr" || panel === "link") && (
+      </div>
+      {panel === "color" && <ColorPanel editor={editor} onApplied={() => setPanel(null)} />}
+      {panel === "link" && <LinkForm editor={editor} onDone={close} />}
+      {panel === "abbr" && (
         <form
           className="selection-toolbar-panel selection-toolbar-form"
-          data-panel-body={panel}
+          data-panel-body="abbr"
           onSubmit={(event) => {
             event.preventDefault();
             const value = text.trim();
-            if (panel === "abbr") {
-              (value === "" ? chainOf(editor).extendMarkRange!("abbr").unsetAbbr!() : chainOf(editor).setAbbr!(value)).run();
-            } else if (value === "") {
-              chainOf(editor).extendMarkRange!("link").unsetLink!().run();
-            } else {
-              chainOf(editor).extendMarkRange!("link").setLink!({ href: hrefOf(value) }).run();
-            }
+            (value === "" ? chainOf(editor).extendMarkRange!("abbr").unsetAbbr!() : chainOf(editor).setAbbr!(value)).run();
             close();
           }}
         >
-          <input
-            autoFocus
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            placeholder={panel === "abbr" ? strings.abbrPlaceholder : strings.linkPlaceholder}
-            aria-label={panel === "abbr" ? strings.abbr : strings.link}
-            onKeyDown={(event) => {
-              event.stopPropagation();
-              if (event.key === "Escape") {
-                event.preventDefault();
-                close();
-              }
-            }}
-          />
-          <button type="submit">{strings.apply}</button>
+          <div className="selection-toolbar-form-row">
+            <input
+              autoFocus
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder={strings.abbrPlaceholder}
+              aria-label={strings.abbr}
+              onKeyDown={(event) => {
+                event.stopPropagation();
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  close();
+                }
+              }}
+            />
+            <button type="submit" title={strings.apply} aria-label={strings.apply}>
+              <Icon name="check" />
+            </button>
+          </div>
         </form>
       )}
     </div>

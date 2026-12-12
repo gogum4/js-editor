@@ -12,18 +12,34 @@
   --md-subtle: #f6f8fa;
   --md-accent: #0969da;
   --md-code-bg: rgba(175, 184, 193, 0.2);
-  --md-note-bg: #eff6ff;
-  --md-note-border: #bfdbfe;
-  --md-tip-bg: #f0fdf4;
-  --md-tip-border: #bbf7d0;
-  --md-important-bg: #faf5ff;
-  --md-important-border: #e9d5ff;
+  --md-gray-bg: #f5f5f5;
+  --md-gray-border: #e5e5e5;
+  --md-gray-accent: #a3a3a3;
+  --md-slate-accent: #64748b;
+  --md-note-bg: #f0f6ff;
+  --md-note-border: #cfe2ff;
+  --md-note-accent: #1d4ed8;
+  --md-tip-bg: #eefbf3;
+  --md-tip-border: #c2edd3;
+  --md-tip-accent: #15803d;
+  --md-important-bg: #f6f2ff;
+  --md-important-border: #ddd0ff;
+  --md-important-accent: #6d28d9;
   --md-warning-bg: #fffbeb;
-  --md-warning-border: #fde68a;
+  --md-warning-border: #fde49b;
+  --md-warning-accent: #b45309;
   --md-caution-bg: #fef2f2;
   --md-caution-border: #fecaca;
+  --md-caution-accent: #b91c1c;
+  --md-cyan-bg: #ecfeff;
+  --md-cyan-border: #a5f3fc;
+  --md-cyan-accent: #0e7490;
+  --md-slate-bg: #f4f4f6;
+  --md-slate-border: #d4d4d8;
+  --md-slate-fg: #3f3f46;
   color: var(--md-fg);
-  line-height: 1.75;
+  --md-line: 1.75;
+  line-height: var(--md-line);
   overflow-wrap: anywhere;
 }
 
@@ -35,16 +51,31 @@
     --md-subtle: #151b23;
     --md-accent: #4493f8;
     --md-code-bg: rgba(110, 118, 129, 0.4);
-    --md-note-bg: #172554;
-    --md-note-border: #1e40af;
-    --md-tip-bg: #052e16;
-    --md-tip-border: #166534;
-    --md-important-bg: #3b0764;
-    --md-important-border: #6b21a8;
-    --md-warning-bg: #422006;
-    --md-warning-border: #92400e;
-    --md-caution-bg: #450a0a;
-    --md-caution-border: #991b1b;
+    --md-gray-bg: #262626;
+    --md-gray-border: #404040;
+    --md-gray-accent: #a3a3a3;
+    --md-slate-accent: #94a3b8;
+    --md-note-bg: #142240;
+    --md-note-border: #1e3a73;
+    --md-note-accent: #93c5fd;
+    --md-tip-bg: #0c291b;
+    --md-tip-border: #155136;
+    --md-tip-accent: #86efac;
+    --md-important-bg: #251545;
+    --md-important-border: #4c278a;
+    --md-important-accent: #c4b5fd;
+    --md-warning-bg: #36220c;
+    --md-warning-border: #6b4114;
+    --md-warning-accent: #fcd34d;
+    --md-caution-bg: #381416;
+    --md-caution-border: #732327;
+    --md-caution-accent: #fca5a5;
+    --md-cyan-bg: #0d2a33;
+    --md-cyan-border: #155e75;
+    --md-cyan-accent: #67e8f9;
+    --md-slate-bg: #202024;
+    --md-slate-border: #3f3f46;
+    --md-slate-fg: #d4d4d8;
   }
 }
 .md-doc[data-theme="dark"] {
@@ -54,16 +85,31 @@
   --md-subtle: #151b23;
   --md-accent: #4493f8;
   --md-code-bg: rgba(110, 118, 129, 0.4);
-  --md-note-bg: #172554;
-  --md-note-border: #1e40af;
-  --md-tip-bg: #052e16;
-  --md-tip-border: #166534;
-  --md-important-bg: #3b0764;
-  --md-important-border: #6b21a8;
-  --md-warning-bg: #422006;
-  --md-warning-border: #92400e;
-  --md-caution-bg: #450a0a;
-  --md-caution-border: #991b1b;
+  --md-gray-bg: #262626;
+  --md-gray-border: #404040;
+  --md-gray-accent: #a3a3a3;
+  --md-slate-accent: #94a3b8;
+  --md-note-bg: #142240;
+  --md-note-border: #1e3a73;
+  --md-note-accent: #93c5fd;
+  --md-tip-bg: #0c291b;
+  --md-tip-border: #155136;
+  --md-tip-accent: #86efac;
+  --md-important-bg: #251545;
+  --md-important-border: #4c278a;
+  --md-important-accent: #c4b5fd;
+  --md-warning-bg: #36220c;
+  --md-warning-border: #6b4114;
+  --md-warning-accent: #fcd34d;
+  --md-caution-bg: #381416;
+  --md-caution-border: #732327;
+  --md-caution-accent: #fca5a5;
+  --md-cyan-bg: #0d2a33;
+  --md-cyan-border: #155e75;
+  --md-cyan-accent: #67e8f9;
+  --md-slate-bg: #202024;
+  --md-slate-border: #3f3f46;
+  --md-slate-fg: #d4d4d8;
 }
 
 .md-doc > :first-child {
@@ -99,6 +145,21 @@
 }
 .md-doc h3 {
   font-size: 1.25em;
+}
+.md-doc h4 {
+  font-size: 1.0625em;
+  font-weight: 600;
+}
+.md-doc h5 {
+  font-size: 0.95em;
+  font-weight: 600;
+  color: var(--md-muted);
+}
+.md-doc h6 {
+  font-size: 0.875em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--md-muted);
 }
 .md-doc a {
   color: var(--md-accent);
@@ -202,18 +263,38 @@
 
 /* 콜아웃 */
 .md-doc .callout {
+  --callout-accent: var(--md-muted);
   display: flex;
   gap: 0.6rem;
   margin: 1em 0;
-  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  padding: 0.7rem 1rem 0.7rem 0.7rem;
   border: 1px solid;
+  border-left-width: 4px;
   border-radius: 8px;
 }
 .md-doc .callout-icon {
+  display: flex;
   flex: none;
-  font-size: 1.1rem;
-  line-height: 1.6;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--callout-accent) 16%, transparent);
+  color: var(--callout-accent);
+  font-size: 1rem;
+  line-height: 1;
   user-select: none;
+}
+.md-doc .callout-svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+}
+.md-doc .callout-svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
 }
 .md-doc .callout-body {
   flex: 1;
@@ -236,25 +317,97 @@
 .md-doc details.callout-body[open] > summary.callout-title {
   margin-bottom: 0.35em;
 }
-.md-doc .callout-note {
+.md-doc .callout-note,
+.md-doc .callout-info,
+.md-doc .callout-todo {
+  --callout-accent: var(--md-note-accent);
   background: var(--md-note-bg);
   border-color: var(--md-note-border);
+  border-left-color: var(--callout-accent);
 }
-.md-doc .callout-tip {
+.md-doc .callout-tip,
+.md-doc .callout-success {
+  --callout-accent: var(--md-tip-accent);
   background: var(--md-tip-bg);
   border-color: var(--md-tip-border);
+  border-left-color: var(--callout-accent);
 }
-.md-doc .callout-important {
+.md-doc .callout-important,
+.md-doc .callout-question,
+.md-doc .callout-example {
+  --callout-accent: var(--md-important-accent);
   background: var(--md-important-bg);
   border-color: var(--md-important-border);
+  border-left-color: var(--callout-accent);
 }
 .md-doc .callout-warning {
+  --callout-accent: var(--md-warning-accent);
   background: var(--md-warning-bg);
   border-color: var(--md-warning-border);
+  border-left-color: var(--callout-accent);
 }
-.md-doc .callout-caution {
+.md-doc .callout-caution,
+.md-doc .callout-failure,
+.md-doc .callout-danger,
+.md-doc .callout-bug {
+  --callout-accent: var(--md-caution-accent);
   background: var(--md-caution-bg);
   border-color: var(--md-caution-border);
+  border-left-color: var(--callout-accent);
+}
+.md-doc .callout-abstract {
+  --callout-accent: var(--md-cyan-accent);
+  background: var(--md-cyan-bg);
+  border-color: var(--md-cyan-border);
+  border-left-color: var(--callout-accent);
+}
+.md-doc .callout-quote {
+  --callout-accent: var(--md-slate-fg);
+  background: var(--md-slate-bg);
+  border-color: var(--md-slate-border);
+  border-left-color: var(--callout-accent);
+}
+.md-doc .callout[data-callout-color="blue"] {
+  --callout-accent: var(--md-note-accent);
+  background: var(--md-note-bg);
+  border-color: var(--md-note-border);
+  border-left-color: var(--callout-accent);
+}
+.md-doc .callout[data-callout-color="emerald"] {
+  --callout-accent: var(--md-tip-accent);
+  background: var(--md-tip-bg);
+  border-color: var(--md-tip-border);
+  border-left-color: var(--callout-accent);
+}
+.md-doc .callout[data-callout-color="purple"] {
+  --callout-accent: var(--md-important-accent);
+  background: var(--md-important-bg);
+  border-color: var(--md-important-border);
+  border-left-color: var(--callout-accent);
+}
+.md-doc .callout[data-callout-color="amber"] {
+  --callout-accent: var(--md-warning-accent);
+  background: var(--md-warning-bg);
+  border-color: var(--md-warning-border);
+  border-left-color: var(--callout-accent);
+}
+.md-doc .callout[data-callout-color="rose"] {
+  --callout-accent: var(--md-caution-accent);
+  background: var(--md-caution-bg);
+  border-color: var(--md-caution-border);
+  border-left-color: var(--callout-accent);
+}
+.md-doc .callout[data-callout-color="cyan"] {
+  --callout-accent: var(--md-cyan-accent);
+  background: var(--md-cyan-bg);
+  border-color: var(--md-cyan-border);
+  border-left-color: var(--callout-accent);
+}
+.md-doc .callout[data-callout-color="slate"] {
+  --callout-accent: var(--md-slate-fg);
+  background: var(--md-slate-bg);
+  border-color: var(--md-slate-border);
+  border-left-color: var(--callout-accent);
 }
 
 /* 표 */
@@ -302,33 +455,67 @@
   gap: 0.5em;
   align-items: flex-start;
 }
-.md-doc .task-item > input {
-  margin-top: 0.45em;
-}
 .md-doc .task-item > div {
   flex: 1;
   min-width: 0;
+}
+/* 항목 안 문단의 위·아래 여백은 항목 줄 높이를 늘리지 않는다(체크 상자가 첫 줄 한가운데에 놓인다). */
+.md-doc .task-item > div > :first-child {
+  margin-top: 0;
+}
+.md-doc .task-item > div > :last-child {
+  margin-bottom: 0;
 }
 .md-doc .task-item[data-checked="true"] > div {
   color: var(--md-muted);
   text-decoration: line-through;
 }
 
-/* 할 일 상태(진행 중 / 취소 / 미룸 / 질문 / 중요): 체크 상자 자리에 상태 글자를 그린다. */
-.md-doc .task-item[data-status] input[type="checkbox"] {
+/* 체크 상자와 상태: 에디터(`editor.css`)와 같은 18×18px 둥근 컨트롤, 상태마다 색을 입힌다. */
+.md-doc .task-item {
+  --task-accent: var(--md-note-accent);
+}
+.md-doc .task-item > input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
-  width: 1em;
-  height: 1em;
-  margin: 0.4em 0 0;
   display: inline-grid;
   place-items: center;
-  border: 1px solid currentColor;
-  border-radius: 3px;
-  font-size: 0.8em;
+  box-sizing: border-box;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  /* 체크 상자를 첫 줄 한가운데에: 줄 높이(본문 글자 크기 × --md-line)에서 상자 높이를 뺀 절반. 글자 크기는 상자 안의 기호(::before)에만 따로 준다. */
+  margin: calc((var(--md-line) * 1em - 18px) / 2) 0 0;
+  border: 1.5px solid var(--md-gray-accent);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--md-subtle);
+  font-size: inherit;
   font-weight: 700;
   line-height: 1;
-  opacity: 0.75;
+}
+.md-doc .task-item > input[type="checkbox"]::before {
+  font-size: 12px;
+}
+.md-doc .task-item > input[type="checkbox"]:checked {
+  border-color: var(--task-accent);
+  background: var(--task-accent);
+}
+.md-doc .task-item > input[type="checkbox"]:checked::before {
+  content: "✓";
+  display: block;
+  width: 1em;
+  text-align: center;
+}
+.md-doc .task-item[data-status="progress"] { --task-accent: var(--md-note-accent); }
+.md-doc .task-item[data-status="important"] { --task-accent: var(--md-warning-accent); }
+.md-doc .task-item[data-status="question"] { --task-accent: var(--md-important-accent); }
+.md-doc .task-item[data-status="deferred"] { --task-accent: var(--md-slate-accent); }
+.md-doc .task-item[data-status="cancelled"] { --task-accent: var(--md-gray-accent); }
+.md-doc .task-item[data-status] > input[type="checkbox"] {
+  border-color: var(--task-accent);
+  background: color-mix(in srgb, var(--task-accent) 16%, transparent);
+  color: var(--task-accent);
 }
 .md-doc .task-item[data-status="progress"] input[type="checkbox"]::before { content: "/"; }
 .md-doc .task-item[data-status="cancelled"] input[type="checkbox"]::before { content: "–"; }
@@ -338,19 +525,34 @@
 .md-doc .task-item[data-status="cancelled"] > div { text-decoration: line-through; color: var(--md-muted, #9ca3af); }
 
 /* 토글(<details>) */
+/* 에디터의 토글과 같은 모양: 왼쪽 화살표, 열린 본문 왼쪽의 2px 세로 가이드선 */
 .md-doc details.toggle {
-  border: 1px solid var(--md-border);
-  border-radius: 8px;
-  padding: 0.2em 1em;
+  margin: 0.4em 0;
 }
 .md-doc details.toggle > summary {
   cursor: pointer;
-  font-weight: 600;
-  padding: 0.4em 0;
+  list-style: none;
+  padding: 0.1em 0 0.1em 1.5rem;
+  position: relative;
 }
-.md-doc details.toggle[open] > summary {
-  border-bottom: 1px solid var(--md-border);
-  margin-bottom: 0.5em;
+.md-doc details.toggle > summary::-webkit-details-marker {
+  display: none;
+}
+.md-doc details.toggle > summary::before {
+  content: "▸";
+  position: absolute;
+  left: 0.3rem;
+  color: var(--md-muted);
+  font-size: 0.8rem;
+  transition: transform 0.15s ease;
+}
+.md-doc details.toggle[open] > summary::before {
+  transform: rotate(90deg);
+}
+.md-doc details.toggle[open] > :not(summary) {
+  margin-left: 0.7rem;
+  padding-left: calc(0.8rem - 1px);
+  border-left: 2px solid var(--md-border);
 }
 
 /* 이미지 */
