@@ -116,6 +116,8 @@ export function ImageView({ node, selected, updateAttributes, deleteNode }: Node
 
   /** 이미지가 놓일 칸(에디터 본문)의 너비. */
   const containerWidth = () => frameRef.current?.parentElement?.getBoundingClientRect().width ?? 0;
+  /** 끄는 동안의 본문 폭(배지의 % 계산). 끌기를 시작할 때 잰다. */
+  const dragContainer = useRef(0);
 
   const startResize = (side: "left" | "right") => (event: React.PointerEvent) => {
     const frame = frameRef.current;
@@ -125,6 +127,7 @@ export function ImageView({ node, selected, updateAttributes, deleteNode }: Node
     const startX = event.clientX;
     const startWidth = frame.getBoundingClientRect().width;
     const container = containerWidth();
+    dragContainer.current = container;
     let latest = Math.round(startWidth);
     setDraft(latest);
     // 끄는 동안 이미지 블록이 "끌어서 옮기기"로 잡히지 않게 한다.
@@ -188,7 +191,7 @@ export function ImageView({ node, selected, updateAttributes, deleteNode }: Node
         <AssetImage hash={hash} mime={mime} alt={alt} />
         {draft !== null && (
           <div className="image-size-badge" aria-live="off">
-            {draft}px
+            {dragContainer.current > 0 ? `${draft}px · ${Math.round((draft / dragContainer.current) * 100)}%` : `${draft}px`}
           </div>
         )}
         {selected && (
