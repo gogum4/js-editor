@@ -54,6 +54,8 @@ export function CalloutView({ node, updateAttributes }: NodeViewProps) {
   const [collapsed, setCollapsed] = useState(fold === "-");
   useEffect(() => setCollapsed(fold === "-"), [fold]);
   const [panel, setPanel] = useState<AnchorRect | null>(null);
+  // 키보드(Enter·Space)로 열었으면 패널 안으로 포커스를 옮긴다. 마우스로 열면 에디터의 포커스를 그대로 둔다.
+  const [panelByKeyboard, setPanelByKeyboard] = useState(false);
   const iconRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
   const insideRefs = [iconRef];
@@ -99,6 +101,7 @@ export function CalloutView({ node, updateAttributes }: NodeViewProps) {
           onClick={(event) => {
             // currentTarget은 핸들러가 끝나면 비워지므로 갱신 함수 밖에서 위치를 잰다.
             const anchor = anchorOf(event.currentTarget);
+            setPanelByKeyboard(event.detail === 0);
             setPanel((open) => (open === null ? anchor : null));
           }}
         >
@@ -116,6 +119,7 @@ export function CalloutView({ node, updateAttributes }: NodeViewProps) {
               onChange={(attrs) => updateAttributes(attrs)}
               onToggleTitle={toggleTitle}
               onClose={() => setPanel(null)}
+              autoFocus={panelByKeyboard}
             />
           </FloatingPanel>
         )}
@@ -166,6 +170,7 @@ function CalloutPicker({
   onChange,
   onToggleTitle,
   onClose,
+  autoFocus = false,
 }: {
   type: CalloutType;
   color: CalloutColor | null;
@@ -176,8 +181,17 @@ function CalloutPicker({
   onChange: (attrs: CalloutAttrs) => void;
   onToggleTitle: () => void;
   onClose: () => void;
+  autoFocus?: boolean;
 }) {
   const strings = useEditorStrings().callout;
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!autoFocus) return;
+    const body = bodyRef.current;
+    (body?.querySelector<HTMLButtonElement>('[data-preset][aria-current="true"]') ?? body?.querySelector<HTMLButtonElement>("button"))?.focus();
+    // 열 때 한 번만.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { calloutIcons } = useEditorPorts();
   const [emoji, setEmoji] = useState("");
   const [emojiInvalid, setEmojiInvalid] = useState(false);
@@ -187,7 +201,30 @@ function CalloutPicker({
   const keep = (event: { preventDefault: () => void }) => event.preventDefault();
 
   return (
-    <div className="callout-picker-body">
+    <div
+      ref={bodyRef}
+      className="callout-picker-body"
+      onKeyDown={(event) => {
+        // 단추 사이를 화살표로 옮긴다(↓→ 다음, ↑← 이전, 끝에서는 처음으로 돈다; Home·End). 입력 칸 안의 화살표는 글자 이동이라 건드리지 않는다.
+        if (!(event.target instanceof HTMLButtonElement)) return;
+        const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+        const at = buttons.indexOf(event.target);
+        const next =
+          event.key === "ArrowDown" || event.key === "ArrowRight"
+            ? (at + 1) % buttons.length
+            : event.key === "ArrowUp" || event.key === "ArrowLeft"
+              ? (at - 1 + buttons.length) % buttons.length
+              : event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? buttons.length - 1
+                  : -1;
+        if (next < 0 || at < 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+        buttons[next]!.focus();
+      }}
+    >
       <section aria-label={strings.picker.presets}>
         <h4>{strings.picker.presets}</h4>
         <div className="callout-picker-row">
@@ -202,7 +239,10 @@ function CalloutPicker({
               // 프리셋은 종류와 함께 그 종류의 기본 색·아이콘으로 되돌린다.
               onClick={() => onChange({ type: option, color: null, icon: null })}
             >
-              <span aria-hidden>{calloutMeta(option, calloutIcons).icon}</span>
+              {/* 본문 배지와 같은 그림(기본 종류는 벡터, 사용자 표의 아이콘이면 그 글자). */}
+              <span className="callout-preset-glyph" aria-hidden>
+                <CalloutGlyph icon={resolveCalloutIcon(null, option, calloutIcons)} size={14} />
+              </span>
               <span>{labelOf(option)}</span>
             </button>
           ))}

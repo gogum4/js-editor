@@ -156,3 +156,27 @@ describe("추가 문법: 정의 목록 합치기", () => {
     expect(types).toEqual(["definitionList:4", "paragraph:1"]);
   });
 });
+
+describe("이모지 메뉴 항목 수", () => {
+  it("`:`만 치면 6열 격자 두 줄(12칸)을 채운다 — 최근 쓴 것이 앞, 남는 칸은 기본 제안", async () => {
+    const { emojiMenuItems } = await import("./EmojiSuggest");
+    const { DEFAULT_EMOJI_SUGGESTIONS } = await import("@gogum4/editor-schema/extras");
+    expect(emojiMenuItems("", []).map((item) => item.name)).toEqual(DEFAULT_EMOJI_SUGGESTIONS.slice(0, 12));
+    expect(emojiMenuItems("", []).every((item) => !item.recent)).toBe(true);
+
+    const recent = ["rocket", DEFAULT_EMOJI_SUGGESTIONS[0]!];
+    const items = emojiMenuItems("", recent);
+    expect(items).toHaveLength(12);
+    expect(items.slice(0, 2).map((item) => [item.name, item.recent])).toEqual([
+      ["rocket", true],
+      [DEFAULT_EMOJI_SUGGESTIONS[0], true],
+    ]);
+    expect(new Set(items.map((item) => item.name)).size).toBe(12);
+    expect(items.slice(2).every((item) => !item.recent)).toBe(true);
+  });
+
+  it("글자로 찾을 때는 한 줄 목록이라 8개까지", async () => {
+    const { emojiMenuItems } = await import("./EmojiSuggest");
+    expect(emojiMenuItems("fa", []).length).toBeLessThanOrEqual(8);
+  });
+});

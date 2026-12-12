@@ -141,11 +141,33 @@ function smoothScrollToBlock(editor: Editor, pos: number): void {
   element.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
 }
 
-function headingsOf(doc: PmNode): HeadingInfo[] {
+/** 글자가 아닌 인라인 요소의 보이는 글자: 소비자 포트(`inlineText`)가 먼저, 모르면 코어 노드의 기본 글자. 각주·주석처럼 보이는 글자가 없는 것은 뺀다. */
+function inlineAtomText(editor: Editor, node: PmNode): string {
+  const custom = portsOf(editor).inlineText?.text(node);
+  if (typeof custom === "string") return custom;
+  const str = (value: unknown) => (typeof value === "string" ? value : "");
+  switch (node.type.name) {
+    case "tag":
+      return str(node.attrs.name) === "" ? "" : `#${str(node.attrs.name)}`;
+    case "citation":
+      return str(node.attrs.source) === "" ? "" : `[@${str(node.attrs.source)}]`;
+    case "mathInline":
+      return str(node.attrs.latex);
+    case "hardBreak":
+      return " ";
+    default:
+      return "";
+  }
+}
+
+/** 문서의 제목들. 제목 안의 페이지 링크 같은 atom도 보이는 글자로 넣는다(`textContent`는 빠뜨려 링크뿐인 제목이 통째로 사라졌다). */
+function headingsOf(editor: Editor): HeadingInfo[] {
   const list: HeadingInfo[] = [];
-  doc.descendants((node, pos) => {
-    if (node.type.name === "heading" && node.textContent.trim() !== "") list.push({ level: Number(node.attrs.level) || 1, text: node.textContent.trim(), pos });
-    return node.type.name !== "heading";
+  editor.state.doc.descendants((node, pos) => {
+    if (node.type.name !== "heading") return true;
+    const text = node.textBetween(0, node.content.size, "", (leaf) => inlineAtomText(editor, leaf)).replace(/\s+/g, " ").trim();
+    if (text !== "") list.push({ level: Number(node.attrs.level) || 1, text, pos });
+    return false;
   });
   return list;
 }
@@ -197,7 +219,7 @@ export const Toc = Node.create({
         head.append(title, toggle);
         dom.append(head);
         if (collapsed) return;
-        const headings = headingsOf(editor.state.doc);
+        const headings = headingsOf(editor);
         if (headings.length === 0) {
           const empty = document.createElement("p");
           empty.className = "md-toc-empty";
@@ -220,7 +242,7 @@ export const Toc = Node.create({
           button.addEventListener("mousedown", (event) => event.preventDefault());
           button.addEventListener("click", () => {
             // 글자로 찾으면 같은 제목이 여럿일 때 늘 첫 번째로 간다. 목록은 문서가 바뀔 때마다 다시 그려지므로 순서(index)가 곧 위치다.
-            const found = headingsOf(editor.state.doc)[index];
+            const found = headingsOf(editor)[index];
             if (!found || found.level !== heading.level) return;
             // 선택은 옮기되 스크롤은 직접(부드럽게) 한다 — `focus()`의 기본 scrollIntoView와 ProseMirror의 scrollIntoView는 바로 뛰어 부드러운 이동을 끊는다.
             editor.chain().focus(null, { scrollIntoView: false }).setTextSelection(found.pos + 1).run();
@@ -235,16 +257,21 @@ export const Toc = Node.create({
       // 제목이 바뀌면 다시 그린다(글자 입력마다 문서를 훑지 않도록 제목 목록이 달라졌을 때만).
       let last = "";
       const refresh = () => {
-        const signature = JSON.stringify(headingsOf(editor.state.doc).map((heading) => [heading.level, heading.text]));
+        const signature = JSON.stringify(headingsOf(editor).map((heading) => [heading.level, heading.text]));
         if (signature === last) return;
         last = signature;
         render();
       };
       editor.on("update", refresh);
+      // 페이지 이름 바꾸기처럼 문서 밖에서 제목의 보이는 글자가 바뀌면 소비자가 알린다.
+      const unsubscribe = portsOf(editor).inlineText?.subscribe?.(refresh);
       refresh();
       return {
         dom,
-        destroy: () => editor.off("update", refresh),
+        destroy: () => {
+          editor.off("update", refresh);
+          unsubscribe?.();
+        },
         stopEvent: (event: Event) => event.target instanceof HTMLElement && event.target.tagName === "BUTTON",
         ignoreMutation: () => true,
       };

@@ -60,6 +60,16 @@ describe("임베드 노드 (core)", () => {
     expect(card().querySelector("a")?.getAttribute("href")).toBe(YT);
   });
 
+  it("불러오는 동안만 aria-busy이고, iframe이 다 불러오면 지운다", () => {
+    mount({ doc: embedDoc({ provider: "youtube", url: YT }) });
+    const iframe = card().querySelector("iframe")!;
+    const box = iframe.parentElement!;
+    expect(box.getAttribute("aria-busy")).toBe("true");
+    iframe.dispatchEvent(new Event("load"));
+    expect(box.hasAttribute("aria-busy")).toBe(false);
+    expect(box.dataset.loading).toBe("false");
+  });
+
   it("올바르지 않은 주소는 iframe을 만들지 않고 입력 상자를 보인다", () => {
     mount({ doc: embedDoc({ provider: "youtube", url: "https://evil.com/x" }) });
     expect(card().querySelector("iframe")).toBeNull();

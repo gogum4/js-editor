@@ -204,6 +204,21 @@ describe("크기 손잡이", () => {
     await act(async () => void window.dispatchEvent(new PointerEvent("pointerup")));
     expect(document.querySelector(".image-size-badge")).toBeNull();
   });
+  it("배지는 px와 함께 본문 폭에 대한 %를 보인다", async () => {
+    const e = await mount();
+    await select(e);
+    const original = Element.prototype.getBoundingClientRect;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const box = (width: number) => ({ top: 0, bottom: 100, left: 0, right: width, width, height: 100, x: 0, y: 0, toJSON() {} }) as DOMRect;
+      if (this.classList.contains("image-frame")) return box(360);
+      if (this.querySelector(":scope > .image-frame")) return box(692);
+      return original.call(this);
+    });
+    const handle = document.querySelector<HTMLElement>('.image-resize-handle[data-side="right"]')!;
+    await act(async () => void handle.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: 100 })));
+    expect(document.querySelector(".image-size-badge")!.textContent).toBe("360px · 52%");
+    await act(async () => void window.dispatchEvent(new PointerEvent("pointerup")));
+  });
 });
 
 describe("저장 이름", () => {

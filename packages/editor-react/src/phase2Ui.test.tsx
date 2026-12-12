@@ -109,10 +109,33 @@ describe("LinkForm", () => {
     e.commands.selectAll();
     render(<LinkForm editor={e} onDone={() => {}} />);
     expect(document.querySelector('[data-action="remove-link"]')).toBeNull();
+    expect(document.querySelector('[data-action="copy-link"]')).toBeNull();
     expect(document.querySelector<HTMLButtonElement>('[data-action="open-link"]')!.disabled).toBe(true);
     typeAndSubmit("javascript:alert(1)");
     expect(e.isActive("link")).toBe(false);
     expect(document.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  it("걸린 링크가 있을 때만 복사 단추가 보이고, 누르면 주소를 복사하고 잠깐 ✓로 알린다", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    const e = makeEditor();
+    e.commands.insertContent("글");
+    e.commands.selectAll();
+    e.commands.setLink({ href: "https://a.example/x" });
+    render(<LinkForm editor={e} onDone={() => {}} />);
+    const button = document.querySelector<HTMLButtonElement>('[data-action="copy-link"]')!;
+    expect(button.dataset.state).toBe("idle");
+    vi.useFakeTimers();
+    try {
+      await act(async () => button.click());
+      expect(writeText).toHaveBeenCalledWith("https://a.example/x");
+      expect(button.dataset.state).toBe("copied");
+      act(() => void vi.advanceTimersByTime(1500));
+      expect(button.dataset.state).toBe("idle");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("빈 칸으로 적용하면 링크를 해제한다", () => {

@@ -178,7 +178,10 @@ function embedDomView({ node: initial, editor, getPos }: { node: PmNode; editor:
       iframe.setAttribute("allow", EMBED_IFRAME_ALLOW[target.provider]);
       iframe.allowFullscreen = target.provider === "youtube";
       // 불러오는 동안은 틀에 반짝이는 바탕이 깔린다.
-      iframe.addEventListener("load", () => (frame.dataset.loading = "false"));
+      iframe.addEventListener("load", () => {
+        frame.dataset.loading = "false";
+        frame.removeAttribute("aria-busy");
+      });
       frame.setAttribute("aria-busy", "true");
       frame.append(iframe);
     }

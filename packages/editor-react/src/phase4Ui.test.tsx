@@ -181,6 +181,26 @@ describe("언어 선택", () => {
     await click(document.querySelector('[data-language-chip="plain"]')!);
     expect(e.state.doc.firstChild!.attrs.language).toBeNull();
   });
+  it("목록은 화면 좌표의 떠 있는 패널이라 오른쪽 끝의 단추에서도 창 안으로 밀려 들어오고, Esc로 닫힌다", async () => {
+    await mount({ type: "doc", content: [code("typescript", "const a = 1;")] });
+    const button = document.querySelector(".language-picker-button")!;
+    const width = window.innerWidth;
+    button.getBoundingClientRect = () => ({ left: width - 40, right: width - 4, top: 100, bottom: 120, width: 36, height: 20, x: width - 40, y: 100, toJSON: () => ({}) }) as DOMRect;
+    const measure = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      return this.classList.contains("language-picker-popup") ? ({ left: 0, top: 0, right: 288, bottom: 300, width: 288, height: 300, x: 0, y: 0, toJSON: () => ({}) } as DOMRect) : measure.call(this);
+    };
+    try {
+      await openPicker();
+      const popup = document.querySelector<HTMLElement>(".language-picker-popup")!;
+      expect(popup.classList.contains("md-floating")).toBe(true);
+      expect(parseFloat(popup.style.left) + 288).toBeLessThanOrEqual(width);
+      await act(async () => void document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+      expect(document.querySelector(".language-picker-popup")).toBeNull();
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = measure;
+    }
+  });
 });
 
 describe("표 설명", () => {

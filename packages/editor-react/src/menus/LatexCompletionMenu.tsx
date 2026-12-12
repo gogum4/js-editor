@@ -71,6 +71,19 @@ export function LatexCompletionMenu({ items, active, above, onPick, onHover }: L
 }
 
 /** 활성 항목의 설명: 전체 설명, 그려 본 예시, 들어갈 글자. */
+/** 넣을 글의 미리 보기: 커서가 놓일 자리 기호(▮)만 강조색으로 보인다. */
+function InsertPreview({ text }: { text: string }) {
+  const at = text.indexOf("▮");
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="md-latex-caret">▮</span>
+      {text.slice(at + 1)}
+    </>
+  );
+}
+
 function Detail({ command }: { command: LatexCommand }) {
   const strings = useEditorStrings().math;
   const { html } = useMathHtml(command.example, false);
@@ -84,7 +97,7 @@ function Detail({ command }: { command: LatexCommand }) {
           {html ? <span dangerouslySetInnerHTML={{ __html: html }} /> : <span className="md-latex-example-empty">…</span>}
         </div>
         <code className="md-latex-insert" title={strings.latexInsertedTitle}>
-          {insertPreview(command)}
+          <InsertPreview text={insertPreview(command)} />
         </code>
       </div>
     </div>

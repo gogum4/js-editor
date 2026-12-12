@@ -290,6 +290,9 @@ export const koStrings: EditorStrings = {
     clearFormatting: "서식 지우기",
     openLink: "링크 열기",
     linkInvalid: "올바른 주소가 아니에요 (예: https://example.com)",
+    copyLink: "링크 복사",
+    linkCopied: "복사했어요",
+    linkCopyFailed: "복사하지 못했어요",
   },
   fixed: { toolbar: "서식 막대", undo: "실행 취소", redo: "다시 실행", blockType: "블록 종류", insert: "삽입", insertMenu: "삽입할 블록", filterLabel: "삽입 항목 찾기", filterPlaceholder: "찾기…", noMatch: "일치하는 항목이 없어요", align: "정렬" },
   table: {

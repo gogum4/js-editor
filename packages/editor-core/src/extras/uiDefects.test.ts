@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 // UI 결함 수정(docs/JS-EDITOR-UI.md Phase 1)의 회귀 시험: 목차 점프, 한글 조합 중 Enter, 정의 목록 안내 글.
 import { TextSelection } from "@tiptap/pm/state";
-import type { Editor } from "@tiptap/core";
+import { type Editor, Node } from "@tiptap/core";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createCoreExtensions } from "../coreExtensions";
+import { memoryPorts } from "../ports/memory";
 import { koStrings } from "../strings/ko";
 import { newEditor } from "../testing/typing";
 
@@ -39,6 +40,49 @@ describe("목차 점프", () => {
       // 제목 안쪽(시작 +1)에 커서가 놓여야 한다.
       expect(editor.state.selection.from).toBe(positions[index]! + 1);
     }
+  });
+});
+
+describe("목차의 제목 글자", () => {
+  // 소비자 쪽 인라인 atom(노트 앱의 페이지 링크처럼 id만 저장하는 것).
+  const PageRef = Node.create({ name: "pageRef", group: "inline", inline: true, atom: true, addAttributes: () => ({ id: { default: null } }), renderHTML: () => ["span", { "data-page-ref": "" }] });
+  const titles = new Map([["a", "Binary"], ["b", "Decimal"]]);
+  const listeners = new Set<() => void>();
+  const ports = memoryPorts({
+    inlineText: {
+      text: (node) => (node.type.name === "pageRef" ? (titles.get(String(node.attrs.id)) ?? "") : undefined),
+      subscribe: (listener) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+    },
+  });
+  const ref = (id: string) => ({ type: "pageRef", attrs: { id } });
+  const items = (editor: Editor) => [...editor.view.dom.querySelectorAll<HTMLButtonElement>(".md-toc li button")].map((button) => button.textContent);
+
+  it("제목 안의 atom을 포트가 준 글자로, 코어 atom은 기본 글자로 넣는다", () => {
+    const editor = newEditor(
+      {
+        type: "doc",
+        content: [
+          { type: "toc" },
+          { type: "heading", attrs: { level: 2 }, content: [ref("a"), { type: "text", text: ", " }, ref("b"), { type: "text", text: ", Hexadecimal" }] },
+          { type: "heading", attrs: { level: 2 }, content: [ref("a")] },
+          { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "주제 " }, { type: "tag", attrs: { name: "수학" } }] },
+        ],
+      },
+      [...createCoreExtensions(null, { extras: { ...extras, tags: true }, ports }), PageRef],
+    );
+    created.push(editor);
+    expect(items(editor)).toEqual(["Binary, Decimal, Hexadecimal", "Binary", "주제 #수학"]);
+
+    // 문서 밖에서 글자가 바뀌면(페이지 이름 바꾸기) 알림으로 다시 그린다.
+    titles.set("a", "이진수");
+    for (const listener of listeners) listener();
+    expect(items(editor)).toEqual(["이진수, Decimal, Hexadecimal", "이진수", "주제 #수학"]);
+
+    editor.destroy();
+    expect(listeners.size).toBe(0);
   });
 });
 

@@ -456,7 +456,8 @@
   padding: 0.25rem 0.5rem;
 }
 .md-latex-item[data-active="true"] {
-  background-color: var(--md-surface-hover);
+  background-color: var(--md-accent-soft);
+  box-shadow: inset 2px 0 0 var(--md-accent);
 }
 .md-latex-name {
   width: 8rem;
@@ -479,10 +480,15 @@
   line-height: var(--md-leading-xs);
   color: var(--md-fg-muted);
 }
+/* 종류(기호·함수·환경 …) 배지. */
 .md-latex-kind {
   flex-shrink: 0;
-  font-size: 10px;
-  color: var(--md-fg-faint);
+  border-radius: 999px;
+  background-color: var(--md-surface-2);
+  padding: 0 0.45rem;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--md-fg-muted);
 }
 .md-latex-hint {
   margin: 0;
@@ -533,6 +539,9 @@
   font-size: 11px;
   color: var(--md-fg-muted);
 }
+.md-latex-caret {
+  color: var(--md-accent);
+}
 
 /* ---------- 각주 호버 미리보기 ---------- */
 .footnote-preview {
@@ -549,6 +558,12 @@
   line-height: 1.5;
   color: var(--md-fg);
   pointer-events: none;
+}
+.footnote-preview-label {
+  margin-bottom: 0.125rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--md-fg-muted);
 }
 .footnote-preview-text {
   white-space: pre-line;
@@ -757,7 +772,7 @@
   color: var(--md-fg);
 }
 .preview-actions button[data-state="done"] {
-  color: var(--md-c-22c55e, #22c55e);
+  color: var(--md-success);
 }
 .preview-actions button[data-state="failed"] {
   color: var(--md-danger);
@@ -797,7 +812,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 5px;
-  color: var(--md-c-a3a3a3, #a3a3a3);
+  color: var(--md-fg-faint);
   transition: background-color 0.1s, color 0.1s;
 }
 .md-block-add {
@@ -813,8 +828,8 @@
 .md-block-grip:hover,
 .md-block-grip.is-dragging,
 .md-block-grip[aria-expanded="true"] {
-  background: var(--md-c-f5f5f5, #f5f5f5);
-  color: var(--md-c-525252, #525252);
+  background: var(--md-surface-hover);
+  color: var(--md-fg);
 }
 .md-block-grip:active {
   cursor: grabbing;
