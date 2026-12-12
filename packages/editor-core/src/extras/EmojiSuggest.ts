@@ -13,7 +13,21 @@ export const emojiMenuKey = new PluginKey("emojiSuggest");
 
 const RECENT_KEY = "emoji.recent";
 const RECENT_MAX = 12;
+/** 글자로 찾을 때의 후보 수(한 줄 목록). */
 const MENU_SIZE = 8;
+/** `:`만 쳤을 때의 후보 수: 메뉴가 6열 격자라 두 줄(2×6)을 채운다. 8이면 둘째 줄이 두 칸뿐이라 비어 보였다. */
+const GRID_SIZE = 12;
+
+/**
+ * 메뉴 항목. `:`만 쳤으면 최근 쓴 이모지를 앞에(`recent` 표시) 두고 남는 칸을 기본 제안으로 채워 격자 두 줄을 채운다.
+ * 글자를 이어 쳤으면 찾은 후보(최근 쓴 것이 같은 등급에서 앞)다.
+ */
+export function emojiMenuItems(query: string, recent: readonly string[]): EmojiSuggestion[] {
+  if (query !== "") return searchEmoji(query, MENU_SIZE, recent);
+  const used: EmojiSuggestion[] = recent.length > 0 ? searchEmoji("", GRID_SIZE, recent).map((match) => ({ ...match, recent: true })) : [];
+  const fill = searchEmoji("", GRID_SIZE).filter((match) => !used.some((other) => other.name === match.name));
+  return [...used, ...fill].slice(0, GRID_SIZE);
+}
 
 /** 편집기마다 최근 쓴 이모지(이름, 최근 것이 앞). 저장소(`keyValue`)에서 처음 한 번 읽고 이후에는 메모리의 것을 쓴다. */
 const recents = new WeakMap<Editor, string[]>();
@@ -67,9 +81,7 @@ export const EmojiSuggest = Extension.create<{ render: SuggestionRender | null }
         },
         items: async ({ query }) => {
           if (query.length === 1) return [];
-          const recent = await loadRecent(editor);
-          const found = searchEmoji(query, MENU_SIZE, recent);
-          return query === "" && recent.length > 0 ? found.map((match) => ({ ...match, recent: true })) : found;
+          return emojiMenuItems(query, await loadRecent(editor));
         },
         command: ({ editor: current, range, props }) => {
           current.chain().focus().insertContentAt(range, props.emoji).run();
