@@ -3,10 +3,13 @@
  * 색은 CSS 변수라서 `.md-doc { --md-accent: …; }`처럼 덮어쓰면 된다.
  * 밝은/어두운 테마: 기본은 시스템 설정(prefers-color-scheme)을 따르고, `data-theme="light|dark"` 속성으로 고정할 수 있다.
  * 코드 강조 색은 `@gogum4/editor-render/highlight.css`, 수식은 `@gogum4/editor-render/katex.css`.
+ * `--md-bg`는 문서가 놓인 바탕색이다(넓은 표의 가로 스크롤 그림자를 덮는 색) — 바탕이 흰색·검은색이 아니면 함께 덮어쓴다.
+ * `--md-h2-rule`은 h2 아래 밑줄이다. 기본은 편집기처럼 없음(`none`)이고, `1px solid var(--md-border)`처럼 주면 밑줄이 생긴다(글과의 간격은 `--md-h2-rule-gap`).
  */
 
 .md-doc {
   --md-fg: #1f2328;
+  --md-bg: #ffffff;
   --md-muted: #59636e;
   --md-border: #d1d9e0;
   --md-subtle: #f6f8fa;
@@ -46,6 +49,7 @@
 @media (prefers-color-scheme: dark) {
   .md-doc:not([data-theme="light"]) {
     --md-fg: #e6edf3;
+    --md-bg: #0d1117;
     --md-muted: #9198a1;
     --md-border: #3d444d;
     --md-subtle: #151b23;
@@ -80,6 +84,7 @@
 }
 .md-doc[data-theme="dark"] {
   --md-fg: #e6edf3;
+  --md-bg: #0d1117;
   --md-muted: #9198a1;
   --md-border: #3d444d;
   --md-subtle: #151b23;
@@ -138,10 +143,11 @@
 .md-doc h1 {
   font-size: 2em;
 }
+/* h2 밑줄은 편집기와 같게 기본은 없다. --md-h2-rule(선)과 --md-h2-rule-gap(글과 선 사이, 예: 0.3em)으로 켠다. */
 .md-doc h2 {
   font-size: 1.5em;
-  padding-bottom: 0.3em;
-  border-bottom: 1px solid var(--md-border);
+  padding-bottom: var(--md-h2-rule-gap, 0);
+  border-bottom: var(--md-h2-rule, none);
 }
 .md-doc h3 {
   font-size: 1.25em;
@@ -187,6 +193,7 @@
 }
 .md-doc pre.code-block,
 .md-doc pre.math-source {
+  tab-size: 4;
   background: var(--md-subtle);
   border: 1px solid var(--md-border);
   border-radius: 8px;
@@ -411,12 +418,19 @@
 }
 
 /* 표 */
+/* 편집기(.tableWrapper)와 같게: 가로로 더 있으면 그쪽 가장자리에 그림자가 비친다(스크롤 끝에서는 local 덮개가 가린다). */
 .md-doc .table-wrap {
   overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--md-bg) 30%, transparent) left center / 2rem 100% no-repeat,
+    linear-gradient(to left, var(--md-bg) 30%, transparent) right center / 2rem 100% no-repeat,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, currentColor 20%, transparent), transparent) left center / 0.6rem 100% no-repeat,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, currentColor 20%, transparent), transparent) right center / 0.6rem 100% no-repeat;
+  background-attachment: local, local, scroll, scroll;
 }
 .md-doc table {
+  width: 100%;
   border-collapse: collapse;
-  min-width: 50%;
 }
 .md-doc th,
 .md-doc td {
@@ -553,6 +567,11 @@
   margin-left: 0.7rem;
   padding-left: calc(0.8rem - 1px);
   border-left: 2px solid var(--md-border);
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-doc details.toggle > summary::before {
+    transition: none;
+  }
 }
 
 /* 이미지 */
