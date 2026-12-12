@@ -41,6 +41,21 @@ describe("목차", () => {
     document.querySelector<HTMLButtonElement>(".md-toc-toggle")!.click();
     expect(document.querySelectorAll(".md-toc li")).toHaveLength(2);
   });
+
+  it("항목을 누르면 그 제목으로 부드럽게 스크롤하고, 움직임 줄이기에서는 바로 옮긴다", () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const media = (reduce: boolean) => vi.spyOn(window, "matchMedia").mockImplementation(((query: string) => ({ matches: reduce && query.includes("reduce"), media: query }) as MediaQueryList) as never);
+    const e = mount({ extras: { toc: true } }, { type: "doc", content: [{ type: "toc" }, heading("장", 1), p(), heading("절", 2), p()] });
+    media(false);
+    document.querySelectorAll<HTMLButtonElement>(".md-toc li button")[1]!.click();
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: "smooth", block: "start" });
+    expect(e.state.selection.$from.parent.textContent).toBe("절");
+    media(true);
+    document.querySelectorAll<HTMLButtonElement>(".md-toc li button")[0]!.click();
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: "auto", block: "start" });
+  });
 });
 
 describe("참고문헌", () => {
@@ -165,5 +180,6 @@ describe("mermaid 테마", () => {
     expect(light.ok && dark.ok).toBe(true);
     expect(peekMermaid("graph TD\nTHEME-->X", "dark")).toEqual(dark);
     expect(peekMermaid("graph TD\nTHEME-->X", "default")).toEqual(light);
-  });
+    // 실제 mermaid를 두 번 불러 그리므로 전체 시험이 몰릴 때 기본 5초를 넘길 수 있다.
+  }, 30_000);
 });
