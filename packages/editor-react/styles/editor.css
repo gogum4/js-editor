@@ -1377,7 +1377,8 @@
 .md-editor .footnote-ref::after {
   content: counter(footnote);
 }
-.md-editor .footnote-ref:hover {
+.md-editor .footnote-ref:hover,
+.md-editor .footnote-ref:focus-visible {
   background: var(--md-c-dbeafe, #dbeafe);
   border-radius: 3px;
 }
@@ -1407,6 +1408,11 @@
 }
 .md-editor .footnote-list .footnote-text {
   white-space: pre-line;
+}
+/* 내용이 빈 각주: 안내 글("내용 없음")이 실제 내용처럼 보이지 않게 */
+.md-editor .footnote-list li[data-empty="true"] .footnote-text {
+  font-style: italic;
+  color: var(--md-fg-faint);
 }
 /* ↩ 본문: 본문에서 이 각주가 달린 자리로 돌아간다 */
 .md-editor .footnote-back {

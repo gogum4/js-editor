@@ -190,6 +190,30 @@ describe("각주", () => {
     expect(document.querySelector(".footnote-preview")).toBeNull();
   });
 
+  it("미리보기에 각주 번호가 보이고, 키보드 포커스로도 열린다(Enter는 편집 창)", async () => {
+    const e = await mount({ type: "doc", content: [p(t("가"), { type: "footnote", attrs: { text: "첫째" } }, t("나"), { type: "footnote", attrs: { text: "둘째" } })] });
+    const before = JSON.stringify(e.getJSON());
+    const refs = document.querySelectorAll<HTMLElement>("sup.footnote-ref");
+    expect(refs[1]!.tabIndex).toBe(0);
+    await act(async () => refs[1]!.focus());
+    const preview = document.querySelector(".footnote-preview")!;
+    expect(preview.querySelector(".footnote-preview-label")?.textContent).toBe("각주 2");
+    expect(preview.textContent).toContain("둘째");
+    await act(async () => void refs[1]!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+    await settle();
+    expect(document.querySelector('[data-testid="footnote-editor"]')).not.toBeNull();
+    expect(document.querySelector(".footnote-preview")).toBeNull();
+    // Enter가 에디터로 가서 문단을 나누지 않는다.
+    expect(JSON.stringify(e.getJSON())).toBe(before);
+  });
+
+  it("목록에서 내용이 빈 각주는 data-empty로 구분된다", async () => {
+    await mount({ type: "doc", content: [p(t("가"), { type: "footnote", attrs: { text: "" } }, { type: "footnote", attrs: { text: "있음" } })] });
+    const items = document.querySelectorAll(".footnote-list li");
+    expect(items[0]!.getAttribute("data-empty")).toBe("true");
+    expect(items[1]!.hasAttribute("data-empty")).toBe(false);
+  });
+
   it("목록의 ↩ 본문을 누르면 본문의 각주가 선택된다", async () => {
     const e = await mount(doc());
     e.commands.setTextSelection(e.state.doc.content.size - 1);

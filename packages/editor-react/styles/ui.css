@@ -559,6 +559,12 @@
   color: var(--md-fg);
   pointer-events: none;
 }
+.footnote-preview-label {
+  margin-bottom: 0.125rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--md-fg-muted);
+}
 .footnote-preview-text {
   white-space: pre-line;
   overflow-wrap: anywhere;

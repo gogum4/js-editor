@@ -85,6 +85,8 @@ export const Footnote = Node.create<NodeViewOptions>({
         const label = document.createElement("span");
         label.className = "footnote-text";
         label.textContent = text === "" ? strings().empty : text;
+        // 내용이 빈 각주는 안내 글이라 다르게(기울임·흐린 색) 보인다.
+        if (text === "") item.setAttribute("data-empty", "true");
         // ↩ 본문: 본문에서 이 각주가 달린 자리로 돌아가 보여 준다(그 문단을 잠깐 강조).
         const back = document.createElement("button");
         back.type = "button";
