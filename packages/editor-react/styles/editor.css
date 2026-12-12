@@ -972,22 +972,12 @@
 .md-editor .language-picker {
   position: relative;
 }
+/* 자리는 FloatingPanel(.md-floating, fixed)이 정한다. */
 .md-editor .language-picker-popup {
-  position: absolute;
-  top: 1.7rem;
-  left: 0;
-  z-index: 30;
   width: 18rem;
   padding: 0.4rem;
-  background: var(--md-c-fff, #fff);
-  border: 1px solid var(--md-c-e5e5e5, #e5e5e5);
   border-radius: 8px;
-  box-shadow: var(--md-shadow-lg);
-  color: var(--md-c-262626, #262626);
-}
-.md-editor .language-picker-popup[data-placement="top"] {
-  top: auto;
-  bottom: 1.7rem;
+  color: var(--md-fg);
 }
 .md-editor .language-picker-chips {
   display: flex;

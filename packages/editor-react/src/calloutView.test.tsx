@@ -154,7 +154,7 @@ describe("콜아웃 프리셋과 키보드", () => {
     expect(focused().dataset.preset).toBe("note");
     press("ArrowUp"); // 처음에서 뒤로 가면 마지막 단추
     const buttons = [...document.querySelectorAll<HTMLButtonElement>(".callout-picker button")];
-    expect(focused()).toBe(buttons.at(-1));
+    expect(focused()).toBe(buttons[buttons.length - 1]);
     press("Home");
     expect(focused()).toBe(buttons[0]);
   });

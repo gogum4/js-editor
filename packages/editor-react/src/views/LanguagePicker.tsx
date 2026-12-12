@@ -1,7 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { languageOptions, searchLanguages } from "@gogum4/editor-schema/codeLanguages";
+import type { AnchorRect } from "@gogum4/editor-schema/menuPosition";
 import { useEditorStrings } from "../context";
+import { anchorOf, FloatingPanel } from "../parts/FloatingPanel";
 import { recentLanguages, rememberLanguage } from "./recentLanguages";
 
 interface LanguagePickerProps {
@@ -13,33 +15,27 @@ interface LanguagePickerProps {
 
 const MAX_VISIBLE = 200;
 
-/** 코드 블록의 언어를 고르는 목록. 193개 언어를 이름·별칭으로 검색할 수 있다. */
+/**
+ * 코드 블록의 언어를 고르는 목록. 193개 언어를 이름·별칭으로 검색할 수 있다.
+ * 목록은 `FloatingPanel`(화면 좌표)로 띄워 아래에 자리가 모자라면 위로, 오른쪽이 모자라면 왼쪽으로 밀려 좁은 창·나눠 보기에서도 잘리지 않는다.
+ */
 export function LanguagePicker({ value, onChange }: LanguagePickerProps) {
   const strings = useEditorStrings();
-  const [open, setOpen] = useState(false);
+  /** 열렸으면 단추의 화면 위치(패널의 앵커), 닫혔으면 null. */
+  const [anchor, setAnchor] = useState<AnchorRect | null>(null);
+  const open = anchor !== null;
+  const close = () => setAnchor(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const popupRef = useRef<HTMLDivElement>(null);
+  const insideRefs = useMemo(() => [rootRef], []);
   const [recent, setRecent] = useState<string[]>([]);
-  /** 아래에 자리가 모자라면 단추 위로 펼친다. */
-  const [flipUp, setFlipUp] = useState(false);
 
   const results = useMemo(
     () => (open ? searchLanguages(query).slice(0, MAX_VISIBLE) : []),
     [open, query],
   );
-
-  // 바깥을 누르면 닫는다.
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, [open]);
 
   // 키보드로 옮길 때만 활성 항목이 보이게 스크롤한다(마우스를 올렸을 때 목록이 밀리면 클릭이 빗나간다).
   const scrollToActive = useRef(false);
@@ -49,29 +45,17 @@ export function LanguagePicker({ value, onChange }: LanguagePickerProps) {
     listRef.current?.querySelector("[data-active=true]")?.scrollIntoView({ block: "nearest" });
   }, [active, results]);
 
-  // 열린 뒤 실제 크기를 재서, 아래로 넘치고 위에 더 여유가 있으면 위로 뒤집는다.
-  useLayoutEffect(() => {
-    if (!open) return;
-    const popup = popupRef.current;
-    const root = rootRef.current;
-    if (!popup || !root) return;
-    const anchor = root.getBoundingClientRect();
-    const height = popup.getBoundingClientRect().height;
-    const below = window.innerHeight - anchor.bottom;
-    setFlipUp(height + 8 > below && anchor.top > below);
-  }, [open, results.length, query]);
-
-  const openPicker = () => {
+  const openPicker = (button: Element) => {
     setRecent(recentLanguages());
     setQuery("");
     setActive(0);
-    setOpen(true);
+    setAnchor(anchorOf(button));
   };
 
   const choose = (name: string | null) => {
     onChange(name);
     if (name) rememberLanguage(name);
-    setOpen(false);
+    close();
   };
 
   return (
@@ -83,14 +67,15 @@ export function LanguagePicker({ value, onChange }: LanguagePickerProps) {
         aria-expanded={open}
         title={strings.languagePicker.title}
         onMouseDown={(event) => event.preventDefault()}
-        onClick={() => (open ? setOpen(false) : openPicker())}
+        onClick={(event) => (open ? close() : openPicker(event.currentTarget))}
       >
         {value ?? strings.languagePicker.plainText}
         <span aria-hidden="true"> ▾</span>
       </button>
 
-      {open && (
-        <div ref={popupRef} className="language-picker-popup" data-placement={flipUp ? "top" : "bottom"}>
+      {anchor !== null && (
+        // 바깥 누름·Esc·스크롤·창 크기 변경에서는 FloatingPanel이 닫는다.
+        <FloatingPanel anchor={anchor} insideRefs={insideRefs} onClose={() => close()} className="language-picker-popup">
           <input
             autoFocus
             value={query}
@@ -118,7 +103,7 @@ export function LanguagePicker({ value, onChange }: LanguagePickerProps) {
               } else if (event.key === "Escape") {
                 event.preventDefault();
                 event.stopPropagation();
-                setOpen(false);
+                close();
               }
             }}
           />
@@ -175,7 +160,7 @@ export function LanguagePicker({ value, onChange }: LanguagePickerProps) {
           <p className="language-picker-count">
             {query.trim() ? strings.languagePicker.matches(results.length) : strings.languagePicker.total(languageOptions().length)}
           </p>
-        </div>
+        </FloatingPanel>
       )}
     </div>
   );
