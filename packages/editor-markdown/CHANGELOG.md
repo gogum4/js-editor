@@ -1,5 +1,47 @@
 # @gogum4/editor-markdown
 
+## 0.13.0
+
+### Minor Changes
+
+- 62c34ac: UI 개편 3a(docs/JS-EDITOR-UI.md): 콜아웃의 색·아이콘 꾸미기. **본문 스키마가 더해진다**(속성 추가뿐이라 minor).
+  
+  - **새 속성** `callout.color`(`blue`·`emerald`·`purple`·`amber`·`rose`·`cyan`·`slate`)·`callout.icon`(`svg:<내장 이름>` 또는 이모지 한 개). 둘 다 선택이고 기본은 `null`(종류의 기본 색·아이콘). **이 버전을 모르는 옛 버전은 다시 저장할 때 두 속성을 잃는다** — 본문을 저장하는 소비자는 켤 때 자기 스키마 버전을 올린다. HTML은 `data-callout-color`·`data-callout-icon`(기본값이면 내보내지 않음).
+  - **Markdown**: 값이 있을 때만 머리글 바로 아래에 `> <!-- callout: color=cyan icon=🚀 -->` 한 줄을 쓴다(기본값이면 출력은 그대로). 가져올 때 같은 줄을 읽고, 모르는 키·값은 무시한다. 명세는 `docs/MARKDOWN-DIALECT.md`.
+  - **편집기 화면**: 아이콘 배지(28×28, 색 틴트)를 누르면 꾸미기 패널이 열린다 — 종류 프리셋(색·아이콘을 기본으로 되돌림)·색 7종·내장 벡터 아이콘 10종·빠른 이모지·이모지 직접 입력·제목 넣기/빼기·접기 설정. 제목 줄은 `[제목] … [접기 ▾]`이고 오른쪽의 종류 이름 라벨은 없다. 제목을 넣으면 입력칸에 바로 포커스가 간다. 왼쪽에 4px 강조 바가 생기고 색은 `color`가 종류보다 우선한다. 기존 `.callout-menu` 마크업은 없어지고 `.callout-picker`가 대신한다.
+  - **렌더러**: `data-callout-color`·`data-callout-icon`을 내보내고 벡터 아이콘은 `<svg><path>`로 그린다. `render.css`에 `cyan`·`slate` 변수(밝은/어두운)와 `--callout-accent`가 더해진다.
+  - **스키마 헬퍼**(`@gogum4/editor-schema/callout`): `CALLOUT_COLORS`·`normalizeCalloutColor`·`CALLOUT_SVG_ICONS`·`CALLOUT_SVG_ICON_NAMES`·`normalizeCalloutIcon`·`resolveCalloutIcon`·`calloutMetaComment`·`parseCalloutMetaComment`.
+  - **글**(`strings.callout.picker`): 꾸미기 패널의 라벨·색 이름·아이콘 이름·이모지 안내가 더해졌다(ko/en 둘 다).
+  - 아이콘이 `null`이면 지금처럼 종류의 이모지(`EditorPorts.calloutIcons`)를 쓴다.
+- cd5f7ca: UI 개편 2단계(docs/JS-EDITOR-UI.md): 아이콘 체계와 막대·메뉴 개편. 저장 형식(ProseMirror JSON)·Markdown 표기는 그대로다.
+  
+  - **내장 아이콘셋**: `Icon`·`ICON_NAMES`·`IconName`을 `@gogum4/editor-react`에서 내보낸다(24×24 선 아이콘, `currentColor`). 막대·메뉴의 글자·이모지 모양(`↶`·`•`·`🔗` …)이 SVG로 바뀐다.
+  - **FixedToolbar**: 실행 취소·다시 실행은 할 수 있을 때만 켜진다. 단추 이름에 플랫폼별 단축키가 붙는다(Ctrl/⌘). 블록 종류는 네이티브 `<select>` 대신 제목 크기를 미리 보여 주는 목록이다. 하이라이트·글자색·링크·문단 정렬 단추가 더해졌고, 좁으면 막대 끝에 그늘이 보인다. "삽입" 메뉴에 찾기 칸·분류 구역·키보드 탐색(↑↓ Home End Enter Esc)이 생겼다. **네이티브 `<select>`가 없어졌으므로 `[data-action="block-type"]`을 `select`로 읽던 시험은 단추로 바꾼다.**
+  - **SelectionToolbar**: 묶음 구분선, 서식 지우기, 링크 폼(해제·열기 단추, 주소 검증 — `javascript:` 등은 거절), 색상 칩(글자색 "A"·배경색 채운 원, 걸린 색 표시와 `aria-pressed`).
+  - **TableToolbar**: 14개 단추를 행·열·셀·열 정렬·표 묶음으로 나누고 아이콘으로 바꿨다. 실제 크기를 재어 놓고, 글을 선택한 동안에는 선택 서식 막대와 겹치지 않게 표 아래로 내려간다. 표 삭제는 3초 안에 한 번 더 눌러야 한다.
+  - **슬래시·자동완성·이모지 메뉴**: 활성 항목에 강조 바, Home·End 키. 슬래시는 아이콘 칸·분류 머리글·Markdown/단축키 표시·검색어 강조, 글자색·배경색 항목은 한 줄로 접힌다. 자동완성은 앞부분 굵게 + 종류 이름표. 이모지는 검색어가 없을 때 6열 격자와 `:이름:` 미리 보기.
+  - **글 사전(`EditorStrings`)에 항목이 더해진다**: `slash.categories`·`slash.colorGroup`, `selection.clearFormatting`·`openLink`·`linkInvalid`, `fixed.filterLabel`·`filterPlaceholder`·`noMatch`·`align`, `table.groups`·`confirmDelete`. 직접 사전을 만들어 넘기는 소비자는 이 키를 채워야 타입 검사가 통과한다.
+  - core가 `slashCategoryOf`·`isColorSlashItem`·`SLASH_CATEGORIES`·`SlashCategory`를 내보낸다.
+- b9c36f1: UI 개편 1단계(docs/JS-EDITOR-UI.md): 색 토큰을 한 체계로 모으고 알려진 결함을 고친다. 저장 형식(ProseMirror JSON)·Markdown 표기는 그대로다.
+  
+  - **시맨틱 토큰(`styles/tokens.css`, `styles.css`가 함께 가져온다)**: `--md-bg`·`--md-surface`·`--md-surface-2`·`--md-surface-hover`·`--md-border`(`-strong`)·`--md-fg`(`-muted`·`-faint`)·`--md-accent`(`-soft`·`-fg`)·`--md-danger`(`-soft`)·`--md-ring`·`--md-radius-*`·`--md-shadow-*`. 값은 기존 `--md-c-<값>` 토큰을 거쳐 정해지므로 **`--md-c-*`로 스킨을 입힌 소비자와 다크 모드는 고칠 것이 없다.** `:root`에서 정하니 `<html>`에 스킨 변수를 두는 현재 방식이 그대로 맞는다.
+  - **`ui.css`의 `--md-c-oklch-*` 토큰을 없앤다**(메뉴·편집 창이 시맨틱 토큰을 읽는다). 이 이름을 직접 덮어쓰던 소비자가 있다면 `--md-border`·`--md-fg` 등으로 옮긴다. 밝은 모드의 회색 값은 눈에 띄지 않을 만큼만 달라진다.
+  - **하드코딩 색 제거**: 정의되지 않은 `--md-border`·`--md-subtle` 참조, 어두운 모드에서 안 보이던 `rgba(0,0,0,.06)` 호버(→ 글자색 7%의 `--md-surface-hover`), 콜아웃 제목 초점·표 선택 칸·색 견본 테두리·그림자의 날 `rgb()`를 토큰으로 바꾼다. 날 `rgb()`·`rgba()`는 `check-css-tokens`가 막는다.
+  - **초점·모션**: 버튼·입력칸·링크에 통일된 `:focus-visible` 링(`--md-ring`), 마메이드 크게 보기 도구 단추의 초점 표시, `prefers-reduced-motion: reduce`에서 전환·애니메이션을 끈다.
+  - **제목 `h4`~`h6`** 크기·굵기를 복구한다(본문과 구분이 안 되던 것).
+  - **결함 수정**: LaTeX 자동완성·언어 선택에서 마우스를 올리기만 해도 목록이 스크롤되던 것(키보드로 옮길 때만 스크롤), 주석·인용·원문(인라인) 입력칸에서 한글 조합을 확정하는 Enter가 저장·닫기로 새던 것과 전각 글자에서 입력칸 폭이 모자라던 것, 같은 제목이 여럿일 때 목차가 늘 첫 제목으로 점프하던 것(순서 기준으로 이동), 정의 목록의 빈 용어·설명 줄에 안내 글이 안 보이던 것.
+  - **위치 계산**: `computeFloatingPosition`(`@gogum4/editor-schema/menuPosition`)을 더하고, 선택 서식 막대가 고정 좌표(`36`·`center - 160`·`innerWidth - 340`) 대신 실측 크기로 놓인다(패널을 열어도 화면 안에 있고 막대가 튀지 않는다). 고정 서식 막대의 삽입 메뉴도 실측 크기로 놓이고 아래에 자리가 없으면 위로 뒤집힌다.
+
+### Patch Changes
+
+- Updated dependencies [62c34ac]
+- Updated dependencies [7a57257]
+- Updated dependencies [79f0600]
+- Updated dependencies [24c226e]
+- Updated dependencies [cd5f7ca]
+- Updated dependencies [b9c36f1]
+  - @gogum4/editor-schema@0.13.0
+
 ## 0.12.1
 
 ### Patch Changes

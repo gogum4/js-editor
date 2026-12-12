@@ -1,5 +1,60 @@
 # @gogum4/editor-schema
 
+## 0.13.0
+
+### Minor Changes
+
+- 62c34ac: UI 개편 3a(docs/JS-EDITOR-UI.md): 콜아웃의 색·아이콘 꾸미기. **본문 스키마가 더해진다**(속성 추가뿐이라 minor).
+  
+  - **새 속성** `callout.color`(`blue`·`emerald`·`purple`·`amber`·`rose`·`cyan`·`slate`)·`callout.icon`(`svg:<내장 이름>` 또는 이모지 한 개). 둘 다 선택이고 기본은 `null`(종류의 기본 색·아이콘). **이 버전을 모르는 옛 버전은 다시 저장할 때 두 속성을 잃는다** — 본문을 저장하는 소비자는 켤 때 자기 스키마 버전을 올린다. HTML은 `data-callout-color`·`data-callout-icon`(기본값이면 내보내지 않음).
+  - **Markdown**: 값이 있을 때만 머리글 바로 아래에 `> <!-- callout: color=cyan icon=🚀 -->` 한 줄을 쓴다(기본값이면 출력은 그대로). 가져올 때 같은 줄을 읽고, 모르는 키·값은 무시한다. 명세는 `docs/MARKDOWN-DIALECT.md`.
+  - **편집기 화면**: 아이콘 배지(28×28, 색 틴트)를 누르면 꾸미기 패널이 열린다 — 종류 프리셋(색·아이콘을 기본으로 되돌림)·색 7종·내장 벡터 아이콘 10종·빠른 이모지·이모지 직접 입력·제목 넣기/빼기·접기 설정. 제목 줄은 `[제목] … [접기 ▾]`이고 오른쪽의 종류 이름 라벨은 없다. 제목을 넣으면 입력칸에 바로 포커스가 간다. 왼쪽에 4px 강조 바가 생기고 색은 `color`가 종류보다 우선한다. 기존 `.callout-menu` 마크업은 없어지고 `.callout-picker`가 대신한다.
+  - **렌더러**: `data-callout-color`·`data-callout-icon`을 내보내고 벡터 아이콘은 `<svg><path>`로 그린다. `render.css`에 `cyan`·`slate` 변수(밝은/어두운)와 `--callout-accent`가 더해진다.
+  - **스키마 헬퍼**(`@gogum4/editor-schema/callout`): `CALLOUT_COLORS`·`normalizeCalloutColor`·`CALLOUT_SVG_ICONS`·`CALLOUT_SVG_ICON_NAMES`·`normalizeCalloutIcon`·`resolveCalloutIcon`·`calloutMetaComment`·`parseCalloutMetaComment`.
+  - **글**(`strings.callout.picker`): 꾸미기 패널의 라벨·색 이름·아이콘 이름·이모지 안내가 더해졌다(ko/en 둘 다).
+  - 아이콘이 `null`이면 지금처럼 종류의 이모지(`EditorPorts.calloutIcons`)를 쓴다.
+- 7a57257: UI 개편 3e(docs/JS-EDITOR-UI.md): 코드 블록 막대·실시간 줄 번호/강조 줄과 할 일 상태 색·빠른 선택을 더한다. 저장 형식·Markdown 표기는 그대로다.
+  
+  - **코드 블록**: 막대에 배경 단차·하단 구분선을 두고 제목(파일명) 배지·"강조 n줄" 배지를 보인다. `meta`의 줄 번호(`showLineNumbers`)와 강조 줄(`{2,4}`)을 **편집 중에도 실시간으로** 그린다(글이 늘면 번호도 늘고, 강조 띠는 글 뒤에 깔린다). 막대의 단추 3개: 줄 번호(메타의 `showLineNumbers`를 켜고 끈다 — `withLineNumbers`), 들여쓰기 가이드(탭 칸마다 세로선), 줄바꿈. 복사하면 ✓와 초록 "복사됨"이 뜬다.
+  - **줄바꿈 기본값 변경**: 코드는 이제 기본이 `white-space: pre`(줄바꿈 없음, 가로 스크롤)다. 이전에는 `NodeViewContent`의 기본 인라인 스타일 때문에 항상 줄바꿈됐다. 줄바꿈 단추를 켜면 예전처럼 접고, 이때는 줄 높이가 달라져 **줄 번호·강조 띠를 숨긴다**(보기 전용 설정이라 문서·저장에 영향 없음).
+  - **할 일(`taskStatus` extras)**: 체크 상자를 일반·상태 모두 같은 18×18px 둥근 컨트롤로 통일하고, 상태별 색(진행=파랑, 중요=앰버, 질문=보라, 미룸=슬레이트, 취소=회색+취소선)을 입힌다. 항목에 마우스를 올리면 오른쪽에 **상태 단추**가 뜨고 누르면 6가지 선택 목록이 열린다(Alt+클릭·단축키도 그대로).
+  - 새 문구: `codeBlock.{lineNumbers,wrap,tabGuide,wrapNote,titleLabel,highlighted}`, `taskStatus.*`. 새 CSS 토큰 `--md-c-64748b`(다크 값 포함), 아이콘 `wrap`·`tabGuide`.
+- 79f0600: docs/JS-EDITOR-UI.md 갱신에 맞춘 규격 정렬(아직 게시 전인 콜아웃 속성의 이름을 바로잡는다).
+  
+  - **콜아웃 색 키**: `green`→`emerald`, `red`→`rose`, `gray`→`slate`. 라이트·다크 값은 문서의 7종 팔레트표 그대로이고, 새 `palette.css`(`--md-note-*`·`--md-tip-*`·`--md-imp-*`·`--md-warn-*`·`--md-err-*`·`--md-cyan-*`·`--md-slate-*`의 `-bg`/`-bd`/`-fg`)가 편집기 본문·자동완성 배지·`render.css`의 기준이다.
+  - **콜아웃 내장 아이콘 10종**: `info`·`tip`·`important`·`warn`·`caution`·`star`·`bookmark`·`checkCirc`·`bolt`·`term`. 기본 아이콘은 이모지 대신 종류의 내장 SVG이고(개별 `icon` > `calloutIcons[type]` > 내장 SVG, 모르는 이름은 `info`), `calloutMeta(type)`이 종류의 기본 `color`·`svg`도 돌려준다.
+  - **Obsidian 프리셋 10종**에 기본 색과 SVG를 정했다(`success`→`emerald`/`checkCirc`, `danger`→`rose`/`bolt` …). 편집기와 렌더러 모두 같은 표를 따른다.
+  - **자동완성 배지**: `Keyword`(파랑)·`Function`(보라)·`Word`(중립)·`Type`(초록)·`Literal`(호박)·`Diagram`(청록)으로 종류마다 색이 다르다.
+  - **슬래시 항목 `category?: string`**: 소비자가 더한 항목이 구역을 직접 정할 수 있다. 기본 분류 뒤에 소비자가 정한 이름의 구역이 생기고, 분류 없는 항목은 맨 끝이다(`slashItemCategory`·`slashCategoriesOf`). 지정하지 않으면 예전과 같다.
+  - 임베드 입력의 적용 단추 문구를 `끼워 넣기`로 바꿨다.
+- 24c226e: UI 개편 4 마무리(docs/JS-EDITOR-UI.md 4-1·4-2·4-5·4-6의 남은 항목). 저장 형식·Markdown 표기는 그대로다.
+  
+  - **언어 선택**: 맨 위에 `일반 텍스트` 칩과 최근 고른 언어 칩(최대 5개, 브라우저 저장소), 아래 공간이 모자라면 위로 펼침.
+  - **mermaid**: 어두운 테마에서 CSS 색 뒤집기 대신 mermaid 자체 `dark` 테마로 다시 그린다(`renderMermaid(source, theme)`). 보기 창은 배경에 맞는 톤의 그림을 쓰고, 맞는 그림이 없을 때만 뒤집는다. 수식 그래프는 글자색을 따라가는 그림이라 뒤집지 않는다.
+  - **표**: 표 설명 칸 포커스 링과 지우기 `×`(`table.captionRemove`), 가로로 넘치는 표의 가장자리 그림자 힌트.
+  - **목차·참고문헌·참조 카드**: 목차 접기/펴기와 하위 계층 가이드선, 참고문헌 항목의 복사·`↩`(첫 인용으로) 단추, 참조 카드의 불러오는 중 스켈레톤·다시 시도·카드 지우기·키보드(Tab, Enter/Space) 열기.
+  - **원문·임베드**: 원문 상자 헤더(접기·복사·삭제)와 포커스 실선 테두리, 임베드 입력의 지원 서비스 칩·적용/취소 단추·불러오는 동안 스켈레톤·너비 프리셋(50/75/100%).
+  - **인라인 칩**: 주석 칩 말풍선 표시와 점선 테두리, 원본을 열 수 있는 인용 칩의 `↗` 표시·안내, `extras.tags.clickable`이면 태그에 손가락 커서.
+  - **기본 블록**: 중첩 목록 불릿 계층(disc→circle→square), 중첩 인용, 글 속 코드 테두리, 구분선 선택 링, 정렬을 따르는 빈 줄 안내(placeholder), 정의 목록 설명 왼쪽선, 내용 없는 토글의 연한 화살표.
+- cd5f7ca: UI 개편 2단계(docs/JS-EDITOR-UI.md): 아이콘 체계와 막대·메뉴 개편. 저장 형식(ProseMirror JSON)·Markdown 표기는 그대로다.
+  
+  - **내장 아이콘셋**: `Icon`·`ICON_NAMES`·`IconName`을 `@gogum4/editor-react`에서 내보낸다(24×24 선 아이콘, `currentColor`). 막대·메뉴의 글자·이모지 모양(`↶`·`•`·`🔗` …)이 SVG로 바뀐다.
+  - **FixedToolbar**: 실행 취소·다시 실행은 할 수 있을 때만 켜진다. 단추 이름에 플랫폼별 단축키가 붙는다(Ctrl/⌘). 블록 종류는 네이티브 `<select>` 대신 제목 크기를 미리 보여 주는 목록이다. 하이라이트·글자색·링크·문단 정렬 단추가 더해졌고, 좁으면 막대 끝에 그늘이 보인다. "삽입" 메뉴에 찾기 칸·분류 구역·키보드 탐색(↑↓ Home End Enter Esc)이 생겼다. **네이티브 `<select>`가 없어졌으므로 `[data-action="block-type"]`을 `select`로 읽던 시험은 단추로 바꾼다.**
+  - **SelectionToolbar**: 묶음 구분선, 서식 지우기, 링크 폼(해제·열기 단추, 주소 검증 — `javascript:` 등은 거절), 색상 칩(글자색 "A"·배경색 채운 원, 걸린 색 표시와 `aria-pressed`).
+  - **TableToolbar**: 14개 단추를 행·열·셀·열 정렬·표 묶음으로 나누고 아이콘으로 바꿨다. 실제 크기를 재어 놓고, 글을 선택한 동안에는 선택 서식 막대와 겹치지 않게 표 아래로 내려간다. 표 삭제는 3초 안에 한 번 더 눌러야 한다.
+  - **슬래시·자동완성·이모지 메뉴**: 활성 항목에 강조 바, Home·End 키. 슬래시는 아이콘 칸·분류 머리글·Markdown/단축키 표시·검색어 강조, 글자색·배경색 항목은 한 줄로 접힌다. 자동완성은 앞부분 굵게 + 종류 이름표. 이모지는 검색어가 없을 때 6열 격자와 `:이름:` 미리 보기.
+  - **글 사전(`EditorStrings`)에 항목이 더해진다**: `slash.categories`·`slash.colorGroup`, `selection.clearFormatting`·`openLink`·`linkInvalid`, `fixed.filterLabel`·`filterPlaceholder`·`noMatch`·`align`, `table.groups`·`confirmDelete`. 직접 사전을 만들어 넘기는 소비자는 이 키를 채워야 타입 검사가 통과한다.
+  - core가 `slashCategoryOf`·`isColorSlashItem`·`SLASH_CATEGORIES`·`SlashCategory`를 내보낸다.
+- b9c36f1: UI 개편 1단계(docs/JS-EDITOR-UI.md): 색 토큰을 한 체계로 모으고 알려진 결함을 고친다. 저장 형식(ProseMirror JSON)·Markdown 표기는 그대로다.
+  
+  - **시맨틱 토큰(`styles/tokens.css`, `styles.css`가 함께 가져온다)**: `--md-bg`·`--md-surface`·`--md-surface-2`·`--md-surface-hover`·`--md-border`(`-strong`)·`--md-fg`(`-muted`·`-faint`)·`--md-accent`(`-soft`·`-fg`)·`--md-danger`(`-soft`)·`--md-ring`·`--md-radius-*`·`--md-shadow-*`. 값은 기존 `--md-c-<값>` 토큰을 거쳐 정해지므로 **`--md-c-*`로 스킨을 입힌 소비자와 다크 모드는 고칠 것이 없다.** `:root`에서 정하니 `<html>`에 스킨 변수를 두는 현재 방식이 그대로 맞는다.
+  - **`ui.css`의 `--md-c-oklch-*` 토큰을 없앤다**(메뉴·편집 창이 시맨틱 토큰을 읽는다). 이 이름을 직접 덮어쓰던 소비자가 있다면 `--md-border`·`--md-fg` 등으로 옮긴다. 밝은 모드의 회색 값은 눈에 띄지 않을 만큼만 달라진다.
+  - **하드코딩 색 제거**: 정의되지 않은 `--md-border`·`--md-subtle` 참조, 어두운 모드에서 안 보이던 `rgba(0,0,0,.06)` 호버(→ 글자색 7%의 `--md-surface-hover`), 콜아웃 제목 초점·표 선택 칸·색 견본 테두리·그림자의 날 `rgb()`를 토큰으로 바꾼다. 날 `rgb()`·`rgba()`는 `check-css-tokens`가 막는다.
+  - **초점·모션**: 버튼·입력칸·링크에 통일된 `:focus-visible` 링(`--md-ring`), 마메이드 크게 보기 도구 단추의 초점 표시, `prefers-reduced-motion: reduce`에서 전환·애니메이션을 끈다.
+  - **제목 `h4`~`h6`** 크기·굵기를 복구한다(본문과 구분이 안 되던 것).
+  - **결함 수정**: LaTeX 자동완성·언어 선택에서 마우스를 올리기만 해도 목록이 스크롤되던 것(키보드로 옮길 때만 스크롤), 주석·인용·원문(인라인) 입력칸에서 한글 조합을 확정하는 Enter가 저장·닫기로 새던 것과 전각 글자에서 입력칸 폭이 모자라던 것, 같은 제목이 여럿일 때 목차가 늘 첫 제목으로 점프하던 것(순서 기준으로 이동), 정의 목록의 빈 용어·설명 줄에 안내 글이 안 보이던 것.
+  - **위치 계산**: `computeFloatingPosition`(`@gogum4/editor-schema/menuPosition`)을 더하고, 선택 서식 막대가 고정 좌표(`36`·`center - 160`·`innerWidth - 340`) 대신 실측 크기로 놓인다(패널을 열어도 화면 안에 있고 막대가 튀지 않는다). 고정 서식 막대의 삽입 메뉴도 실측 크기로 놓이고 아래에 자리가 없으면 위로 뒤집힌다.
+
 ## 0.12.1
 
 ### Patch Changes
