@@ -772,7 +772,7 @@
   color: var(--md-fg);
 }
 .preview-actions button[data-state="done"] {
-  color: var(--md-c-22c55e, #22c55e);
+  color: var(--md-success);
 }
 .preview-actions button[data-state="failed"] {
   color: var(--md-danger);
@@ -812,7 +812,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 5px;
-  color: var(--md-c-a3a3a3, #a3a3a3);
+  color: var(--md-fg-faint);
   transition: background-color 0.1s, color 0.1s;
 }
 .md-block-add {
@@ -828,8 +828,8 @@
 .md-block-grip:hover,
 .md-block-grip.is-dragging,
 .md-block-grip[aria-expanded="true"] {
-  background: var(--md-c-f5f5f5, #f5f5f5);
-  color: var(--md-c-525252, #525252);
+  background: var(--md-surface-hover);
+  color: var(--md-fg);
 }
 .md-block-grip:active {
   cursor: grabbing;

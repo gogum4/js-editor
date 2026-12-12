@@ -27,6 +27,7 @@
   --md-accent-fg: var(--md-c-fff, #fff);
   --md-danger: var(--md-c-dc2626, #dc2626);
   --md-danger-soft: var(--md-c-fef2f2, #fef2f2);
+  --md-success: var(--md-c-22c55e, #22c55e);
   --md-ring: var(--md-c-93c5fd, #93c5fd);
 
   /* 형태·고도 */
