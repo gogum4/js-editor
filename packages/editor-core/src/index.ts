@@ -50,6 +50,10 @@ export { canConvertMath, convertMath, MATH_BLOCK_NODE, MATH_INLINE_NODE, MATH_SN
 export type { MathEditState, MathSnippetId } from "./math/mathEdit";
 export { hasUsedMermaid, isMermaidLanguage, peekMermaid, preloadMermaid, renderMermaid } from "./mermaid/renderer";
 export type { MermaidResult, MermaidTheme } from "./mermaid/renderer";
+export { hasUsedAbc, loadAbc, preloadAbc, renderAbcInto, renderAbcSvg } from "./abc/renderer";
+export type { AbcRenderResult, AbcScoreData, AbcTimingSlice } from "./abc/renderer";
+export { ABC_PLAYBACK_RATES, auditionAbcNotes, createAbcPlayer, supportsAbcAudio } from "./abc/synth";
+export type { AbcPlayer, AbcPlayerCallbacks, AbcPlayerState } from "./abc/synth";
 export { centerAt, constrainView, fitView, percentLabel, svgSize, zoomAt } from "./mermaid/viewerMath";
 export type { Size, View } from "./mermaid/viewerMath";
 export { TABLE_ACTIONS } from "./table/tableActions";

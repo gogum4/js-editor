@@ -144,6 +144,28 @@ export interface EditorStrings {
     copyFailed: string;
     error: (error: { code: string; line: number; name?: string }) => string;
   };
+  /** ABC 악보(` ```abc ` 코드 블록)의 화면 글과 재생 컨트롤. */
+  abc: {
+    syntaxError: string;
+    empty: string;
+    loading: string;
+    noAudio: string;
+    audioUnsupported: string;
+    play: string;
+    pause: string;
+    stop: string;
+    loop: string;
+    rate: string;
+    progress: string;
+    clickHint: string;
+    actions: string;
+    enlarge: string;
+    copySvg: string;
+    copied: string;
+    copyFailed: string;
+    hideCode: string;
+    showCode: string;
+  };
   /** 추가 문법(`createCoreExtensions({ extras })`)의 화면 글. `items`는 슬래시 메뉴 항목의 이름·설명이다. */
   extras: {
     toc: { title: string; empty: string; jump: string; collapse: string; expand: string };
