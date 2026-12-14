@@ -165,6 +165,23 @@ export interface EditorStrings {
     copyFailed: string;
     hideCode: string;
     showCode: string;
+    /** 가상 피아노 건반 입력기. */
+    keyboard: {
+      toggle: string;
+      label: string;
+      single: string;
+      chord: string;
+      insertChord: string;
+      previewChord: string;
+      clearChord: string;
+      rest: string;
+      bar: string;
+      undo: string;
+      octaveDown: string;
+      octaveUp: string;
+      accidental: string;
+      length: string;
+    };
   };
   /** 추가 문법(`createCoreExtensions({ extras })`)의 화면 글. `items`는 슬래시 메뉴 항목의 이름·설명이다. */
   extras: {
