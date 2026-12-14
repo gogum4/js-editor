@@ -90,6 +90,11 @@ const PATHS = {
   tabGuide: <path d="M5 4v16M9 12h11M16 8l4 4-4 4" />,
   // 블록 핸들(Phase 3 이후에 쓴다)
   drag: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
+  // 악보 재생
+  play: <path d="M7 5.5v13l11-6.5z" />,
+  pause: <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />,
+  stop: <path d="M6.5 6.5h11v11h-11z" />,
+  repeat: <path d="M17 3l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 21l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

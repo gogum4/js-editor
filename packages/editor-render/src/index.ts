@@ -4,6 +4,7 @@
  */
 export { collectHeadings, type HeadingInfo, slugify, textOf } from "./slug.ts";
 export { enRenderStrings, koRenderStrings, type RenderStrings } from "./strings.ts";
+export { AbcNotation, type AbcNotationProps } from "./client/AbcNotation.tsx";
 export { MermaidDiagram, type MermaidDiagramProps } from "./client/MermaidDiagram.tsx";
 export { renderMarkdown, type RenderedMarkdown, type RenderMarkdownOptions } from "./markdown.ts";
 export { prepareRender } from "./prepare.ts";

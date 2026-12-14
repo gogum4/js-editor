@@ -974,6 +974,102 @@
   white-space: pre-wrap;
   font-size: 0.75rem;
 }
+
+/* ABC 악보 그림과 오프라인 재생 막대 */
+.md-editor .abc-preview {
+  padding: 0.6rem 1rem 0.75rem;
+  overflow-x: auto;
+  color: var(--md-fg);
+  user-select: none;
+}
+.md-editor .abc-score svg {
+  display: block;
+  margin-inline: auto;
+  max-width: 100%;
+  height: auto;
+}
+.md-editor .abc-score .abcjs-note {
+  cursor: pointer;
+}
+.md-editor .abc-score .abc-playing {
+  fill: var(--md-accent);
+  stroke: var(--md-accent);
+}
+.md-editor .abc-empty {
+  color: var(--md-fg-faint);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.md-editor .abc-error {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--md-danger);
+  border-radius: var(--md-radius-sm);
+  background: var(--md-danger-soft);
+  color: var(--md-danger);
+  font-size: 0.8125rem;
+}
+.md-editor .abc-error pre {
+  margin-top: 0.3rem;
+  padding: 0;
+  background: none;
+  white-space: pre-wrap;
+  font-size: 0.75rem;
+}
+.md-editor .abc-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-top: 1px solid var(--md-border);
+  background: var(--md-surface-2);
+  font-size: 0.75rem;
+  color: var(--md-fg-muted);
+}
+.md-editor .abc-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 0.35rem;
+  border: 1px solid var(--md-border);
+  border-radius: var(--md-radius-md);
+  background: var(--md-surface);
+  color: var(--md-fg);
+  font: inherit;
+  cursor: pointer;
+}
+.md-editor .abc-ctrl-btn:hover:not(:disabled) {
+  background: var(--md-surface-hover);
+}
+.md-editor .abc-ctrl-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.md-editor .abc-ctrl-btn[aria-pressed="true"] {
+  border-color: var(--md-accent);
+  background: var(--md-accent-soft);
+  color: var(--md-accent);
+}
+.md-editor .abc-ctrl-rate {
+  min-width: 2.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.md-editor .abc-progress {
+  flex: 1;
+  min-width: 4rem;
+  height: 4px;
+  accent-color: var(--md-accent);
+  cursor: pointer;
+}
+.md-editor .abc-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.md-editor .abc-status-note {
+  color: var(--md-fg-faint);
+}
 .md-editor .language-picker {
   position: relative;
 }

@@ -638,6 +638,53 @@
   margin-inline: auto;
 }
 
+/* ABC 악보 */
+.md-doc pre.abc {
+  background: var(--md-subtle);
+  border: 1px solid var(--md-border);
+  border-radius: 8px;
+  padding: 0.9em 1em;
+  overflow-x: auto;
+  font: 0.875em ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.md-doc figure.abc-notation {
+  margin: 1em 0;
+  border: 1px solid var(--md-border);
+  border-radius: 8px;
+  background: var(--md-subtle);
+  overflow: hidden;
+}
+.md-doc .abc-notation-svg {
+  padding: 0.6rem 0.9rem;
+  overflow-x: auto;
+}
+.md-doc .abc-notation-svg svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+.md-doc .abc-notation-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border-top: 1px solid var(--md-border);
+}
+.md-doc .abc-notation-btn {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--md-border);
+  border-radius: 6px;
+  background: var(--md-bg);
+  color: var(--md-fg);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.md-doc .abc-notation-btn[aria-pressed="true"] {
+  border-color: var(--md-accent);
+  color: var(--md-accent);
+}
+
 /* 각주 */
 .md-doc .footnote-ref a {
   text-decoration: none;
