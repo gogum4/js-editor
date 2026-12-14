@@ -1,5 +1,12 @@
 # @gogum4/editor-render
 
+## 0.14.1
+
+### Patch Changes
+
+- @gogum4/editor-markdown@0.14.1
+  - @gogum4/editor-schema@0.14.1
+
 ## 0.14.0
 
 ### Minor Changes
