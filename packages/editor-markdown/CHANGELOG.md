@@ -1,5 +1,12 @@
 # @gogum4/editor-markdown
 
+## 0.14.0
+
+### Patch Changes
+
+- Updated dependencies [bef9111]
+  - @gogum4/editor-schema@0.14.0
+
 ## 0.13.2
 
 ### Patch Changes
