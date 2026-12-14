@@ -4,6 +4,7 @@ import { type EditorState, Plugin, PluginKey } from "@tiptap/pm/state";
 import Suggestion, { type SuggestionKeyDownProps } from "@tiptap/suggestion";
 
 import type { SuggestionRender } from "../ports/ui";
+import { abcCompletion } from "./abcWords";
 import { cachedKeywords, completionLanguage, ensureKeywords } from "./keywordStore";
 import { buildCandidates, type Candidate, currentWord, manualWord, MAX_MANUAL_CANDIDATES, MIN_PREFIX } from "./words";
 
@@ -56,6 +57,22 @@ export const CodeCompletion = Extension.create<{ render: SuggestionRender | null
       if (!language) return null;
       const text = $pos.parent.textContent;
       const offset = $pos.parentOffset;
+
+      // ABC 악보는 문맥별(지시어·헤더·코드 따옴표·기호 `!`) 자동완성을 쓴다.
+      if (language.kind === "abc") {
+        const blockStart = $pos.start();
+        if (manualFrom !== null) {
+          const startOffset = manualFrom - blockStart;
+          const match = startOffset >= 0 && startOffset <= offset ? abcCompletion(text, offset, { manual: true, limit: MAX_MANUAL_CANDIDATES }) : null;
+          if (match && match.start === startOffset) {
+            return { range: { from: blockStart + match.start, to: blockStart + match.end }, prefix: match.prefix, items: match.items };
+          }
+          manualFrom = null;
+        }
+        const match = abcCompletion(text, offset, { manual: false });
+        return match ? { range: { from: blockStart + match.start, to: blockStart + match.end }, prefix: match.prefix, items: match.items } : null;
+      }
+
       const mermaid = language.kind === "mermaid";
 
       // 수동 호출 중이면 그 단어를 계속 따라간다. 단어 글자가 아닌 것을 치거나 앞으로 벗어나면 끝낸다.
@@ -130,11 +147,20 @@ export const CodeCompletion = Extension.create<{ render: SuggestionRender | null
 
             const { $from, empty } = view.state.selection;
             if (!empty || $from.parent.type.name !== "codeBlock") return false;
-            if (!completionLanguage($from.parent.attrs.language as string | null)) return false;
-            const word = manualWord($from.parent.textContent, $from.parentOffset);
-            if (!word) return false;
+            const language = completionLanguage($from.parent.attrs.language as string | null);
+            if (!language) return false;
 
-            const from = $from.pos - word.prefix.length;
+            let from: number;
+            if (language.kind === "abc") {
+              const match = abcCompletion($from.parent.textContent, $from.parentOffset, { manual: true, limit: MAX_MANUAL_CANDIDATES });
+              if (!match) return false;
+              from = $from.start() + match.start;
+            } else {
+              const word = manualWord($from.parent.textContent, $from.parentOffset);
+              if (!word) return false;
+              from = $from.pos - word.prefix.length;
+            }
+
             const open = () => {
               if (editor.isDestroyed) return;
               manualFrom = from;
@@ -142,8 +168,7 @@ export const CodeCompletion = Extension.create<{ render: SuggestionRender | null
               view.dispatch(view.state.tr.setMeta(codeCompletionKey, "manual"));
             };
             // 예약어를 아직 못 불러왔으면 불러온 뒤에 연다(열린 뒤에는 목록이 다시 그려지지 않는다).
-            const language = completionLanguage($from.parent.attrs.language as string | null);
-            if (language?.kind === "hljs" && !cachedKeywords(language.name)) void ensureKeywords(language.name).then(open);
+            if (language.kind === "hljs" && !cachedKeywords(language.name)) void ensureKeywords(language.name).then(open);
             else open();
             return true;
           },
