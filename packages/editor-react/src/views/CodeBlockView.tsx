@@ -20,7 +20,7 @@ type CopyState = "idle" | "copied" | "failed";
  * 줄 번호와 강조 줄(`{2,4}`)은 `meta`를 읽어 **편집 중에도 실시간으로** 그린다(코드 줄 수는 글에서 센다).
  * 줄 번호·강조 띠는 줄 높이가 같다는 전제로 자리를 정하므로, **줄바꿈을 켜면 숨긴다**(보기 전용 설정이라 문서·저장에는 영향이 없다).
  */
-export function CodeBlockView({ node, updateAttributes }: NodeViewProps) {
+export function CodeBlockView({ editor, node, getPos, updateAttributes }: NodeViewProps) {
   const strings = useEditorStrings();
   const attrLanguage = (node.attrs.language as string | null) ?? null;
   // 저장된 값이 별칭(ts)이어도 목록에는 정식 이름(typescript)으로 보인다. 모르는 이름은 그대로 보여 준다.
@@ -53,6 +53,18 @@ export function CodeBlockView({ node, updateAttributes }: NodeViewProps) {
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const resetTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(resetTimer.current), []);
+
+  const replaceCodeText = (next: string) => {
+    if (!editor.isEditable) return;
+    const pos = getPos();
+    if (typeof pos !== "number") return;
+    const from = pos + 1;
+    const to = pos + 1 + node.content.size;
+    const tr = editor.state.tr;
+    if (next.length > 0) tr.replaceWith(from, to, editor.state.schema.text(next));
+    else tr.delete(from, to);
+    editor.view.dispatch(tr);
+  };
 
   const copy = async () => {
     try {
@@ -169,7 +181,14 @@ export function CodeBlockView({ node, updateAttributes }: NodeViewProps) {
       </pre>
       {isMermaid && <MermaidPreview source={node.textContent} codeHidden={codeHidden} onToggleCode={() => setCodeHidden((hidden) => !hidden)} />}
       {isPlot && <PlotPreview source={node.textContent} />}
-      {isAbc && <AbcPreview source={node.textContent} codeHidden={codeHidden} onToggleCode={() => setCodeHidden((hidden) => !hidden)} />}
+      {isAbc && (
+        <AbcPreview
+          source={node.textContent}
+          codeHidden={codeHidden}
+          onToggleCode={() => setCodeHidden((hidden) => !hidden)}
+          onChangeSource={editor.isEditable ? replaceCodeText : undefined}
+        />
+      )}
     </NodeViewWrapper>
   );
 }

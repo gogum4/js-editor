@@ -1070,6 +1070,149 @@
 .md-editor .abc-status-note {
   color: var(--md-fg-faint);
 }
+.md-editor .abc-ctrl-keyboard {
+  margin-left: auto;
+  gap: 0.3rem;
+  padding: 0 0.5rem;
+}
+
+/* ABC 가상 피아노 건반 입력기 */
+.md-editor .abc-keyboard {
+  padding: 0.5rem 0.75rem 0.65rem;
+  border-top: 1px solid var(--md-border);
+  background: var(--md-surface-2);
+  user-select: none;
+}
+.md-editor .abc-kb-bar,
+.md-editor .abc-kb-chord-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+  font-size: 0.75rem;
+  color: var(--md-fg-muted);
+}
+.md-editor .abc-kb-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.md-editor .abc-kb-actions {
+  margin-left: auto;
+}
+.md-editor .abc-kb-oct {
+  padding: 0 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.md-editor .abc-kb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 0.4rem;
+  border: 1px solid var(--md-border);
+  border-radius: var(--md-radius-sm);
+  background: var(--md-surface);
+  color: var(--md-fg);
+  font: inherit;
+  cursor: pointer;
+}
+.md-editor .abc-kb-btn:hover:not(:disabled) {
+  background: var(--md-surface-hover);
+}
+.md-editor .abc-kb-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.md-editor .abc-kb-btn[aria-pressed="true"] {
+  border-color: var(--md-accent);
+  background: var(--md-accent-soft);
+  color: var(--md-accent);
+  font-weight: 600;
+}
+.md-editor .abc-kb-primary {
+  border-color: var(--md-accent);
+  background: var(--md-accent);
+  color: var(--md-accent-fg);
+}
+.md-editor .abc-kb-primary:hover:not(:disabled) {
+  background: var(--md-accent);
+  opacity: 0.9;
+}
+.md-editor .abc-kb-chord-preview {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--md-border);
+  border-radius: var(--md-radius-sm);
+  background: var(--md-surface);
+  color: var(--md-fg);
+  font-size: 0.75rem;
+}
+.md-editor .abc-kb-keys {
+  position: relative;
+  display: flex;
+  height: 76px;
+  border: 1px solid var(--md-border-strong);
+  border-radius: var(--md-radius-md);
+  overflow: hidden;
+  background: var(--md-c-fcfcfc, #fcfcfc);
+}
+.md-editor .abc-key-white {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0 4px;
+  border: 0;
+  border-right: 1px solid var(--md-border-strong);
+  background: var(--md-c-fcfcfc, #fcfcfc);
+  color: var(--md-c-4b5563, #4b5563);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 0.65rem;
+  cursor: pointer;
+}
+.md-editor .abc-key-white:last-of-type {
+  border-right: 0;
+}
+.md-editor .abc-key-white:hover {
+  background: var(--md-accent-soft);
+}
+.md-editor .abc-key-white:active,
+.md-editor .abc-key-white[data-selected="true"] {
+  background: var(--md-accent-soft);
+  color: var(--md-accent);
+  box-shadow: inset 0 -3px 0 var(--md-accent);
+}
+.md-editor .abc-key-label {
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.md-editor .abc-key-black {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  width: calc((100% / 15) * 0.64);
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--md-c-1f2937, #1f2937);
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+  background: var(--md-c-1f2937, #1f2937);
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.md-editor .abc-key-black:hover {
+  background: var(--md-accent);
+  border-color: var(--md-accent);
+}
+.md-editor .abc-key-black:active,
+.md-editor .abc-key-black[data-selected="true"] {
+  background: var(--md-accent);
+  border-color: var(--md-accent);
+}
 .md-editor .language-picker {
   position: relative;
 }

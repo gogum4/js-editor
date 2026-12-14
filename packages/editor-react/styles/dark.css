@@ -67,6 +67,11 @@
   --md-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.4);
   --md-shadow-md: 0 2px 8px rgb(0 0 0 / 0.5);
   --md-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
+
+  /* ABC 가상 피아노 건반: 다크 모드에서도 흰 건반은 밝고 검은 건반은 어둡게 유지한다 */
+  --md-c-fcfcfc: #d4d4d4;
+  --md-c-4b5563: #374151;
+  --md-c-1f2937: #111827;
 }
 
 /* mermaid 그림은 어두운 테마에서 mermaid 자체의 dark 테마로 다시 그리므로(MermaidPreview) 색을 뒤집지 않는다. */
