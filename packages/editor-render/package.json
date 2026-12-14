@@ -50,10 +50,14 @@
   "peerDependencies": {
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "mermaid": "^12.2.0"
+    "mermaid": "^12.2.0",
+    "abcjs": "^6.7.3"
   },
   "peerDependenciesMeta": {
     "mermaid": {
+      "optional": true
+    },
+    "abcjs": {
       "optional": true
     }
   }

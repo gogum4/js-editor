@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { calloutMeta, normalizeCalloutColor, normalizeCalloutFold, normalizeCalloutIcon, normalizeCalloutTitle, normalizeCalloutType, resolveCalloutIcon } from "@gogum4/editor-schema/callout";
 import { normalizeImageCaption } from "@gogum4/editor-schema/imageLayout";
 import { parseCodeMeta } from "@gogum4/editor-schema/codeMeta";
+import { isAbcLanguage } from "@gogum4/editor-schema/abc";
 import { isPlotLanguage, parsePlot } from "@gogum4/editor-schema/plot";
 import { plotToSvg } from "@gogum4/editor-schema/plotSvg";
 import { normalizeIndent } from "@gogum4/editor-schema/indent";
@@ -13,6 +14,7 @@ import type { PmMark, PmNode } from "@gogum4/editor-schema/pmDoc";
 import { normalizeReferenceProps } from "@gogum4/editor-schema/reference";
 import { isSafeToOpen } from "@gogum4/editor-schema/safeLink";
 import { normalizeTextAlign } from "@gogum4/editor-schema/textAlign";
+import { AbcNotation } from "./client/AbcNotation.tsx";
 import { MermaidDiagram } from "./client/MermaidDiagram.tsx";
 import { hastToReact } from "./highlight.tsx";
 import { collectCitedKeys, collectHeadings, slugify, textOf } from "./slug.ts";
@@ -255,6 +257,16 @@ function renderCode(node: PmNode, ctx: Context, key: number): ReactNode {
   if (isPlotLanguage(language)) {
     const plot = parsePlot(code);
     if (plot.ok) return <figure key={key} id={id} className="plot" dangerouslySetInnerHTML={{ __html: plotToSvg(plot.spec) }} />;
+  }
+  // ABC 악보: 브라우저에서 abcjs로 오선보와 오프라인 재생기를 그린다. 서버는 `<pre class="abc">`를 낸다.
+  if (isAbcLanguage(language)) {
+    return id === undefined ? (
+      <AbcNotation key={key} source={code} />
+    ) : (
+      <div key={key} id={id}>
+        <AbcNotation source={code} />
+      </div>
+    );
   }
   const highlighted = ctx.options.prepared?.code.get(codeKey(language, code));
   const meta = parseCodeMeta(node.attrs?.meta);

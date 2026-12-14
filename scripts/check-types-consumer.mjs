@@ -24,9 +24,10 @@ try {
   }
   writeFileSync(
     join(work, "consumer.tsx"),
-    `import { renderMarkdown, renderDoc, prepareRender, collectHeadings, MermaidDiagram, type RenderOptions, type Prepared, type HeadingInfo } from "@gogum4/editor-render";
+    `import { renderMarkdown, renderDoc, prepareRender, collectHeadings, AbcNotation, MermaidDiagram, type RenderOptions, type Prepared, type HeadingInfo } from "@gogum4/editor-render";
 import { renderMarkdownToHtml, renderDocToHtml } from "@gogum4/editor-render/html";
 import { markdownToDoc, docToMarkdown, parseFrontmatter, type ImportContext } from "@gogum4/editor-markdown";
+import { isAbcLanguage } from "@gogum4/editor-schema/abc";
 import { blockIdOf, blockIdFromForeign } from "@gogum4/editor-schema/blockId";
 import { isSafeToOpen } from "@gogum4/editor-schema/safeLink";
 import { calloutMeta, type CalloutIcons } from "@gogum4/editor-schema/callout";
@@ -54,7 +55,7 @@ export async function page(source: string) {
   const mapped: string = blockIdFromForeign("my-id");
   const safe: boolean = isSafeToOpen("https://example.com");
   const heads = collectHeadings(doc);
-  return { element, headings, frontmatter, html, more: more.html, back, front, id, mapped, safe, heads, node: <MermaidDiagram source="graph TD;A-->B" /> };
+  return { element, headings, frontmatter, html, more: more.html, back, front, id, mapped, safe, heads, abc: isAbcLanguage("abc"), abcNode: <AbcNotation source="K:C\nC D E F |]" />, node: <MermaidDiagram source="graph TD;A-->B" /> };
 }
 
 // @ts-expect-error — 존재하지 않는 옵션은 오류여야 한다(타입이 any로 풀리지 않았다는 증거).
