@@ -1,5 +1,13 @@
 # @gogum4/editor-render
 
+## 0.15.0
+
+### Patch Changes
+
+- Updated dependencies [752025a]
+  - @gogum4/editor-schema@0.15.0
+  - @gogum4/editor-markdown@0.15.0
+
 ## 0.14.1
 
 ### Patch Changes
