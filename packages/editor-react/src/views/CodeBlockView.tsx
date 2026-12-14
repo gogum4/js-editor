@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { normalizeCodeMeta, parseCodeMeta, withLineNumbers } from "@gogum4/editor-schema/codeMeta";
 import { resolveLanguage } from "@gogum4/editor-schema/codeLanguages";
 import { isMermaidLanguage } from "@gogum4/editor-core";
+import { isAbcLanguage } from "@gogum4/editor-schema/abc";
 import { isPlotLanguage } from "@gogum4/editor-schema/plot";
+import { AbcPreview } from "./AbcPreview";
 import { LanguagePicker } from "./LanguagePicker";
 import { MermaidPreview } from "./MermaidPreview";
 import { PlotPreview } from "./PlotPreview";
@@ -26,8 +28,9 @@ export function CodeBlockView({ node, updateAttributes }: NodeViewProps) {
 
   const isMermaid = isMermaidLanguage(attrLanguage);
   const isPlot = isPlotLanguage(attrLanguage);
-  const hasPreview = isMermaid || isPlot;
-  // 그림이 있는 블록(mermaid·plot)에서만 쓰는 것: 코드를 접고 그림만 볼 수 있다. 접어도 코드는 그대로 남아 있다.
+  const isAbc = isAbcLanguage(attrLanguage);
+  const hasPreview = isMermaid || isPlot || isAbc;
+  // 그림이 있는 블록(mermaid·plot·abc)에서만 쓰는 것: 코드를 접고 그림만 볼 수 있다. 접어도 코드는 그대로 남아 있다.
   const [codeHidden, setCodeHidden] = useState(false);
 
   const meta = (node.attrs.meta as string | null) ?? "";
@@ -166,6 +169,7 @@ export function CodeBlockView({ node, updateAttributes }: NodeViewProps) {
       </pre>
       {isMermaid && <MermaidPreview source={node.textContent} codeHidden={codeHidden} onToggleCode={() => setCodeHidden((hidden) => !hidden)} />}
       {isPlot && <PlotPreview source={node.textContent} />}
+      {isAbc && <AbcPreview source={node.textContent} codeHidden={codeHidden} onToggleCode={() => setCodeHidden((hidden) => !hidden)} />}
     </NodeViewWrapper>
   );
 }
