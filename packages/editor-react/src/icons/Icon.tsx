@@ -95,6 +95,7 @@ const PATHS = {
   pause: <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />,
   stop: <path d="M6.5 6.5h11v11h-11z" />,
   repeat: <path d="M17 3l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 21l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3" />,
+  piano: <path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 12v8M15 12v8M7.5 4v8h3V4M13.5 4v8h3V4" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

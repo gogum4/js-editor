@@ -71,4 +71,43 @@ describe("AbcPreview (abc 코드 블록)", () => {
     });
     expect(pre?.hidden).toBe(true);
   });
+
+  it("건반 입력기를 열어 단음·화음·마디선·되돌리기로 ABC 코드를 바로 편집한다", async () => {
+    const container = await mountAbc("");
+    const kbToggle = container.querySelector<HTMLButtonElement>('[data-abc-control="keyboard"]');
+    expect(kbToggle).not.toBeNull();
+    await act(async () => {
+      kbToggle!.click();
+    });
+
+    // 단음 입력: 빈 블록에서 C4(60)를 누르면 기본 헤더 + C가 들어간다.
+    const c4 = container.querySelector<HTMLButtonElement>('[data-midi="60"]');
+    expect(c4).not.toBeNull();
+    await act(async () => {
+      c4!.click();
+    });
+    expect(editor!.state.doc.textContent).toBe("X:1\nM:4/4\nL:1/4\nK:C\nC");
+
+    // 화음 모드 전환 후 C4·E4·G4를 쌓고 넣기
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-abc-kb="chord"]')!.click();
+    });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-midi="60"]')!.click();
+      container.querySelector<HTMLButtonElement>('[data-midi="64"]')!.click();
+      container.querySelector<HTMLButtonElement>('[data-midi="67"]')!.click();
+    });
+    expect(container.querySelector(".abc-kb-chord-preview")?.textContent).toBe("[CEG]");
+
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-abc-kb="chord-insert"]')!.click();
+    });
+    expect(editor!.state.doc.textContent).toBe("X:1\nM:4/4\nL:1/4\nK:C\nC [CEG]");
+
+    // 마지막 음 지우기(⌫)
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-abc-kb="undo"]')!.click();
+    });
+    expect(editor!.state.doc.textContent).toBe("X:1\nM:4/4\nL:1/4\nK:C\nC");
+  });
 });
